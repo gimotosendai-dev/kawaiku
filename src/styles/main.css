@@ -103,7 +103,7 @@ p {
   padding: var(--space-1) var(--space-3);
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-pill);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   color: var(--color-text-sub);
 }
 
@@ -151,14 +151,14 @@ p {
 }
 
 .scroll-row .event-card {
-  flex: 0 0 72%;                     /* 次のカードが少し見えて、スライドできるとわかる幅 */
+  flex: 0 0 88%;                     /* 次のカードが少し見えて、スライドできるとわかる幅 */
   scroll-snap-align: start;
 }
 
 /* ===== ④ 近日のイベント（2列） ===== */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);   /* スマホは1列（画像＋文章の横並びに幅が必要） */
   gap: var(--space-3);
 }
 
@@ -188,47 +188,64 @@ p {
 }
 
 /* ===== イベントカード ===== */
+/* 白い背景＋オレンジの枠＋真下の影。上に黄色の日付の帯 */
 .event-card {
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
+  border: 2px solid var(--color-decor);
+  border-radius: var(--radius-card);
+  box-shadow: 0 3px 0 var(--color-decor);
   overflow: hidden;                  /* 角丸からはみ出さないように */
   color: var(--color-text);
   text-decoration: none;
 }
 
-/* 上部の施設色の帯 */
-.event-card__band {
-  background: var(--fc);
-  color: var(--fc-strong);
-  font-size: var(--font-size-xs);
+/* 日付の帯（濃い文字） */
+.event-card__date {
+  background: var(--color-date-band);
+  color: var(--color-date-band-text);
+  font-size: var(--font-size-sm);
   font-weight: bold;
   padding: var(--space-1) var(--space-3);
 }
 
-/* 写真がないときのジャンルのアイコン */
+/* 左：画像、右：文章 の横並び */
+.event-card__main {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  flex: 1;
+}
+
+/* 写真・ジャンルのアイコン（どちらも正方形）。スマホは小さめ */
+.event-card__img,
+.event-card__icon {
+  flex: 0 0 var(--card-visual-size);
+  width: var(--card-visual-size);
+  height: var(--card-visual-size);
+  border-radius: var(--radius-md);
+}
+
+.event-card__img {
+  object-fit: cover;
+}
+
+/* 写真がないとき：施設の淡い色の正方形の上にジャンルのアイコン */
 .event-card__icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 16 / 9;
-  background: var(--color-bg);
-  font-size: calc(var(--font-size-xl) * 1.5);
-}
-
-.event-card__img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  background: var(--fc);
+  font-size: calc(var(--card-visual-size) * 0.5);
+  line-height: 1;
 }
 
 .event-card__body {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  min-width: 0;                      /* 長いタイトルで横にはみ出さないように */
   flex: 1;
 }
 
@@ -240,6 +257,18 @@ p {
 .event-card__when {
   font-size: var(--font-size-sm);
   color: var(--color-text-sub);
+}
+
+/* 施設タグ（施設の色は、ここ専用） */
+.facility-tag {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--fc);
+  color: var(--fc-strong);
+  font-size: var(--font-size-sm);
+  font-weight: bold;
+  line-height: 1.8;
 }
 
 /* ===== タグ ===== */
@@ -257,7 +286,7 @@ p {
   border-radius: var(--radius-pill);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);    /* 注意事項などの小さい文字も14px以上 */
   line-height: 1.8;
   white-space: nowrap;
 }
@@ -301,7 +330,7 @@ p {
 
 .list-link__sub {
   display: block;
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   color: var(--color-text-sub);
 }
 
@@ -815,7 +844,7 @@ body.is-menu-open {
   }
   .menu {
     width: var(--menu-width);
-    padding: var(--space-4) var(--space-3);
+    padding: var(--space-4) var(--space-5); /* 内側の左右は24px */
     transform: none;
     visibility: visible;
     transition: none;
@@ -866,5 +895,15 @@ body.is-menu-open {
     margin: 0;
     padding-left: 0;
     padding-right: var(--page-gutter);
+  }
+}
+
+/* ===== パソコン：イベントカードは少し大きい画像の横並び、一覧は2列 ===== */
+@media (min-width: 1024px) {
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .scroll-row .event-card {
+    flex-basis: 340px;
   }
 }

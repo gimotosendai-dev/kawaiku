@@ -91,7 +91,7 @@ export async function renderEvent(params) {
         ${row('日時', `${esc(formatDate(ev.date))}<br />${esc(formatTimeRange(ev.start_time, ev.end_time))}`)}
         ${row('場所', place)}
         ${row('対象', esc(formatAge(ev.min_age_months, ev.max_age_months)))}
-        ${row('定員', esc(formatCapacity(ev.capacity)))}
+        ${row('定員', esc(formatCapacity(ev.capacity, ev.reservation_required)))}
         ${row('予約', ev.reservation_required ? '要予約' : '予約不要')}
         ${row('料金', esc(formatFee(ev.fee_yen)))}
         ${row('持ち物', itemsHtml)}

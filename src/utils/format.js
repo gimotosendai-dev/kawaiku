@@ -52,9 +52,14 @@ export function formatFee(yen) {
   return `${yen.toLocaleString()}円`;
 }
 
-/** 定員：7 →「定員7組」、null → 空（表示しない） */
-export function formatCapacity(capacity) {
-  return capacity ? `定員${capacity}組` : '';
+/**
+ * 定員：予約が必要なら「定員10組」、予約なしなら「先着7組」、null → 空（表示しない）
+ * @param capacity            組数
+ * @param reservationRequired 予約が必要か（省略すると「定員」表記）
+ */
+export function formatCapacity(capacity, reservationRequired = true) {
+  if (!capacity) return '';
+  return reservationRequired ? `定員${capacity}組` : `先着${capacity}組`;
 }
 
 /** http:// か https:// で始まるURLだけを「安全なURL」として扱う（javascript: などを防ぐ） */

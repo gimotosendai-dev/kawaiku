@@ -81,6 +81,9 @@
   /* 本文の左右の余白（見出し・帯・カード列の左端をそろえる基準） */
   --page-gutter: var(--space-4);
 
+  /* イベントカードの正方形（写真・アイコン）の大きさ。スマホは小さめ */
+  --card-visual-size: 88px;
+
   /* 押せる場所の最小の高さ */
   --tap-min: 44px;
 }
@@ -89,5 +92,6 @@
 @media (min-width: 1024px) {
   :root {
     --page-gutter: var(--space-5);
+    --card-visual-size: 112px;
   }
 }
