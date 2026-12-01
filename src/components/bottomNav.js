@@ -1,6 +1,7 @@
 /*
-  画面下のナビ（ホーム／さがす／予約一覧）
-  「さがす」はステップ5、「予約一覧」はフェーズ2で作るので、今は押せない「準備中」の表示。
+  画面下のナビ（ホーム／さがす／メニュー）
+  「さがす」はステップ5で作るので、今は押せない「準備中」の表示。
+  「メニュー」を押すと、右からメニューが開く（menu.js）。
   @param current 今いる画面（'home' など）。その項目を強調する
 */
 export function renderBottomNav(current = 'home') {
@@ -12,9 +13,9 @@ export function renderBottomNav(current = 'home') {
       <span class="bottom-nav__item is-disabled" aria-disabled="true">
         <span class="bottom-nav__icon" aria-hidden="true">🔍</span>さがす（準備中）
       </span>
-      <span class="bottom-nav__item is-disabled" aria-disabled="true">
-        <span class="bottom-nav__icon" aria-hidden="true">📅</span>予約一覧（準備中）
-      </span>
+      <button type="button" class="bottom-nav__item bottom-nav__menu" data-menu-open>
+        <span class="bottom-nav__icon" aria-hidden="true">☰</span>メニュー
+      </button>
     </nav>
   `;
 }

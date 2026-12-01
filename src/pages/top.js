@@ -133,7 +133,7 @@ function renderTodayEvents(events, facilityMap, today) {
           ${list.map((e) => renderEventCard(e, facilityMap[e.facility_id], { showDate: false })).join('')}
         </div>`;
   return `
-    <section class="section">
+    <section class="section" id="sec-today">
       <h2>今日のイベント <span class="h2-sub">${esc(formatDate(today))}</span></h2>
       ${body}
     </section>
@@ -169,7 +169,7 @@ function renderUpcomingEvents(events, facilityMap, today) {
       : '';
 
   return `
-    <section class="section">
+    <section class="section" id="sec-upcoming">
       <h2>近日のイベント</h2>
       ${body}
       ${more}
@@ -201,7 +201,7 @@ function renderNotices(notices, facilityMap, today) {
     .join('');
 
   return `
-    <section class="section">
+    <section class="section" id="sec-notices">
       <h2>お知らせ</h2>
       <ul class="plain-list">${items}</ul>
     </section>
@@ -232,7 +232,7 @@ function renderNewsletters(newsletters, facilityMap, today) {
     .join('');
 
   return `
-    <section class="section">
+    <section class="section" id="sec-newsletters">
       <h2>おたより</h2>
       <div class="chip-list">${items}</div>
     </section>
@@ -258,7 +258,7 @@ function renderFacilityList(facilities) {
     .join('');
 
   return `
-    <section class="section">
+    <section class="section" id="sec-facilities">
       <h2>支援センター</h2>
       <ul class="plain-list">${items}</ul>
     </section>

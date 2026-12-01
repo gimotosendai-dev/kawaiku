@@ -14,6 +14,7 @@ import { renderFacility } from './pages/facility.js';
 import { renderNewsletter } from './pages/newsletter.js';
 import { renderNotice } from './pages/notice.js';
 import { renderNotFound } from './pages/not-found.js';
+import { mountMenu, scrollToPendingTarget } from './components/menu.js';
 
 // 画面を描く場所（index.html の <main id="app">）
 const app = document.getElementById('app');
@@ -63,11 +64,15 @@ async function router() {
       app.innerHTML = await route.render(params);
       route.setup?.(params); // setup がある画面だけ実行する
       window.scrollTo(0, 0); // 画面が変わったら一番上から表示
+      scrollToPendingTarget(); // メニューで選んだセクションがあれば、そこまで移動
       return;
     }
   }
   app.innerHTML = renderNotFound();
 }
+
+// メニュー（全画面共通）を最初に1回だけ入れる
+mountMenu();
 
 // 「#」より後ろが変わったとき、最初に開いたときに画面を描く
 window.addEventListener('hashchange', router);
