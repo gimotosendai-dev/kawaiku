@@ -62,6 +62,14 @@ export async function renderEvent(params) {
     ? `<ul class="detail__list">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
     : '';
 
+  // おたよりから転記したイベントには、出どころを小さく表示する（source_note「12月号おたより」→「おたより（12月号）」）
+  let sourceHtml = '';
+  if (ev.source === 'newsletter') {
+    const issue = /(\d+月号)/.exec(ev.source_note ?? '')?.[1];
+    const from = issue ? `おたより（${issue}）` : (ev.source_note ?? 'おたより');
+    sourceHtml = `<p class="note detail__source">${esc(from)}より・最新情報は施設へ</p>`;
+  }
+
   // 施設カード（施設名と下のボタンから、支援センター詳細へ移動できる）
   const facilityCard = facility
     ? `
@@ -96,6 +104,8 @@ export async function renderEvent(params) {
         ${row('料金', esc(formatFee(ev.fee_yen)))}
         ${row('持ち物', itemsHtml)}
       </dl>
+
+      ${sourceHtml}
 
       ${ev.description ? `<section class="detail__section"><h2>内容</h2><p>${esc(ev.description)}</p></section>` : ''}
 

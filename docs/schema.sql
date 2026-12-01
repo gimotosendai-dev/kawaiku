@@ -19,6 +19,9 @@ create table facilities (
   color text,
   instagram_url text,
   image_url text,
+  -- イベントの入力のしかた：self＝施設が入力 / managed＝運営が代行（おたよりから転記）
+  input_mode text not null default 'managed'
+    check (input_mode in ('self','managed')),
   created_at timestamptz default now()
 );
 
@@ -64,6 +67,10 @@ create table events (
   place_name text,
   parking_busy boolean default false,
   image_url text,
+  -- 出どころ：facility＝施設が入力 / newsletter＝運営がおたよりから転記
+  source text not null default 'facility'
+    check (source in ('facility','newsletter')),
+  source_note text,               -- 例：'12月号おたより'
   status text not null default 'draft'
     check (status in ('draft','published','cancelled')),
   stamp_count int default 0,
