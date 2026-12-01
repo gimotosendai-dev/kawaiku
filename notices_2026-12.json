@@ -1,0 +1,231 @@
+{
+  "_note": "ダミーデータ（12月分の臨時休所・お知らせ）",
+  "closures": [
+    {
+      "id": "cl201",
+      "facility_id": "sukusuku",
+      "date": "2026-12-29",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl202",
+      "facility_id": "sukusuku",
+      "date": "2026-12-30",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl203",
+      "facility_id": "sukusuku",
+      "date": "2026-12-31",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl204",
+      "facility_id": "hotland",
+      "date": "2026-12-29",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl205",
+      "facility_id": "hotland",
+      "date": "2026-12-30",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl206",
+      "facility_id": "hotland",
+      "date": "2026-12-31",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl207",
+      "facility_id": "suwakko",
+      "date": "2026-12-29",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl208",
+      "facility_id": "suwakko",
+      "date": "2026-12-30",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl209",
+      "facility_id": "suwakko",
+      "date": "2026-12-31",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl210",
+      "facility_id": "papira",
+      "date": "2026-12-29",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl211",
+      "facility_id": "papira",
+      "date": "2026-12-30",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl212",
+      "facility_id": "papira",
+      "date": "2026-12-31",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl213",
+      "facility_id": "oideoide",
+      "date": "2026-12-29",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl214",
+      "facility_id": "oideoide",
+      "date": "2026-12-30",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl215",
+      "facility_id": "oideoide",
+      "date": "2026-12-31",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl216",
+      "facility_id": "smiley",
+      "date": "2026-12-29",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl217",
+      "facility_id": "smiley",
+      "date": "2026-12-30",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl218",
+      "facility_id": "smiley",
+      "date": "2026-12-31",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl219",
+      "facility_id": "pocket",
+      "date": "2026-12-29",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl220",
+      "facility_id": "pocket",
+      "date": "2026-12-30",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl221",
+      "facility_id": "pocket",
+      "date": "2026-12-31",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl222",
+      "facility_id": "tetote",
+      "date": "2026-12-29",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl223",
+      "facility_id": "tetote",
+      "date": "2026-12-30",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl224",
+      "facility_id": "tetote",
+      "date": "2026-12-31",
+      "reason": "年末年始のため休所"
+    },
+    {
+      "id": "cl201x",
+      "facility_id": "sukusuku",
+      "date": "2026-12-05",
+      "reason": "休所（土曜）"
+    }
+  ],
+  "notices": [
+    {
+      "id": "nt101",
+      "facility_id": "suwakko",
+      "title": "1月分の予約は12月25日（金）10時から",
+      "body": "予約プログラムのある日でも午後は通常開所です。（ダミー）",
+      "published_on": "2026-12-01",
+      "expires_on": "2026-12-25"
+    },
+    {
+      "id": "nt102",
+      "facility_id": "pocket",
+      "title": "1月分の予約からアプリのみの受付になります",
+      "body": "12月24日（木）9時からアプリ予約開始。電話は14:30から。（ダミー）",
+      "published_on": "2026-12-01",
+      "expires_on": "2026-12-24"
+    },
+    {
+      "id": "nt103",
+      "facility_id": "sukusuku",
+      "title": "1月の講座を12月から予約できます",
+      "body": "1月15日は公認心理士・保健師さんとの相談会です。（ダミー）",
+      "published_on": "2026-12-01",
+      "expires_on": "2027-01-15"
+    }
+  ],
+  "newsletters": [
+    {
+      "id": "nl101",
+      "facility_id": "sukusuku",
+      "month": "2026-12",
+      "file_url": null
+    },
+    {
+      "id": "nl102",
+      "facility_id": "hotland",
+      "month": "2026-12",
+      "file_url": null
+    },
+    {
+      "id": "nl103",
+      "facility_id": "suwakko",
+      "month": "2026-12",
+      "file_url": null
+    },
+    {
+      "id": "nl104",
+      "facility_id": "papira",
+      "month": "2026-12",
+      "file_url": null
+    },
+    {
+      "id": "nl105",
+      "facility_id": "oideoide",
+      "month": "2026-12",
+      "file_url": null
+    },
+    {
+      "id": "nl106",
+      "facility_id": "smiley",
+      "month": "2026-12",
+      "file_url": null
+    },
+    {
+      "id": "nl107",
+      "facility_id": "pocket",
+      "month": "2026-12",
+      "file_url": null
+    },
+    {
+      "id": "nl108",
+      "facility_id": "tetote",
+      "month": "2026-12",
+      "file_url": null
+    }
+  ]
+}
