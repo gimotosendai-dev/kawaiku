@@ -1308,3 +1308,52 @@ body.is-menu-open {
   gap: var(--space-3);
   align-items: flex-start;
 }
+
+/* ===== 新しい版のお知らせ（画面の下に出す） ===== */
+.update-banner {
+  position: fixed;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  z-index: 60;                       /* メニューより手前に出す */
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: var(--border-item) solid var(--color-section-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-event-card);
+}
+
+.update-banner__text {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-card-title);
+}
+
+.update-banner__button {
+  flex: none;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  font-family: inherit;
+  font-size: var(--fs-tag);
+  font-weight: var(--fw-tag);
+  color: var(--color-surface);
+  background: var(--color-section-line);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+/* パソコンでは、本文の位置（メニューの右）に合わせる */
+@media (min-width: 1024px) {
+  .update-banner {
+    left: calc(var(--menu-width) + var(--menu-gap));
+    right: auto;
+    margin: 0;
+    width: 420px;
+  }
+}

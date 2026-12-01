@@ -17,6 +17,7 @@ import { renderNewsletter } from './pages/newsletter.js';
 import { renderNotice } from './pages/notice.js';
 import { renderNotFound } from './pages/not-found.js';
 import { mountMenu, scrollToPendingTarget } from './components/menu.js';
+import { setupUpdateBanner } from './components/updateBanner.js';
 
 // 画面を描く場所（index.html の <main id="app">）
 const app = document.getElementById('app');
@@ -77,6 +78,9 @@ async function router() {
 
 // メニュー（全画面共通）を最初に1回だけ入れる
 mountMenu();
+
+// 通信を預かる仕組み（Service Worker）を登録し、新しい版が出たときのお知らせを用意する
+setupUpdateBanner();
 
 // 「#」より後ろが変わったとき、最初に開いたときに画面を描く
 window.addEventListener('hashchange', router);
