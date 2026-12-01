@@ -11,6 +11,7 @@
   --color-text: #3d3a37;        /* 本文（濃いグレー） */
   --color-text-sub: #6f6a65;    /* 補足文字 */
   --color-border: #ece4da;
+  --color-line: #f3eee6;        /* 仕切り線（ごく薄い） */
   --color-primary: #a7634d;     /* メインのボタン（テラコッタ。白文字が読める濃さ） */
   --color-primary-text: #ffffff;
   --color-accent: #8cc7b5;      /* アクセント（ミント） */
@@ -66,10 +67,27 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
 
   /* メニューを開いたときの、後ろの暗い幕 */
   --color-overlay: rgba(61, 58, 55, 0.55);
 
+  /* パソコン表示の寸法 */
+  --menu-width: 300px;          /* 左メニューの幅 */
+  --menu-gap: var(--space-7);   /* メニューと本文の間 */
+  --content-max: 720px;         /* 本文の最大幅 */
+
+  /* 本文の左右の余白（見出し・帯・カード列の左端をそろえる基準） */
+  --page-gutter: var(--space-4);
+
   /* 押せる場所の最小の高さ */
   --tap-min: 44px;
+}
+
+/* パソコン幅では、本文の左右の余白を少し広げる */
+@media (min-width: 1024px) {
+  :root {
+    --page-gutter: var(--space-5);
+  }
 }

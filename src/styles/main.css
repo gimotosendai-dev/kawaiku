@@ -25,7 +25,7 @@ body {
 .app {
   max-width: 480px;
   margin: 0 auto;
-  padding: var(--space-4);
+  padding: var(--space-4) var(--page-gutter);
   /* 下部ナビに最後の内容が隠れないよう、下に余白をとる */
   padding-bottom: calc(var(--tap-min) + var(--space-6) * 2 + env(safe-area-inset-bottom, 0px));
 }
@@ -144,8 +144,10 @@ p {
   overflow-x: auto;                  /* 横にはみ出した分はスライドで見る */
   scroll-snap-type: x mandatory;     /* スライドを止めたとき、カードの端でぴったり止まる */
   /* 画面の端までスライドできるよう、外側の余白の分だけ広げる */
-  margin: 0 calc(var(--space-4) * -1);
-  padding: var(--space-1) var(--space-4) var(--space-3);
+  margin: 0 calc(var(--page-gutter) * -1);
+  padding: var(--space-1) var(--page-gutter) var(--space-3);
+  /* スライドが止まる位置も、見出しと同じ左端にそろえる */
+  scroll-padding-inline: var(--page-gutter);
 }
 
 .scroll-row .event-card {
@@ -638,7 +640,7 @@ p {
 .menu-toggle {
   position: fixed;
   top: var(--space-3);
-  right: var(--space-3);
+  left: var(--space-3);
   z-index: 20;
   width: var(--tap-min);
   height: var(--tap-min);
@@ -665,11 +667,11 @@ p {
   display: none;
 }
 
-/* メニュー本体：スマホでは右の外に隠しておき、is-open で横からスライドして出る */
+/* メニュー本体：スマホでは左の外に隠しておき、is-open で横からスライドして出る */
 .menu {
   position: fixed;
   top: 0;
-  right: 0;
+  left: 0;
   bottom: 0;
   z-index: 40;
   width: min(88vw, 360px);
@@ -677,7 +679,7 @@ p {
   padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   background: var(--color-bg);
-  transform: translateX(100%);
+  transform: translateX(-100%);
   visibility: hidden; /* 閉じている間は、キーボードでも選べないようにする */
   transition: transform 0.25s ease, visibility 0s linear 0.25s;
 }
@@ -757,8 +759,14 @@ body.is-menu-open {
   height: 40px;
 }
 
-/* 「準備中」の小さな札 */
+/* 言葉の途中で折り返さないかたまり（改行は、かたまりの間だけ） */
+.nowrap {
+  display: inline-block;
+}
+
+/* 「準備中」の小さな札（折り返さない） */
 .menu-tile__badge {
+  white-space: nowrap;
   font-size: var(--font-size-sm);
   font-weight: normal;
   padding: 0 var(--space-2);
@@ -778,8 +786,10 @@ body.is-menu-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  flex-wrap: wrap; /* 狭いときは札が下の行に回る（札自体は折り返さない） */
+  gap: var(--space-1) var(--space-2);
   padding: var(--space-3);
+  text-align: center;
   font-weight: bold;
   color: var(--color-text);
   background: var(--color-surface);
@@ -788,31 +798,73 @@ body.is-menu-open {
   box-shadow: var(--shadow-card);
 }
 
-/* ===== パソコン（幅1024px以上）：メニューを右側に固定して常に表示 ===== */
+/* スマホ：左上のハンバーガーボタンがロゴや戻るリンクに重ならないよう、本文の上に余白をとる */
+.app {
+  padding-top: calc(var(--tap-min) + var(--space-3) * 2);
+}
+
+/* ===== パソコン（幅1024px以上）：メニューを左側に固定して常に表示 ===== */
 @media (min-width: 1024px) {
   .menu-toggle,
   .menu__close,
-  .bottom-nav__menu {
-    display: none; /* いつも見えているので、開閉のボタンはいらない */
+  .bottom-nav {
+    display: none; /* メニューがいつも見えているので、開閉ボタンも下部ナビもいらない */
   }
   .menu-overlay {
     display: none !important;
   }
   .menu {
-    width: 320px;
+    width: var(--menu-width);
+    padding: var(--space-4) var(--space-3);
     transform: none;
     visibility: visible;
     transition: none;
-    border-left: var(--border-card);
+    background: var(--color-surface); /* メニューは白、本文はクリーム色 */
+    border-right: 1px solid var(--color-line);
   }
   .menu__head {
     margin-top: var(--space-2);
   }
-  /* メニューに隠れないよう、画面の中身を残りの幅の中央に寄せる */
-  body {
-    padding-right: 320px;
+  /* タイル・アイコン・文字をスマホより一回り小さく */
+  .menu__grid {
+    gap: var(--space-2);
   }
-  .bottom-nav {
-    right: 320px;
+  .menu-tile {
+    min-height: calc(var(--tap-min) * 2);
+    padding: var(--space-2);
+    gap: var(--space-1);
+    font-size: var(--font-size-sm);
+  }
+  .menu-tile__icon {
+    width: 32px;
+    height: 32px;
+  }
+  .menu-tile__badge {
+    font-size: var(--font-size-xs);
+  }
+  .menu-wide {
+    font-size: var(--font-size-sm);
+    padding: var(--space-2);
+  }
+  /* 本文はメニューから40px以上あけて左寄せにし、最大幅を720pxにする */
+  body {
+    padding-left: calc(var(--menu-width) + var(--menu-gap));
+  }
+  .app {
+    max-width: var(--content-max);
+    margin: 0;
+    padding-top: var(--space-4);
+    padding-left: 0;   /* 左の余白は、メニューとの間（--menu-gap）で確保している */
+    padding-bottom: var(--space-6); /* 下部ナビがないので、下の余白は小さくてよい */
+  }
+  /* イベント詳細の予約バーも、本文と同じ位置・幅に合わせる */
+  .reserve-bar {
+    left: calc(var(--menu-width) + var(--menu-gap));
+    right: auto;
+    width: var(--content-max);
+    max-width: calc(100vw - var(--menu-width) - var(--menu-gap));
+    margin: 0;
+    padding-left: 0;
+    padding-right: var(--page-gutter);
   }
 }

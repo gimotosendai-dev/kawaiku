@@ -1,16 +1,17 @@
 /*
   メニュー（6つのタイル＋横長ボタン）
-  - パソコン（幅1024px以上）：画面の右側に固定して、いつも表示する
-  - スマホ：右上のハンバーガーボタン、または下部ナビの「メニュー」で右からスライドして開く
+  - パソコン（幅1024px以上）：画面の左側に固定して、いつも表示する
+  - スマホ：左上のハンバーガーボタン、または下部ナビの「メニュー」で左からスライドして開く
   画面が切り替わっても消えないよう、main.js から最初に1回だけ mountMenu() を呼んで body に入れる。
 */
 
 // メニューの項目。color は tokens.css の --section-◯◯ の「◯◯」部分
+// label の「|」は、改行してよい位置（言葉の途中では折り返さない）
 // target は、トップ画面のどのセクション（id）まで移動するか
 const MENU_ITEMS = [
-  { label: '今日のイベント', color: 'today', icon: 'menu_event.svg', target: 'sec-today' },
-  { label: 'イベントをさがす', color: 'search', icon: 'menu_search.svg', target: 'sec-upcoming' },
-  { label: '支援センター一覧', color: 'centers', icon: 'menu_center.svg', target: 'sec-facilities' },
+  { label: '今日の|イベント', color: 'today', icon: 'menu_event.svg', target: 'sec-today' },
+  { label: 'イベントを|さがす', color: 'search', icon: 'menu_search.svg', target: 'sec-upcoming' },
+  { label: '支援センター|一覧', color: 'centers', icon: 'menu_center.svg', target: 'sec-facilities' },
   { label: 'おたより', color: 'letter', icon: 'menu_otayori.svg', target: 'sec-newsletters' },
   { label: 'お知らせ', color: 'notice', icon: 'menu_osirase.svg', target: 'sec-notices' },
   // センター紹介はまだ画面がないので「準備中」（target なし＝押せない）
@@ -20,10 +21,18 @@ const MENU_ITEMS = [
 // 移動先のセクションが、画面を描き終わるまで覚えておく（別の画面からメニューを押したとき用）
 let pendingTarget = null;
 
+/** 「|」で区切った言葉を、途中で折り返さない1かたまりにする */
+function renderLabel(label) {
+  return label
+    .split('|')
+    .map((part) => `<span class="nowrap">${part}</span>`)
+    .join('');
+}
+
 function renderTile(item) {
   const inner = `
     <img class="menu-tile__icon" src="/icons/${item.icon}" alt="" width="40" height="40" />
-    <span class="menu-tile__label">${item.label}</span>
+    <span class="menu-tile__label">${renderLabel(item.label)}</span>
   `;
   if (!item.target) {
     return `
@@ -53,7 +62,8 @@ function renderMenu() {
       <ul class="menu__grid">${MENU_ITEMS.map(renderTile).join('')}</ul>
       <!-- よくある質問・お問い合わせの画面はまだないので「準備中」 -->
       <div class="menu-wide is-disabled" aria-disabled="true">
-        よくある質問・お問い合わせ<span class="menu-tile__badge">準備中</span>
+        <span class="menu-wide__text">${renderLabel('よくある質問・|お問い合わせ')}</span>
+        <span class="menu-tile__badge">準備中</span>
       </div>
     </aside>
   `;
