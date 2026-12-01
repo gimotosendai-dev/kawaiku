@@ -12,9 +12,28 @@
 
 // JSONファイルを読み込む（Vite が JSON をそのまま JavaScript のデータにしてくれる）
 import facilitiesJson from '../../data/facilities.json';
-import eventsJson from '../../data/events.json';
-// notices.json には「お知らせ」「臨時休所」「おたより」の3つが入っている
-import noticesJson from '../../data/notices.json';
+
+// 月ごとのファイルをまとめて読み込む。
+// data/ に events_2027-01.json や notices_2027-01.json を追加するだけで、
+// このファイルを書き換えなくても自動で表示に反映される。
+//   events*.json  … events.json（11月分）, events_2026-12.json, ...
+//   notices*.json … notices.json（11月分）, notices_2026-12.json, ...
+// import.meta.glob は Vite の機能で、名前が合うファイルを全部読み込んでくれる。
+const eventFiles = import.meta.glob('../../data/events*.json', { eager: true, import: 'default' });
+const noticeFiles = import.meta.glob('../../data/notices*.json', { eager: true, import: 'default' });
+
+// 全ファイルの中から、指定した項目（events など）の配列を1つにつなげる
+function mergeList(files, key) {
+  return Object.keys(files)
+    .sort() // ファイル名順に並べて、結果が毎回同じ順番になるようにする
+    .flatMap((path) => files[path][key] ?? []);
+}
+
+// notices*.json には「お知らせ」「臨時休所」「おたより」の3つが入っている
+const allEvents = mergeList(eventFiles, 'events');
+const allNotices = mergeList(noticeFiles, 'notices');
+const allClosures = mergeList(noticeFiles, 'closures');
+const allNewsletters = mergeList(noticeFiles, 'newsletters');
 
 /** 施設の一覧 */
 export async function getFacilities() {
@@ -32,7 +51,7 @@ export async function getFacilityById(id) {
  * （Supabase では同じことを RLS というしくみで制御する）
  */
 export async function getEvents() {
-  return eventsJson.events.filter((e) => e.status !== 'draft');
+  return allEvents.filter((e) => e.status !== 'draft');
 }
 
 /** イベントを1つ取り出す（見つからなければ null） */
@@ -43,25 +62,25 @@ export async function getEventById(id) {
 
 /** お知らせの一覧 */
 export async function getNotices() {
-  return noticesJson.notices;
+  return allNotices;
 }
 
 /** お知らせを1つ取り出す（見つからなければ null） */
 export async function getNoticeById(id) {
-  return noticesJson.notices.find((n) => n.id === id) ?? null;
+  return allNotices.find((n) => n.id === id) ?? null;
 }
 
 /** 臨時休所の一覧 */
 export async function getClosures() {
-  return noticesJson.closures;
+  return allClosures;
 }
 
 /** おたよりの一覧 */
 export async function getNewsletters() {
-  return noticesJson.newsletters;
+  return allNewsletters;
 }
 
 /** おたよりを1つ取り出す（見つからなければ null） */
 export async function getNewsletterById(id) {
-  return noticesJson.newsletters.find((n) => n.id === id) ?? null;
+  return allNewsletters.find((n) => n.id === id) ?? null;
 }
