@@ -1,6 +1,6 @@
 /*
   イベントカード（縦型。docs/04_デザインルール.md の「部品」）
-  上：画像を大きく（写真がなければ、施設の淡い色の背景にジャンルのアイコン＋ジャンル名）
+  上：画像を大きく（写真がなければ、クリーム色の背景にジャンルのアイコン＋ジャンル名）
   中：イベント名、施設名のタグ、対象月齢・要予約・定員などのタグ
   下：黄色の帯に日付と時間（例：12/3(木) 14:30〜15:30）
   カード全体がイベント詳細へのリンク。
@@ -16,8 +16,6 @@ import { getCategory } from '../utils/category.js';
  */
 export function renderEventCard(event, facility) {
   const category = getCategory(event.category);
-  // 施設の色名（mint など）。CSS の .fc-mint などのクラスで色が決まる
-  const color = facility?.color ?? 'mint';
 
   // 写真があれば写真、なければジャンルのアイコン
   const visual = event.image_url
@@ -40,7 +38,7 @@ export function renderEventCard(event, facility) {
   const when = `${formatShortDate(event.date)} ${formatTimeRange(event.start_time, event.end_time)}`;
 
   return `
-    <a class="event-card fc-${esc(color)}" href="#/event/${encodeURIComponent(event.id)}">
+    <a class="event-card" href="#/event/${encodeURIComponent(event.id)}">
       ${visual}
       <div class="event-card__body">
         <p class="event-card__title">${esc(event.title)}</p>

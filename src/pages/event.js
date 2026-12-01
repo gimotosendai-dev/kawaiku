@@ -34,7 +34,6 @@ export async function renderEvent(params) {
   }
 
   const facility = await getFacilityById(ev.facility_id);
-  const color = facility?.color ?? 'mint';
   const category = getCategory(ev.category);
 
   // 写真があれば写真、なければジャンルのアイコン
@@ -73,7 +72,7 @@ export async function renderEvent(params) {
   // 施設カード（施設名と下のボタンから、支援センター詳細へ移動できる）
   const facilityCard = facility
     ? `
-      <section class="facility-card fc-${esc(color)}">
+      <section class="facility-card">
         <p class="facility-card__name"><a href="#/facility/${encodeURIComponent(facility.id)}">${esc(facility.name)}</a></p>
         <p class="note">${esc(facility.host ?? '')}</p>
         <p class="facility-card__row">📍 ${esc(facility.address ?? '')}</p>
@@ -87,7 +86,7 @@ export async function renderEvent(params) {
     <div class="event-detail">
       <p class="back-link"><a href="#/">← トップへ戻る</a></p>
 
-      <div class="detail__visual fc-${esc(color)}">
+      <div class="detail__visual">
         <div class="detail__band">${esc(facility?.name ?? '')}</div>
         ${visual}
       </div>

@@ -1,7 +1,7 @@
 /*
   トップ画面（#/）  docs/02_画面一覧.md の「1 トップ」
   ①ロゴ ②臨時休所の帯 ③今日のイベント（横スライド） ④近日のイベント（2列）
-  ⑤お知らせ ⑥おたより ⑦支援センター一覧 ⑧フッター ＋ 下部ナビ
+  ⑤お知らせ ⑥おたより ⑦支援センター一覧 ⑧フッター
 */
 import {
   getEvents,
@@ -21,8 +21,8 @@ import {
 } from '../utils/date.js';
 import { esc, telHref } from '../utils/format.js';
 import { renderEventCard } from '../components/eventCard.js';
-import { renderBottomNav } from '../components/bottomNav.js';
 import { renderSection } from '../components/section.js';
+import { FOOTER_LINKS, SITE_NOTE } from '../components/footerLinks.js';
 
 // ===== 表示の決まり（数字を変えれば表示が変わる） =====
 // 「近日」とする日数（明日から何日先まで）
@@ -56,7 +56,6 @@ export async function renderTop() {
     ${renderNewsletters(newsletters, facilityMap, today)}
     ${renderFacilityList(facilities)}
     ${renderFooter()}
-    ${renderBottomNav('home')}
   `;
 }
 
@@ -209,7 +208,7 @@ function renderNotices(notices, facilityMap, today) {
           <a class="row-link" href="#/notice/${encodeURIComponent(n.id)}">
             <span class="row-link__main">
               <span class="row-link__meta">
-                <span class="facility-tag fc-${esc(facility?.color ?? 'mint')}">${esc(facility?.name ?? '')}</span>
+                <span class="facility-tag">${esc(facility?.name ?? '')}</span>
                 <span class="row-link__date">${esc(formatMonthDay(n.published_on))}</span>
               </span>
               <span class="row-link__title">${esc(n.title)}</span>
@@ -229,39 +228,65 @@ function renderNotices(notices, facilityMap, today) {
   });
 }
 
-// ⑥ おたより（施設ごとに、今月までの一番新しい号）
+// ⑥ おたより（支援センター一覧と同じリスト形式。1行に1施設）
+// 左に施設名、右に号のボタンを新しい順に並べる。最新号は紺の塗りつぶし、過去の号は紺の線のみ。
+// 3か月以上前の号は、下の「過去のおたより」に折りたたむ
+const PAST_MONTHS = 3;
+
 function renderNewsletters(newsletters, facilityMap, today) {
   const thisMonth = today.slice(0, 7); // 「2026-11-25」→「2026-11」
-  const latest = {};
-  for (const n of newsletters) {
-    if (n.month > thisMonth) continue; // 来月以降の号はまだ出さない
-    if (!latest[n.facility_id] || latest[n.facility_id].month < n.month) {
-      latest[n.facility_id] = n;
-    }
-  }
-  const list = Object.values(latest);
-  if (list.length === 0) return '';
+  const monthIndex = (m) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)); // 月を通し番号にして差を数える
+  const nowIndex = monthIndex(thisMonth);
 
-  const items = list
-    .map((n) => {
-      const facility = facilityMap[n.facility_id];
-      return `
-        <a class="chip fc-${esc(facility?.color ?? 'mint')}" href="#/newsletter/${encodeURIComponent(n.id)}">
-          ${esc(facility?.name ?? '')} ${esc(formatMonth(n.month))}号
-        </a>`;
-    })
-    .join('');
+  // 施設ごとに、今月までの号を新しい順にまとめる（来月以降の号はまだ出さない）
+  const recent = {}; // 3か月未満
+  const past = {}; // 3か月以上前
+  for (const n of [...newsletters].sort((x, y) => (x.month < y.month ? 1 : -1))) {
+    if (n.month > thisMonth) continue;
+    const bucket = nowIndex - monthIndex(n.month) >= PAST_MONTHS ? past : recent;
+    (bucket[n.facility_id] ??= []).push(n);
+  }
+
+  // 1行ぶん：施設名＋号のボタン。firstFilled が true なら、先頭（最新号）を塗りつぶす
+  const renderRows = (groups, firstFilled) =>
+    Object.keys(facilityMap)
+      .filter((id) => groups[id])
+      .map((id) => {
+        const buttons = groups[id]
+          .map(
+            (n, i) => `
+            <a class="issue-button ${firstFilled && i === 0 ? 'is-latest' : ''}" href="#/newsletter/${encodeURIComponent(n.id)}">${esc(formatMonth(n.month))}号</a>`,
+          )
+          .join('');
+        return `
+          <li class="letter-row">
+            <span class="letter-row__name">${esc(facilityMap[id].name)}</span>
+            <span class="letter-row__issues">${buttons}</span>
+          </li>`;
+      })
+      .join('');
+
+  const recentRows = renderRows(recent, true);
+  const pastRows = renderRows(past, false);
+  if (!recentRows && !pastRows) return '';
+
+  const pastHtml = pastRows
+    ? `<details class="past-letters">
+         <summary class="past-letters__head">過去のおたより<span class="box__toggle" aria-hidden="true"></span></summary>
+         <ul class="plain-list">${pastRows}</ul>
+       </details>`
+    : '';
 
   return renderSection({
     id: 'sec-newsletters',
     color: 'letter',
     icon: 'menu_otayori.svg',
     title: 'おたより',
-    body: `<div class="chip-list">${items}</div>`,
+    body: `<ul class="plain-list">${recentRows}</ul>${pastHtml}`,
   });
 }
 
-// ⑦ 支援センター一覧（施設色の丸＋施設名＋開所時間＋電話ボタン）
+// ⑦ 支援センター一覧（施設名＋開所時間＋電話ボタン）
 function renderFacilityList(facilities) {
   // 行全体が支援センター詳細へのリンク（main の ::after で行いっぱいに広げている）。
   // 電話ボタンだけは、その上に重ねて、別に押せるようにしている
@@ -270,7 +295,6 @@ function renderFacilityList(facilities) {
       (f) => `
       <li class="facility-row">
         <a class="facility-row__main" href="#/facility/${encodeURIComponent(f.id)}">
-          <span class="dot dot--lg fc-${esc(f.color)}" aria-hidden="true"></span>
           <span>
             <span class="facility-row__name">${esc(f.name)}</span>
             <span class="facility-row__hours">${esc(f.open_time)}〜${esc(f.close_time)}</span>
@@ -293,13 +317,11 @@ function renderFacilityList(facilities) {
 
 // ⑧ フッター（各ページはステップ4以降で作る）
 function renderFooter() {
+  const links = FOOTER_LINKS.map((l) => `<a href="${l.href}">${l.label}</a>`).join('');
   return `
     <footer class="site-footer">
-      <a href="#/terms">利用規約</a>
-      <a href="#/privacy">プライバシーポリシー</a>
-      <a href="#/faq">よくある質問</a>
-      <a href="#/contact">お問い合わせ</a>
-      <p class="note">掲載内容は各センターのおたよりを元にしています。最新情報は各センターにご確認ください。</p>
+      ${links}
+      <p class="note">${SITE_NOTE}</p>
     </footer>
   `;
 }

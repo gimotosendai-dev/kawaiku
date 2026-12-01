@@ -6,7 +6,6 @@
 import { getNewsletterById, getFacilityById } from '../data/index.js';
 import { esc, isSafeUrl } from '../utils/format.js';
 import { formatMonth } from '../utils/date.js';
-import { renderBottomNav } from '../components/bottomNav.js';
 
 export async function renderNewsletter(params) {
   const newsletter = await getNewsletterById(params.id);
@@ -20,7 +19,6 @@ export async function renderNewsletter(params) {
   }
 
   const facility = await getFacilityById(newsletter.facility_id);
-  const color = facility?.color ?? 'mint';
   const title = `${facility?.name ?? ''} ${formatMonth(newsletter.month)}号 おたより`;
 
   const body = isSafeUrl(newsletter.file_url) || String(newsletter.file_url ?? '').startsWith('/')
@@ -29,7 +27,7 @@ export async function renderNewsletter(params) {
 
   return `
     <p class="back-link"><a href="#/">← トップへ戻る</a></p>
-    <header class="facility-head fc-${esc(color)}">
+    <header class="facility-head">
       <h1 class="facility-head__name">${esc(title)}</h1>
     </header>
     <section class="section">${body}</section>
@@ -38,6 +36,5 @@ export async function renderNewsletter(params) {
         ? `<a class="btn btn--outline" href="#/facility/${encodeURIComponent(facility.id)}">${esc(facility.name)}の詳細を見る</a>`
         : ''
     }
-    ${renderBottomNav('home')}
   `;
 }

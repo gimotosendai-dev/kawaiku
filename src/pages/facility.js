@@ -8,7 +8,6 @@ import { getFacilityById, getEvents, getNewsletters } from '../data/index.js';
 import { getToday, formatMonth, formatOpenDays, sortEvents } from '../utils/date.js';
 import { esc, isSafeUrl, telHref, mapHref } from '../utils/format.js';
 import { renderEventCard } from '../components/eventCard.js';
-import { renderBottomNav } from '../components/bottomNav.js';
 
 /** 「見出し ＋ 内容」の1行をつくる（内容が空なら何も出さない） */
 function row(label, valueHtml) {
@@ -81,7 +80,7 @@ export async function renderFacility(params) {
       : `<div class="chip-list">${newsletters
           .map(
             (n) => `
-            <a class="chip fc-${esc(facility.color)}" href="#/newsletter/${encodeURIComponent(n.id)}">
+            <a class="chip" href="#/newsletter/${encodeURIComponent(n.id)}">
               ${esc(formatMonth(n.month))}号
             </a>`,
           )
@@ -90,7 +89,7 @@ export async function renderFacility(params) {
   return `
     <p class="back-link"><a href="#/">← トップへ戻る</a></p>
 
-    <header class="facility-head fc-${esc(facility.color)}">
+    <header class="facility-head">
       <h1 class="facility-head__name">${esc(facility.name)}</h1>
       ${facility.host ? `<p>${esc(facility.host)}</p>` : ''}
     </header>
@@ -120,6 +119,5 @@ export async function renderFacility(params) {
       ${newslettersHtml}
     </section>
 
-    ${renderBottomNav('home')}
   `;
 }

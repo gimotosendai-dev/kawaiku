@@ -4,7 +4,6 @@
 import { getNoticeById, getFacilityById } from '../data/index.js';
 import { esc } from '../utils/format.js';
 import { formatDate } from '../utils/date.js';
-import { renderBottomNav } from '../components/bottomNav.js';
 
 export async function renderNotice(params) {
   const notice = await getNoticeById(params.id);
@@ -18,11 +17,10 @@ export async function renderNotice(params) {
   }
 
   const facility = await getFacilityById(notice.facility_id);
-  const color = facility?.color ?? 'mint';
 
   return `
     <p class="back-link"><a href="#/">← トップへ戻る</a></p>
-    <header class="facility-head fc-${esc(color)}">
+    <header class="facility-head">
       <p>${esc(facility?.name ?? '')}</p>
       <h1 class="facility-head__name">${esc(notice.title)}</h1>
     </header>
@@ -35,6 +33,5 @@ export async function renderNotice(params) {
         ? `<a class="btn btn--outline" href="#/facility/${encodeURIComponent(facility.id)}">${esc(facility.name)}の詳細を見る</a>`
         : ''
     }
-    ${renderBottomNav('home')}
   `;
 }

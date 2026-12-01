@@ -19,16 +19,7 @@
   --color-alert-bg: #fff1c9;    /* 臨時休所の帯 */
   --color-alert-text: #7a5a00;
 
-  /* 施設の色（イベントカードの施設タグ専用。背景用のパステル / 文字・線用の濃い色） */
-  --facility-mint: #dff3ea;     --facility-mint-strong: #33755e;
-  --facility-peach: #ffe4d8;    --facility-peach-strong: #a25034;
-  --facility-lemon: #fff4c2;    --facility-lemon-strong: #816d00;
-  --facility-lavender: #ebe3f7; --facility-lavender-strong: #6b54a3;
-  --facility-sky: #dcefff;      --facility-sky-strong: #2e6ca4;
-  --facility-pink: #ffe3ec;     --facility-pink-strong: #a94468;
-  --facility-apricot: #ffead1;  --facility-apricot-strong: #975919;
-  --facility-sage: #e6efdc;     --facility-sage-strong: #557238;
-
+  /* 施設ごとの色分けはしない（facilities.json の color はデータとして残すだけで、画面では使わない） */
 
   /* セクションの色（淡い背景 / 濃い枠・文字）。メニューのタイルと見出しの下線専用 */
   --section-today-bg: #fde6dc;   --section-today-strong: #a8492a;   /* 今日のイベント */
@@ -89,8 +80,8 @@
   --space-7: 40px;
   --space-8: 48px;
 
-  /* メニューを開いたときの、後ろの暗い幕 */
-  --color-overlay: rgba(61, 58, 55, 0.55);
+  /* スマホの上部バーの高さ */
+  --topbar-height: 56px;
 
   /* パソコン表示の寸法 */
   --menu-width: 300px;          /* 左メニューの幅 */
