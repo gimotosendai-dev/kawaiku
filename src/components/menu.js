@@ -52,17 +52,23 @@ function renderTile(item) {
     </li>`;
 }
 
-/** フッターと同じ項目のリスト。画面がまだない項目は「準備中」（押せない）。行の右に「＞」 */
+/**
+ * フッターと同じ項目のリスト。1行ずつ。
+ * 中身がある項目：右に「＞」で、押せる。
+ * 中身がない項目：「準備中」の小さなタグだけ（「＞」は出さない）。押せない見た目にする
+ */
 function renderLinks() {
-  const rows = FOOTER_LINKS.map((l) => {
-    const inner = `
-      <span class="menu-link__label">${l.label}</span>
-      ${l.ready ? '' : '<span class="menu-tile__badge">準備中</span>'}
-      <span class="chevron" aria-hidden="true">＞</span>`;
-    return l.ready
-      ? `<li><a class="menu-link" href="${l.href}">${inner}</a></li>`
-      : `<li><div class="menu-link is-disabled" aria-disabled="true">${inner}</div></li>`;
-  });
+  const rows = FOOTER_LINKS.map((l) =>
+    l.ready
+      ? `<li><a class="menu-link" href="${l.href}">
+           <span class="menu-link__label">${l.label}</span>
+           <span class="chevron" aria-hidden="true">＞</span>
+         </a></li>`
+      : `<li><div class="menu-link is-disabled" aria-disabled="true">
+           <span class="menu-link__label">${l.label}</span>
+           <span class="menu-link__badge">準備中</span>
+         </div></li>`,
+  );
   return `<ul class="menu__links">${rows.join('')}</ul>`;
 }
 

@@ -1022,6 +1022,9 @@ body.is-menu-open {
 .menu-link.is-disabled {
   cursor: default;
 }
+.menu-link.is-disabled .menu-link__label {
+  color: var(--color-text-sub);      /* 押せない項目は、少し控えめな色（コントラスト比は4.5以上） */
+}
 
 /* タイルの下のリンク一覧（フッターと同じ項目）。1行ずつ、右に「＞」 */
 .menu__links {
@@ -1046,7 +1049,20 @@ body.is-menu-open {
 }
 .menu-link__label {
   flex: 1;
-  min-width: 0;
+  white-space: nowrap;               /* 項目名は折り返さない（「プライバシーポリシー」も1行） */
+}
+
+/* 「準備中」の小さなタグ（14px/700・淡い背景）。幅を取らない */
+.menu-link__badge {
+  flex: none;
+  padding: 0 var(--space-2);
+  font-size: var(--fs-tag);
+  font-weight: var(--fw-tag);
+  line-height: 1.6;
+  color: var(--color-text-meta);
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
 }
 
 /* 注意書き（小さく）と、一番下の「閉じる」ボタン */
