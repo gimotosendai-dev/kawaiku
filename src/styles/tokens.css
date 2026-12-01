@@ -10,6 +10,7 @@
   --color-surface: #ffffff;     /* カード */
   --color-text: #3d3a37;        /* 本文（濃いグレー） */
   --color-text-sub: #6f6a65;    /* 補足文字 */
+  --color-text-meta: #55514d;   /* 時間・日付（本文に近い濃さ） */
   --color-border: #ece4da;
   --color-line: #f3eee6;        /* 仕切り線（ごく薄い） */
   --color-primary: #a7634d;     /* メインのボタン（テラコッタ。白文字が読める濃さ） */
@@ -37,6 +38,22 @@
   --section-notice-bg: #fff3c4;  --section-notice-strong: #7a6600;  /* お知らせ */
   --section-intro-bg: #fde3ec;   --section-intro-strong: #a94468;   /* センター紹介 */
 
+  /* セクションの枠線と見出しの文字（全セクション共通の紺） */
+  --color-section-line: #3f5a78;  /* 線の色：セクション・イベントカード・メニューのタイルで共通 */
+
+  /* ポップな見た目：ぼかしのない影（右下にずらす）と線の太さ */
+  --border-section: 3px;
+  --shadow-section: 5px 5px 0 var(--color-section-line);   /* セクションの枠：紺 */
+  --border-item: 2px;
+  --shadow-event-card: 3px 3px 0 var(--color-decor);       /* イベントカード：オレンジ */
+  --shadow-tile-offset: 3px 3px 0;                         /* メニューのタイル：色は各セクションの濃い色 */
+  --press-shift: 3px;                                       /* 押したとき沈む量（カード・タイルの影の分） */
+
+  /* 背景のごく薄いドット柄 */
+  --color-dot: #f2eadc;
+  --pattern-dots: radial-gradient(circle, var(--color-dot) 1.5px, transparent 1.5px);
+  --pattern-dots-size: 18px 18px;
+
   /* 飾り・日付の帯 */
   --color-decor: #e39672;        /* 飾り用のオレンジ（文字には使わない） */
   --color-date-band: #f6d785;    /* 日付の帯（上に濃い文字を置く） */
@@ -44,6 +61,8 @@
 
   /* 文字 */
   --font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-weight-medium: 500;    /* 時間・見出し横の日付 */
+  --font-weight-bold: 700;      /* タグ */
   --font-size-xs: 12px;
   --font-size-sm: 14px;
   --font-size-md: 16px;   /* 本文は16px以上 */

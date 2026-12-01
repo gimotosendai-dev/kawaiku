@@ -15,6 +15,8 @@
 body {
   margin: 0;
   background: var(--color-bg);
+  background-image: var(--pattern-dots);      /* ごく薄いドット柄 */
+  background-size: var(--pattern-dots-size);
   color: var(--color-text);
   font-family: var(--font-family);
   font-size: var(--font-size-md);
@@ -131,10 +133,109 @@ p {
   margin-bottom: var(--space-6);
 }
 
+/* 見出しの横の小さな文字（支援センター詳細の「今月のイベント」で使用） */
 .h2-sub {
   font-size: var(--font-size-sm);
-  font-weight: normal;
-  color: var(--color-text-sub);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-meta);
+}
+
+/* ===== セクションの枠（見出しの帯＋白い中身） ===== */
+.box {
+  background: var(--color-surface);
+  border: var(--border-section) solid var(--color-section-line);
+  box-shadow: var(--shadow-section);
+  border-radius: var(--radius-card);
+  overflow: hidden;                  /* 帯が角丸からはみ出さないように */
+}
+
+/* 見出しの帯：セクションの淡い色。下に横線を1本 */
+.box__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  background: var(--box-bg);
+  border-bottom: 2px solid var(--color-section-line);
+  cursor: default;
+}
+
+.box--today   { --box-bg: var(--section-today-bg); }
+.box--search  { --box-bg: var(--section-search-bg); }
+.box--centers { --box-bg: var(--section-centers-bg); }
+.box--letter  { --box-bg: var(--section-letter-bg); }
+.box--notice  { --box-bg: var(--section-notice-bg); }
+
+.box__icon {
+  width: 24px;
+  height: 24px;
+}
+
+.box__title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-size-lg);
+  color: var(--color-section-line);
+}
+
+.box__sub {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-meta);
+}
+
+/* アイコンを入れる白い丸のバッジ（紺の2px線） */
+.box__badge {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface);
+  border: 2px solid var(--color-section-line);
+  border-radius: var(--radius-pill);
+}
+
+/* 開閉できるセクション：帯全体がボタン。右に ∧（開いている）／∨（閉じている） */
+summary.box__head {
+  cursor: pointer;
+  list-style: none;
+}
+summary.box__head::-webkit-details-marker {
+  display: none;
+}
+.box__toggle {
+  flex: none;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  display: grid;
+  place-items: center;
+  font-size: var(--font-size-lg);
+  font-weight: bold;
+  color: var(--color-section-line);
+}
+.box__toggle::after {
+  content: '∧';
+}
+details:not([open]) .box__toggle::after {
+  content: '∨';
+}
+/* 閉じているときは中身がないので、帯の下の横線は消す（枠線と二重にならないように） */
+details:not([open]) > .box__head {
+  border-bottom: 0;
+}
+
+.box__body {
+  padding: var(--space-3);
+  /* 枠の中の余白に合わせて、横スライドのカード列の左端もそろえる */
+  --page-gutter: var(--space-3);
+}
+
+/* 枠の中の「ありません」表示：枠の白い背景の上にそのまま出す */
+.box__body .empty {
+  padding: var(--space-1);
+  border-radius: 0;
 }
 
 /* ===== ③ 今日のイベント（横スライド） ===== */
@@ -193,9 +294,9 @@ p {
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border: 2px solid var(--color-decor);
+  border: var(--border-item) solid var(--color-section-line);
   border-radius: var(--radius-card);
-  box-shadow: 0 3px 0 var(--color-decor);
+  box-shadow: var(--shadow-event-card);
   overflow: hidden;                  /* 角丸からはみ出さないように */
   color: var(--color-text);
   text-decoration: none;
@@ -256,7 +357,8 @@ p {
 
 .event-card__when {
   font-size: var(--font-size-sm);
-  color: var(--color-text-sub);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-meta);
 }
 
 /* 施設タグ（施設の色は、ここ専用） */
@@ -267,7 +369,7 @@ p {
   background: var(--fc);
   color: var(--fc-strong);
   font-size: var(--font-size-sm);
-  font-weight: bold;
+  font-weight: var(--font-weight-bold);
   line-height: 1.8;
 }
 
@@ -287,6 +389,7 @@ p {
   background: var(--color-bg);
   border: 1px solid var(--color-border);
   font-size: var(--font-size-sm);    /* 注意事項などの小さい文字も14px以上 */
+  font-weight: var(--font-weight-bold);
   line-height: 1.8;
   white-space: nowrap;
 }
@@ -772,9 +875,9 @@ body.is-menu-open {
   line-height: 1.3;
   color: var(--tile-strong);
   background: var(--tile-bg);
-  border: 2px solid var(--tile-strong);
+  border: var(--border-item) solid var(--color-section-line);
   border-radius: var(--radius-card);
-  box-shadow: 0 3px 0 var(--tile-strong);
+  box-shadow: var(--shadow-tile-offset) var(--tile-strong);
 }
 .menu-tile--today   { --tile-bg: var(--section-today-bg);   --tile-strong: var(--section-today-strong); }
 .menu-tile--search  { --tile-bg: var(--section-search-bg);  --tile-strong: var(--section-search-strong); }
@@ -905,5 +1008,18 @@ body.is-menu-open {
   }
   .scroll-row .event-card {
     flex-basis: 340px;
+  }
+}
+
+/* ===== 押したとき：影の分だけ右下に沈む（動きを減らす設定のときは動かさない） ===== */
+@media (prefers-reduced-motion: no-preference) {
+  .event-card,
+  a.menu-tile {
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  .event-card:active,
+  a.menu-tile:active {
+    transform: translate(var(--press-shift), var(--press-shift));
+    box-shadow: 0 0 0 transparent;
   }
 }

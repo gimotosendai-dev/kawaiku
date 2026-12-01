@@ -21,6 +21,7 @@ import {
 import { esc, telHref } from '../utils/format.js';
 import { renderEventCard } from '../components/eventCard.js';
 import { renderBottomNav } from '../components/bottomNav.js';
+import { renderSection } from '../components/section.js';
 
 // ===== 表示の決まり（数字を変えれば表示が変わる） =====
 // 「近日」とする日数（明日から何日先まで）
@@ -63,6 +64,16 @@ export async function renderTop() {
  * main.js から、画面の HTML を入れた直後に呼ばれる。
  */
 export function setupTop() {
+  // 「近日のイベントを見る →」のようなリンク：同じ画面の中の該当セクションまでスクロールする
+  document.querySelectorAll('[data-scroll-to]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.getElementById(link.dataset.scrollTo);
+      target?.querySelector('details')?.setAttribute('open', ''); // 閉じていたら開く
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
   const button = document.getElementById('upcoming-more');
   if (!button) return; // 「もっと見る」がない（8件以下）ときは何もしない
 
@@ -128,16 +139,20 @@ function renderTodayEvents(events, facilityMap, today) {
   const list = sortEvents(events.filter((e) => e.date === today));
   const body =
     list.length === 0
-      ? '<p class="empty">今日のイベントはありません。</p>'
+      ? `<p class="empty">今日はイベントがありません。
+          <a href="#/" data-scroll-to="sec-upcoming">近日のイベントを見る →</a></p>`
       : `<div class="scroll-row">
           ${list.map((e) => renderEventCard(e, facilityMap[e.facility_id], { showDate: false })).join('')}
         </div>`;
-  return `
-    <section class="section" id="sec-today">
-      <h2>今日のイベント <span class="h2-sub">${esc(formatDate(today))}</span></h2>
-      ${body}
-    </section>
-  `;
+  return renderSection({
+    id: 'sec-today',
+    color: 'today',
+    icon: 'menu_event.svg',
+    title: '今日のイベント',
+    sub: formatDate(today),
+    collapsible: false, // 今日のイベントだけは閉じられない
+    body,
+  });
 }
 
 // ④ 近日のイベント（2列のカード）
@@ -168,13 +183,13 @@ function renderUpcomingEvents(events, facilityMap, today) {
         </button>`
       : '';
 
-  return `
-    <section class="section" id="sec-upcoming">
-      <h2>近日のイベント</h2>
-      ${body}
-      ${more}
-    </section>
-  `;
+  return renderSection({
+    id: 'sec-upcoming',
+    color: 'search',
+    icon: 'menu_search.svg',
+    title: '近日のイベント',
+    body: body + more,
+  });
 }
 
 // ⑤ お知らせ（掲載期間中のもの。新しい順）
@@ -200,12 +215,13 @@ function renderNotices(notices, facilityMap, today) {
     })
     .join('');
 
-  return `
-    <section class="section" id="sec-notices">
-      <h2>お知らせ</h2>
-      <ul class="plain-list">${items}</ul>
-    </section>
-  `;
+  return renderSection({
+    id: 'sec-notices',
+    color: 'notice',
+    icon: 'menu_osirase.svg',
+    title: 'お知らせ',
+    body: `<ul class="plain-list">${items}</ul>`,
+  });
 }
 
 // ⑥ おたより（施設ごとに、今月までの一番新しい号）
@@ -231,12 +247,13 @@ function renderNewsletters(newsletters, facilityMap, today) {
     })
     .join('');
 
-  return `
-    <section class="section" id="sec-newsletters">
-      <h2>おたより</h2>
-      <div class="chip-list">${items}</div>
-    </section>
-  `;
+  return renderSection({
+    id: 'sec-newsletters',
+    color: 'letter',
+    icon: 'menu_otayori.svg',
+    title: 'おたより',
+    body: `<div class="chip-list">${items}</div>`,
+  });
 }
 
 // ⑦ 支援センター一覧（施設色の丸＋施設名＋開所時間＋電話ボタン）
@@ -257,12 +274,13 @@ function renderFacilityList(facilities) {
     )
     .join('');
 
-  return `
-    <section class="section" id="sec-facilities">
-      <h2>支援センター</h2>
-      <ul class="plain-list">${items}</ul>
-    </section>
-  `;
+  return renderSection({
+    id: 'sec-facilities',
+    color: 'centers',
+    icon: 'menu_center.svg',
+    title: '支援センター一覧',
+    body: `<ul class="plain-list">${items}</ul>`,
+  });
 }
 
 // ⑧ フッター（各ページはステップ4以降で作る）

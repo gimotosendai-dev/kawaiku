@@ -86,7 +86,9 @@ function closeMenu() {
 
 /** 指定のセクションまでスクロールする（なければ何もしない） */
 function scrollToTarget(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const target = document.getElementById(id);
+  target?.querySelector('details')?.setAttribute('open', ''); // 閉じているセクションなら開く
+  target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /**
