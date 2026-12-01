@@ -73,25 +73,6 @@ export function setupTop() {
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
-
-  const button = document.getElementById('upcoming-more');
-  if (!button) return; // 「もっと見る」がない（8件以下）ときは何もしない
-
-  button.addEventListener('click', () => {
-    // まだ隠れているカードのうち、先頭から UPCOMING_STEP 件を表示する
-    const hiddenSlots = document.querySelectorAll('#upcoming-grid .card-slot[hidden]');
-    [...hiddenSlots].slice(0, UPCOMING_STEP).forEach((slot) => {
-      slot.hidden = false;
-    });
-
-    // 残りの件数を数え直す。なくなったらボタンを消す
-    const rest = hiddenSlots.length - UPCOMING_STEP;
-    if (rest > 0) {
-      button.textContent = `もっと見る（残り${rest}件）`;
-    } else {
-      button.remove();
-    }
-  });
 }
 
 // ① ロゴ（仮の文字ロゴ。後で制作者のロゴに差し替える）
@@ -161,13 +142,10 @@ function renderUpcomingEvents(events, facilityMap, today) {
   const until = addDays(today, UPCOMING_DAYS);
   const all = sortEvents(events.filter((e) => e.date >= from && e.date <= until));
 
-  // カードは全部作っておき、最初の UPCOMING_STEP 件より後ろは hidden（隠す）にする。
-  // 「もっと見る」を押すと、setupTop の処理で hidden を外して表示する。
+  // 最初の UPCOMING_STEP 件だけ表示し、残りは「さがす」ページ（#/events）で見てもらう
   const cards = all
-    .map((e, i) => {
-      const card = renderEventCard(e, facilityMap[e.facility_id]);
-      return i < UPCOMING_STEP ? card : `<div class="card-slot" hidden>${card}</div>`;
-    })
+    .slice(0, UPCOMING_STEP)
+    .map((e) => renderEventCard(e, facilityMap[e.facility_id]))
     .join('');
 
   const body =
@@ -178,9 +156,7 @@ function renderUpcomingEvents(events, facilityMap, today) {
   const rest = all.length - UPCOMING_STEP;
   const more =
     rest > 0
-      ? `<button type="button" class="more-button" id="upcoming-more">
-          もっと見る（残り${rest}件）
-        </button>`
+      ? `<a class="more-button" href="#/events">もっと見る（残り${rest}件）</a>`
       : '';
 
   return renderSection({

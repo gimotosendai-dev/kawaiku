@@ -12,14 +12,14 @@ import { esc } from '../utils/format.js';
  * @param options.color       セクションの色（tokens.css の --section-◯◯ の「◯◯」）
  * @param options.icon        public/icons/ のアイコンのファイル名
  * @param options.title       セクション名
- * @param options.sub         見出しの横に出す小さな文字（日付など）。なければ省略
+ * @param options.sub         見出しの横に出す小さな文字（日付など）。省略すると出さない（空文字なら、あとで書き換えられる枠だけ作る）
  * @param options.collapsible 開閉ボタンをつけるか
  * @param options.body        中身の HTML
  */
-export function renderSection({ id, color, icon, title, sub = '', collapsible = true, body }) {
+export function renderSection({ id, color, icon, title, sub = null, collapsible = true, body }) {
   const head = `
     <span class="box__badge" aria-hidden="true"><img class="box__icon" src="/icons/${esc(icon)}" alt="" width="24" height="24" /></span>
-    <h2 class="box__title">${esc(title)}${sub ? ` <span class="box__sub">${esc(sub)}</span>` : ''}</h2>
+    <h2 class="box__title">${esc(title)}${sub !== null ? ` <span class="box__sub">${esc(sub)}</span>` : ''}</h2>
     ${collapsible ? '<span class="box__toggle" aria-hidden="true"></span>' : ''}
   `;
 

@@ -11,10 +11,10 @@ import { FOOTER_LINKS, SITE_NOTE } from './footerLinks.js';
 
 // メニューの項目。color は tokens.css の --section-◯◯ の「◯◯」部分
 // label の「|」は、改行してよい位置（言葉の途中では折り返さない）
-// target は、トップ画面のどのセクション（id）まで移動するか
+// target は、トップ画面のどのセクション（id）まで移動するか（別のページへ行くタイルは、代わりに href を書く）
 const MENU_ITEMS = [
   { label: '今日の|イベント', color: 'today', icon: 'menu_event.svg', target: 'sec-today' },
-  { label: 'イベントを|さがす', color: 'search', icon: 'menu_search.svg', target: 'sec-upcoming' },
+  { label: 'イベントを|さがす', color: 'search', icon: 'menu_search.svg', href: '#/events' }, // 「さがす」ページへ移動
   { label: '支援センター|一覧', color: 'centers', icon: 'menu_center.svg', target: 'sec-facilities' },
   { label: 'おたより', color: 'letter', icon: 'menu_otayori.svg', target: 'sec-newsletters' },
   { label: 'お知らせ', color: 'notice', icon: 'menu_osirase.svg', target: 'sec-notices' },
@@ -38,6 +38,13 @@ function renderTile(item) {
     <img class="menu-tile__icon" src="/icons/${item.icon}" alt="" width="40" height="40" />
     <span class="menu-tile__label">${renderLabel(item.label)}</span>
   `;
+  // href があれば、別のページへ移動するタイル（押すとメニューを閉じる）
+  if (item.href) {
+    return `
+    <li>
+      <a class="menu-tile menu-tile--${item.color}" href="${item.href}" data-menu-link>${inner}</a>
+    </li>`;
+  }
   if (!item.target) {
     return `
       <li>
@@ -161,6 +168,9 @@ export function mountMenu() {
   });
 
   setupTopBarHiding();
+
+  // 別のページへ移動するタイル：メニューを閉じるだけ（移動はリンクが行う）
+  document.querySelectorAll('[data-menu-link]').forEach((tile) => tile.addEventListener('click', closeMenu));
 
   // タイルを押したとき：メニューを閉じて、トップの該当セクションへ移動する
   document.querySelectorAll('[data-menu-target]').forEach((tile) => {

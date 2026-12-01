@@ -2,6 +2,7 @@
   画面の切り替え（ハッシュルーティング）
   URL の「#」より後ろを見て、どの画面を表示するかを決める。
     #/              → トップ
+    #/events?age=8  → さがす（?より後ろは絞り込みの条件）
     #/event/ev001   → イベント詳細（ev001 がイベントのID）
     #/facility/sukusuku → 支援センター詳細
     #/newsletter/nl001  → おたより
@@ -10,6 +11,7 @@
 */
 import { renderTop, setupTop } from './pages/top.js';
 import { renderEvent } from './pages/event.js';
+import { renderEvents, setupEvents } from './pages/events.js';
 import { renderFacility } from './pages/facility.js';
 import { renderNewsletter } from './pages/newsletter.js';
 import { renderNotice } from './pages/notice.js';
@@ -24,6 +26,7 @@ const app = document.getElementById('app');
 // setup は「画面を描いたあとに動かす処理」（ボタンの動きなど）。ない画面は書かなくてよい
 const routes = [
   { path: '/', render: renderTop, setup: setupTop },
+  { path: '/events', render: renderEvents, setup: setupEvents },
   { path: '/event/:id', render: renderEvent },
   { path: '/facility/:id', render: renderFacility },
   { path: '/newsletter/:id', render: renderNewsletter },
@@ -54,15 +57,16 @@ function matchRoute(routePath, currentPath) {
 /** 今のURLに合わせて画面を描き直す */
 async function router() {
   // 「#/event/ev001」→「/event/ev001」。「#」がなければトップ扱い
-  // 「?」以降（#/events?genre=play など）は今は使わないので切り離す
+  // 「?」より前が画面の場所、「?」より後ろは絞り込みなどの条件（#/events?age=8 など）
   const hash = location.hash.slice(1) || '/';
-  const path = hash.split('?')[0];
+  const [path, queryString = ''] = hash.split('?');
+  const query = new URLSearchParams(queryString);
 
   for (const route of routes) {
     const params = matchRoute(route.path, path);
     if (params) {
-      app.innerHTML = await route.render(params);
-      route.setup?.(params); // setup がある画面だけ実行する
+      app.innerHTML = await route.render(params, query);
+      route.setup?.(params, query); // setup がある画面だけ実行する
       window.scrollTo(0, 0); // 画面が変わったら一番上から表示
       scrollToPendingTarget(); // メニューで選んだセクションがあれば、そこまで移動
       return;

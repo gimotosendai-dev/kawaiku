@@ -264,27 +264,21 @@ details:not([open]) > .box__head {
   gap: var(--space-3);
 }
 
-/* 「もっと見る」で出すカードの入れ物。中のカードを、ほかのカードと同じ大きさにする */
-.card-slot {
-  display: flex;
-}
-
-.card-slot > .event-card {
-  flex: 1;
-}
-
 /* 「もっと見る」ボタン（主ボタンより控えめな、枠線だけのボタン） */
 .more-button {
   font-size: var(--fs-card-title);
   font-weight: var(--fw-card-title);
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: var(--tap-min);
   margin-top: var(--space-4);
-  border: 1px solid var(--color-primary);
+  border: var(--border-item) solid var(--color-section-line);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
-  color: var(--color-primary);
+  color: var(--color-section-line);
+  text-decoration: none;
   font-family: inherit;
   cursor: pointer;
 }
@@ -1178,4 +1172,139 @@ body.is-menu-open {
     transform: translate(var(--press-shift), var(--press-shift));
     box-shadow: 0 0 0 transparent;
   }
+}
+
+/* ===== さがす（#/events） ===== */
+/* 絞り込みの枠のあと、結果との間を少しあける */
+#sec-filters {
+  margin-bottom: var(--space-5);
+}
+
+.filter-group {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.filter-group legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-card-title);
+  font-weight: var(--fw-card-title);
+}
+
+/* 選択肢（丸いボタンの見た目。中のラジオ／チェックは見えなくして、押した状態を色で示す） */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.choice {
+  position: relative;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.choice span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border: var(--border-item) solid var(--color-section-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-section-line);
+  font-size: var(--fs-tag);
+  font-weight: var(--fw-tag);
+  white-space: nowrap;
+}
+
+/* 選んでいるもの：紺の塗りつぶし */
+.choice input:checked + span {
+  background: var(--color-section-line);
+  color: var(--color-surface);
+}
+
+/* キーボードで操作しているときの目印 */
+.choice input:focus-visible + span {
+  outline: 3px solid var(--color-decor);
+  outline-offset: 2px;
+}
+
+/* 入力欄・セレクト（高さ44px以上） */
+.field {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-body);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-item) solid var(--color-section-line);
+  border-radius: var(--radius-md);
+}
+
+.filter-group .choices + .field {
+  margin-top: var(--space-2);
+}
+
+.age-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.filters .btn--outline {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+/* 結果 */
+.events-count {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-card-title);
+  font-weight: var(--fw-card-title);
+}
+
+.events-day {
+  margin-bottom: var(--space-5);
+}
+
+/* 日付の見出し。臨時休所の日は、同じ行（入りきらなければ次の行）に「○○は休所」を出す */
+.events-day__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-1);
+  border-bottom: var(--border-item) solid var(--color-section-line);
+  color: var(--color-section-line);
+}
+
+.day-closure {
+  padding: 0 var(--space-2);
+  font-size: var(--fs-tag);
+  font-weight: var(--fw-tag);
+  line-height: 1.6;
+  color: var(--color-alert-text);
+  background: var(--color-alert-bg);
+  border-radius: var(--radius-pill);
+}
+
+/* 結果が0件のときの案内 */
+.events-count + .empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
 }
