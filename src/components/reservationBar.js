@@ -4,17 +4,12 @@
   フェーズ1なので、自前予約の施設（phone / onsite_or_phone）は「お電話で予約」。
   フェーズ2で「予約する」→ 予約画面へ、に差し替える予定。
 */
-import { esc } from '../utils/format.js';
-
-/** http:// か https:// で始まるURLだけを「安全なURL」として扱う（javascript: などを防ぐ） */
-function isSafeUrl(url) {
-  return typeof url === 'string' && /^https?:\/\//.test(url);
-}
+import { esc, isSafeUrl, telHref } from '../utils/format.js';
 
 /** 電話ボタン（タップで発信） */
 function phoneButton(facility, label) {
   if (!facility?.phone) return '';
-  return `<a class="btn btn--primary" href="tel:${esc(facility.phone)}">📞 ${esc(label)}（${esc(facility.phone)}）</a>`;
+  return `<a class="btn btn--primary" href="${esc(telHref(facility.phone))}">📞 ${esc(label)}（${esc(facility.phone)}）</a>`;
 }
 
 /**

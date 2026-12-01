@@ -56,3 +56,18 @@ export function formatFee(yen) {
 export function formatCapacity(capacity) {
   return capacity ? `定員${capacity}組` : '';
 }
+
+/** http:// か https:// で始まるURLだけを「安全なURL」として扱う（javascript: などを防ぐ） */
+export function isSafeUrl(url) {
+  return typeof url === 'string' && /^https?:\/\//.test(url);
+}
+
+/** 電話番号を tel: リンク用にする（ハイフンや空白を除く）：0996-22-5800 → 0996225800 */
+export function telHref(phone) {
+  return `tel:${String(phone ?? '').replace(/[^0-9+]/g, '')}`;
+}
+
+/** 住所をタップすると、スマホの地図アプリで開くためのURL（Google マップの検索リンク） */
+export function mapHref(address) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address ?? '')}`;
+}

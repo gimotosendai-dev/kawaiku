@@ -62,14 +62,15 @@ export async function renderEvent(params) {
     ? `<ul class="detail__list">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
     : '';
 
-  // 施設カード（施設の詳細画面はステップ4で作るので、今は電話だけ）
+  // 施設カード（施設名と下のボタンから、支援センター詳細へ移動できる）
   const facilityCard = facility
     ? `
       <section class="facility-card fc-${esc(color)}">
-        <p class="facility-card__name">${esc(facility.name)}</p>
+        <p class="facility-card__name"><a href="#/facility/${encodeURIComponent(facility.id)}">${esc(facility.name)}</a></p>
         <p class="note">${esc(facility.host ?? '')}</p>
         <p class="facility-card__row">📍 ${esc(facility.address ?? '')}</p>
         ${facility.reservation_note ? `<p class="facility-card__row">📝 予約方法：${esc(facility.reservation_note)}</p>` : ''}
+        <a class="btn btn--outline facility-card__link" href="#/facility/${encodeURIComponent(facility.id)}">支援センターの詳細を見る</a>
       </section>
     `
     : '';

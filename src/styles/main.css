@@ -585,3 +585,42 @@ p {
   background: var(--color-primary);
   color: var(--color-primary-text);
 }
+
+/* ===== 支援センター詳細・おたより・お知らせ詳細 ===== */
+/* 施設色の見出しブロック */
+.facility-head {
+  background: var(--fc);
+  color: var(--fc-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.facility-head__name {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+/* 枠だけのボタン（主なボタンではないとき） */
+.btn--outline {
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-surface);
+  margin-top: var(--space-4);
+}
+
+.facility-call {
+  margin-top: var(--space-4);
+}
+
+.facility-card__name a {
+  color: inherit;
+}
+
+.facility-card__link {
+  margin-top: var(--space-3);
+}
+
+.notice-body {
+  white-space: pre-wrap; /* 本文の改行をそのまま表示する */
+}

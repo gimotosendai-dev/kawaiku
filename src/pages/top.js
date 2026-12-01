@@ -18,7 +18,7 @@ import {
   formatMonth,
   sortEvents,
 } from '../utils/date.js';
-import { esc } from '../utils/format.js';
+import { esc, telHref } from '../utils/format.js';
 import { renderEventCard } from '../components/eventCard.js';
 import { renderBottomNav } from '../components/bottomNav.js';
 
@@ -252,7 +252,7 @@ function renderFacilityList(facilities) {
             <span class="list-link__sub">${esc(f.open_time)}〜${esc(f.close_time)}</span>
           </span>
         </a>
-        <a class="tel-button" href="tel:${esc(f.phone)}" aria-label="${esc(f.name)}に電話する">📞 電話</a>
+        <a class="tel-button" href="${esc(telHref(f.phone))}" aria-label="${esc(f.name)}に電話する">📞 電話</a>
       </li>`
     )
     .join('');

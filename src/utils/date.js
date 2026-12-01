@@ -78,3 +78,19 @@ export function sortEvents(events) {
     return timeToMinutes(a.start_time) - timeToMinutes(b.start_time);
   });
 }
+
+/**
+ * 開所日の表示：['mon','tue','wed','thu','fri'] →「月〜金」、['mon','wed'] →「月・水」
+ * 3日以上つづく曜日は「〜」でまとめる。
+ */
+export function formatOpenDays(days) {
+  const order = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const label = { mon: '月', tue: '火', wed: '水', thu: '木', fri: '金', sat: '土', sun: '日' };
+  const list = order.filter((d) => (days ?? []).includes(d));
+  if (list.length === 0) return '';
+  const first = order.indexOf(list[0]);
+  const last = order.indexOf(list[list.length - 1]);
+  const isContinuous = last - first + 1 === list.length;
+  if (isContinuous && list.length >= 3) return `${label[list[0]]}〜${label[list[list.length - 1]]}`;
+  return list.map((d) => label[d]).join('・');
+}
