@@ -16,6 +16,7 @@ import {
   addDays,
   formatDate,
   formatMonth,
+  formatMonthDay,
   sortEvents,
 } from '../utils/date.js';
 import { esc, telHref } from '../utils/format.js';
@@ -142,7 +143,7 @@ function renderTodayEvents(events, facilityMap, today) {
       ? `<p class="empty">今日はイベントがありません。
           <a href="#/" data-scroll-to="sec-upcoming">近日のイベントを見る →</a></p>`
       : `<div class="scroll-row">
-          ${list.map((e) => renderEventCard(e, facilityMap[e.facility_id], { showDate: false })).join('')}
+          ${list.map((e) => renderEventCard(e, facilityMap[e.facility_id])).join('')}
         </div>`;
   return renderSection({
     id: 'sec-today',
@@ -199,17 +200,21 @@ function renderNotices(notices, facilityMap, today) {
     .sort((a, b) => (a.published_on < b.published_on ? 1 : -1));
   if (list.length === 0) return '';
 
+  // 1行＝施設名のタグ＋掲載日、その下にタイトル（太字）。行全体がお知らせ詳細へのリンク
   const items = list
     .map((n) => {
       const facility = facilityMap[n.facility_id];
       return `
         <li>
-          <a class="list-link" href="#/notice/${encodeURIComponent(n.id)}">
-            <span class="dot fc-${esc(facility?.color ?? 'mint')}" aria-hidden="true"></span>
-            <span>
-              <span class="list-link__sub">${esc(facility?.name ?? '')}</span>
-              ${esc(n.title)}
+          <a class="row-link" href="#/notice/${encodeURIComponent(n.id)}">
+            <span class="row-link__main">
+              <span class="row-link__meta">
+                <span class="facility-tag fc-${esc(facility?.color ?? 'mint')}">${esc(facility?.name ?? '')}</span>
+                <span class="row-link__date">${esc(formatMonthDay(n.published_on))}</span>
+              </span>
+              <span class="row-link__title">${esc(n.title)}</span>
             </span>
+            <span class="chevron" aria-hidden="true">＞</span>
           </a>
         </li>`;
     })
@@ -258,6 +263,8 @@ function renderNewsletters(newsletters, facilityMap, today) {
 
 // ⑦ 支援センター一覧（施設色の丸＋施設名＋開所時間＋電話ボタン）
 function renderFacilityList(facilities) {
+  // 行全体が支援センター詳細へのリンク（main の ::after で行いっぱいに広げている）。
+  // 電話ボタンだけは、その上に重ねて、別に押せるようにしている
   const items = facilities
     .map(
       (f) => `
@@ -266,10 +273,11 @@ function renderFacilityList(facilities) {
           <span class="dot dot--lg fc-${esc(f.color)}" aria-hidden="true"></span>
           <span>
             <span class="facility-row__name">${esc(f.name)}</span>
-            <span class="list-link__sub">${esc(f.open_time)}〜${esc(f.close_time)}</span>
+            <span class="facility-row__hours">${esc(f.open_time)}〜${esc(f.close_time)}</span>
           </span>
         </a>
         <a class="tel-button" href="${esc(telHref(f.phone))}" aria-label="${esc(f.name)}に電話する">📞 電話</a>
+        <span class="chevron" aria-hidden="true">＞</span>
       </li>`
     )
     .join('');

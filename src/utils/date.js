@@ -42,6 +42,19 @@ export function addDays(dateStr, n) {
   return toDateString(d);
 }
 
+/** 「2026-12-01」→「12/1」（お知らせの掲載日用） */
+export function formatMonthDay(dateStr) {
+  const d = parseDate(dateStr);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+/** 「2026-12-03」→「12/3(木)」（カードの帯用の短い形） */
+export function formatShortDate(dateStr) {
+  const d = parseDate(dateStr);
+  const week = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
+  return `${d.getMonth() + 1}/${d.getDate()}(${week})`;
+}
+
 /** 「2026-11-25」→「11月25日（水）」 */
 export function formatDate(dateStr) {
   const d = parseDate(dateStr);

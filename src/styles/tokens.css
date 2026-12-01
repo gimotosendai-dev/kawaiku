@@ -61,13 +61,13 @@
 
   /* 文字 */
   --font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
-  --font-weight-medium: 500;    /* 時間・見出し横の日付 */
-  --font-weight-bold: 700;      /* タグ */
-  --font-size-xs: 12px;
-  --font-size-sm: 14px;
-  --font-size-md: 16px;   /* 本文は16px以上 */
-  --font-size-lg: 19px;
-  --font-size-xl: 23px;
+  /* 文字の段階（全画面で共通。サイズ＝--fs-◯◯、太さ＝--fw-◯◯） */
+  --fs-title: 26px;      --fw-title: 700;      /* ページタイトル */
+  --fs-heading: 22px;    --fw-heading: 700;    /* セクション見出し */
+  --fs-card-title: 18px; --fw-card-title: 700; /* カード見出し */
+  --fs-body: 16px;       --fw-body: 500;       /* 本文（住所・電話・時間を含む） */
+  --fs-sub: 14px;        --fw-sub: 500;        /* 補足 */
+  --fs-tag: 14px;        --fw-tag: 700;        /* タグ */
 
   /* 形 */
   --radius-sm: 8px;
@@ -100,9 +100,6 @@
   /* 本文の左右の余白（見出し・帯・カード列の左端をそろえる基準） */
   --page-gutter: var(--space-4);
 
-  /* イベントカードの正方形（写真・アイコン）の大きさ。スマホは小さめ */
-  --card-visual-size: 88px;
-
   /* 押せる場所の最小の高さ */
   --tap-min: 44px;
 }
@@ -111,6 +108,5 @@
 @media (min-width: 1024px) {
   :root {
     --page-gutter: var(--space-5);
-    --card-visual-size: 112px;
   }
 }
