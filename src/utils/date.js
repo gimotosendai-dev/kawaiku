@@ -3,6 +3,8 @@
   日付は「2026-11-25」のような文字列で扱う（データと同じ形）。
 */
 
+import { isHoliday } from './holidays.js';
+
 /** Date を「2026-11-25」の形の文字列にする */
 function toDateString(d) {
   const y = d.getFullYear();
@@ -53,6 +55,23 @@ export function formatShortDate(dateStr) {
   const d = parseDate(dateStr);
   const week = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
   return `${d.getMonth() + 1}/${d.getDate()}(${week})`;
+}
+
+/**
+ * 「2026-12-03」→ { md: '12/3', dow: '木', kind: 'weekday' }（カードのタブ用）
+ * kind は曜日の丸の色分け用：'sat'（土曜）／'holiday'（日曜・祝日）／'weekday'（それ以外）
+ */
+export function getDateParts(dateStr) {
+  const d = parseDate(dateStr);
+  const day = d.getDay();
+  let kind = 'weekday';
+  if (day === 0 || isHoliday(dateStr)) kind = 'holiday';
+  else if (day === 6) kind = 'sat';
+  return {
+    md: `${d.getMonth() + 1}/${d.getDate()}`,
+    dow: ['日', '月', '火', '水', '木', '金', '土'][day],
+    kind,
+  };
 }
 
 /** 「2026-11-25」→「11月25日（水）」 */

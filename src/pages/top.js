@@ -57,17 +57,41 @@ export async function renderTop() {
       ${renderTodayEvents(events, facilityMap, today)}
       ${renderUpcomingEvents(events, facilityMap, today)}
     </div>
-    <div class="wave wave--light" aria-hidden="true"></div>
+    ${renderWave('light', [
+      { shape: 'drop-b', x: '68%', y: '-10px', s: 26 },
+      { shape: 'dot', x: '88%', y: '8px', s: 10 },
+      { shape: 'drop-c', x: '20%', y: '-14px', s: 24, pcOnly: true },
+    ])}
     <div class="band band--light">
       ${renderNotices(notices, facilityMap, today)}
       ${renderNewsletters(newsletters, facilityMap, today)}
     </div>
-    <div class="wave wave--deep" aria-hidden="true"></div>
+    ${renderWave('deep', [
+      { shape: 'drop-d', x: '24%', y: '-12px', s: 32 },
+      { shape: 'dot', x: '46%', y: '4px', s: 10 },
+      { shape: 'drop-a', x: '82%', y: '-10px', s: 24, pcOnly: true },
+    ])}
     <div class="band band--deep">
       ${renderFacilityList(facilities)}
       ${renderFooter()}
     </div>
   `;
+}
+
+/**
+ * 帯と帯の間の波（見た目の飾り）。
+ * kind：'light'（水色の波）か 'deep'（濃い青の波）
+ * decos：水玉・水滴。shape は deco-◯◯.svg の「◯◯」、x は左から何%、y は上から何px、s はスマホでの幅(px)。
+ *        pcOnly を true にすると、パソコンだけに出す（スマホは数を減らす）
+ */
+function renderWave(kind, decos) {
+  const items = decos
+    .map(
+      (d) =>
+        `<span class="deco deco--${d.shape}${d.pcOnly ? ' deco--pc-only' : ''}" style="--x:${d.x};--y:${d.y};--s:${d.s}px"></span>`,
+    )
+    .join('');
+  return `<div class="wave wave--${kind}" aria-hidden="true">${items}</div>`;
 }
 
 /**
@@ -134,7 +158,7 @@ function renderTodayEvents(events, facilityMap, today) {
       ? `<p class="empty">今日はイベントがありません。
           <a href="#/" data-scroll-to="sec-upcoming">近日のイベントを見る →</a></p>`
       : `<div class="scroll-row">
-          ${list.map((e) => renderEventCard(e, facilityMap[e.facility_id])).join('')}
+          ${list.map((e) => renderEventCard(e, facilityMap[e.facility_id], { timeOnly: true })).join('')}
         </div>`;
   return renderSection({
     id: 'sec-today',
@@ -143,6 +167,7 @@ function renderTodayEvents(events, facilityMap, today) {
     title: '今日のイベント',
     sub: formatDate(today),
     collapsible: false, // 今日のイベントだけは閉じられない
+    framed: false, // 枠なし（背景の上に直接置く）
     body,
   });
 }
@@ -175,6 +200,7 @@ function renderUpcomingEvents(events, facilityMap, today) {
     color: 'search',
     icon: 'menu_search.svg',
     title: '近日のイベント',
+    framed: false,
     body: body + more,
   });
 }
@@ -271,6 +297,10 @@ function renderNewsletters(newsletters, facilityMap, today) {
   });
 }
 
+// 電話機のマーク（色は CSS の color に従う）
+const PHONE_ICON =
+  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>';
+
 // ⑦ 支援センター一覧（施設名＋開所時間＋電話ボタン）
 function renderFacilityList(facilities) {
   // 行全体が支援センター詳細へのリンク（main の ::after で行いっぱいに広げている）。
@@ -285,8 +315,8 @@ function renderFacilityList(facilities) {
             <span class="facility-row__hours">${esc(f.open_time)}〜${esc(f.close_time)}</span>
           </span>
         </a>
-        <a class="tel-button" href="${esc(telHref(f.phone))}" aria-label="${esc(f.name)}に電話する">📞 電話</a>
-        <span class="chevron" aria-hidden="true">＞</span>
+        <a class="tel-button" href="${esc(telHref(f.phone))}" aria-label="${esc(f.name)}に電話">${PHONE_ICON}</a>
+        <span class="chevron-tri" aria-hidden="true"></span>
       </li>`
     )
     .join('');
@@ -296,7 +326,7 @@ function renderFacilityList(facilities) {
     color: 'centers',
     icon: 'menu_center.svg',
     title: '支援センター一覧',
-    body: `<ul class="plain-list">${items}</ul>`,
+    body: `<ul class="plain-list plain-list--fine">${items}</ul>`,
   });
 }
 

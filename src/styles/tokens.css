@@ -38,13 +38,36 @@
   --border-item: 2px;           /* カード・ボタン・タグの枠 */
   --shadow-card: none;
 
-  /* 飾り・日付の帯 */
+  /* 飾り */
   --color-decor: var(--kw-orange);          /* 飾り用のオレンジ（文字には使わない） */
-  --color-date-band: var(--kw-blue-light);  /* 日付の帯（上に濃い文字を置く） */
-  --color-date-band-text: var(--kw-text);
 
-  /* 波の区切り：高さは幅に合わせて比率どおり。パソコンで高くなりすぎない最大の高さ */
-  --wave-max-height: 96px;
+  /* イベントカード（青い面に、写真・白い文字・タグ。日付と時間は写真の右上のタブ） */
+  --event-card-bg: var(--kw-blue-strong);   /* カードの背景（タブも同じ色） */
+  --event-card-text: var(--kw-white);       /* カードの上の文字（コントラスト比 5.4） */
+  --event-card-radius: 28px;
+  --event-card-pad: 6px;                    /* 写真の外側の余白 */
+  --event-photo-radius: 22px;
+  --event-tab-radius: 18px;
+  --event-tab-max-width: 40%;               /* タブの幅の上限（写真の幅に対して） */
+  --fs-tab-date: 28px;                      /* タブの日付（いちばん大きく） */
+  --fs-tab-time: 16px;                      /* タブの時間 */
+  --fs-tab-time-large: 24px;                /* 時間だけを出すとき（今日のイベント） */
+  --dow-weekday-bg: var(--kw-white);        /* 曜日の丸：平日は白い地に青い文字 */
+  --dow-weekday-text: var(--kw-blue-strong);
+  --dow-sat-bg: var(--kw-blue-light);       /* 土曜：水色の地に紺の文字 */
+  --dow-holiday-bg: var(--kw-pink-light);   /* 日曜・祝日：ピンクの地に紺の文字 */
+  --dow-text: var(--kw-text);                 /* タブの左下の角（写真に食い込む形） */
+  --event-photo-empty-bg: var(--kw-blue-pale); /* 写真がないときの地 */
+  --tag-age-bg: var(--kw-pink-light);       /* 対象月齢のタグ */
+  --tag-plain-bg: var(--kw-white);          /* ふつうのタグ・施設名ラベルの地 */
+  --tag-reserve-bg: var(--kw-orange);       /* 要予約のタグ（目立たせる） */
+  --tag-text: var(--kw-text);               /* タグの文字（紺） */
+
+  /* 波の区切り：高さは固定（横にだけ伸ばす）。水玉（deco）の大きさの倍率も合わせて変える */
+  --wave-height: 60px;
+  --deco-scale: 1;
+  /* 見出しの下の小さな波の下線（型抜き用の形。色は付けない） */
+  --underline-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M0 4 Q6 -1 12 4 T24 4' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E");
 
   /* ボタン（docs/design/button.png）：水色の面・青い枠・右に丸い矢印 */
   --btn-bg: var(--kw-blue-light);
@@ -55,6 +78,9 @@
   --btn-arrow-size: 32px;
 
   /* 文字 */
+  /* 数字用：Fredoka（日本語の文字は、下の --font-family に自動で切り替わる） */
+  --font-num: "Fredoka", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --fw-num: 600;
   --font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
   /* 文字の段階（全画面で共通。サイズ＝--fs-◯◯、太さ＝--fw-◯◯） */
   --fs-title: 26px;      --fw-title: 700;      /* ページタイトル */
@@ -86,10 +112,15 @@
   /* スマホの上部バーの高さ */
   --topbar-height: 56px;
 
+  /* 本文の左右の余白。本文は「領域」（スマホは画面、パソコンは左メニューの右側）の中央に最大幅で置く。
+     領域が最大幅より広いとき、余った分を左右に半分ずつ余白にする */
+  --area-left: 0px;                                  /* 領域の左端（パソコンはメニューの幅） */
+  --pad-x: max(var(--page-gutter), calc((100vw - var(--area-left) - var(--content-max)) / 2));
+
   /* パソコン表示の寸法 */
   --menu-width: 300px;          /* 左メニューの幅 */
   --menu-gap: var(--space-7);   /* メニューと本文の間 */
-  --content-max: 720px;         /* 本文の最大幅 */
+  --content-max: 480px;         /* 本文の最大幅（スマホ・タブレット）。パソコンは下で960pxにする */
 
   /* 本文の左右の余白（見出し・帯・カード列の左端をそろえる基準） */
   --page-gutter: var(--space-4);
@@ -102,5 +133,10 @@
 @media (min-width: 1024px) {
   :root {
     --page-gutter: var(--space-5);
+    --content-max: 960px;
+    --area-left: var(--menu-width);
+    --pad-x: max(var(--menu-gap), calc((100vw - var(--area-left) - var(--content-max)) / 2));
+    --wave-height: 100px;
+    --deco-scale: 1.4;
   }
 }

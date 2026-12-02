@@ -22,12 +22,11 @@ body {
   line-height: 1.6;
 }
 
-/* アプリ全体の箱。スマホ幅を基準に、PCでは中央に寄せる */
+/* アプリ全体の箱＝「領域」いっぱいの幅。本文の最大幅は、左右の余白（--pad-x）で決める。
+   だから、帯や波は余白の分だけ広げれば、領域の左端から右端まで届く */
 .app {
-  max-width: 480px;
-  margin: 0 auto;
   --app-pad-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
-  padding: var(--space-4) var(--page-gutter);
+  padding: var(--space-4) var(--pad-x);
   padding-bottom: var(--app-pad-bottom);
 }
 
@@ -127,49 +126,91 @@ p {
 }
 
 /* ===== 色の帯と波の区切り（トップ画面） ===== */
-/* 帯：.app の左右の余白を打ち消して、横いっぱいに広げる */
-.band {
-  margin-inline: calc(var(--page-gutter) * -1);
-  padding-inline: var(--page-gutter);
+/* 帯と波は「領域の左端から右端まで」届かせる（スマホは画面、パソコンは左メニューの右側）。
+   --bleed-left  ：本文の左端から、広げたい左端までの距離（＝本文の左右の余白）
+   --bleed-width ：広げたあとの幅（本文の幅＋左右の余白。% は .app の中身の幅） */
+.app {
+  --bleed-left: var(--pad-x);
+  --bleed-width: calc(100% + var(--pad-x) * 2);
 }
-.band--pale  { background: var(--kw-blue-pale); }
-.band--light { background: var(--kw-blue-light); padding-top: var(--space-2); }
-.band--deep  { background: var(--kw-blue-strong); padding-top: var(--space-2); color: var(--kw-white); }
+/* 帯の背景を大きく広げているので、はみ出した分で横スクロールが出ないようにする */
+body {
+  overflow-x: clip;
+}
+
+/* 帯：背景色だけを左右の画面端まで広げる（文字の並びは本文の幅のまま） */
+.band {
+  display: flow-root;                /* 中の余白（最後のセクションの下）が帯の外に出て、すき間にならないようにする */
+  box-shadow: 0 0 0 100vmax var(--band-bg);
+  clip-path: inset(0 -100vmax);
+  background: var(--band-bg);
+}
+.band--pale  { --band-bg: var(--kw-blue-pale); }
+.band--light { --band-bg: var(--kw-blue-light); padding-top: var(--space-2); }
+.band--deep  { --band-bg: var(--kw-blue-strong); padding-top: var(--space-2); color: var(--kw-white); }
 /* いちばん下の帯は、画面の下まで色をつなげる */
 .band:last-child {
   margin-bottom: calc(var(--app-pad-bottom) * -1);
   padding-bottom: var(--app-pad-bottom);
 }
 
-/* 波：幅100%。高さは幅に合わせて比率どおり、ただし --wave-max-height まで。
-   上は前の帯の色（--wave-from）、波の下は次の帯の色（--wave-to）。
-   SVG は「型抜き（mask）」として使うので、色は CSS で自由に変えられる */
+/* 波：画面の左端から右端まで。高さは固定（--wave-height）で、横にだけ伸ばす（SVG は伸ばす設定済み）。
+   背景は前の帯の色（--wave-from）、波の下は次の帯の色（--wave-to）。
+   前後の帯と1pxだけ重ねて、境目に細い線が出ないようにする */
 .wave {
-  margin-inline: calc(var(--page-gutter) * -1);
+  position: relative;
+  display: block;
+  width: var(--bleed-width);
+  height: var(--wave-height);
+  margin: -1px 0 -1px calc(var(--bleed-left) * -1);
   background: var(--wave-from);
   line-height: 0;
+  pointer-events: none;              /* 飾りなので、押せる場所をじゃましない */
 }
 .wave::before {
   content: '';
-  display: block;
-  width: 100%;
-  aspect-ratio: var(--wave-ratio);
-  max-height: var(--wave-max-height);   /* パソコンで高くなりすぎない。超えるぶんは波の下（塗り）を切る */
+  position: absolute;
+  inset: 0;
   background: var(--wave-to);
-  -webkit-mask: var(--wave-img) center bottom / cover no-repeat;
-  mask: var(--wave-img) center bottom / cover no-repeat;
+  -webkit-mask: var(--wave-img) 0 0 / 100% 100% no-repeat;
+  mask: var(--wave-img) 0 0 / 100% 100% no-repeat;
 }
 .wave--light {
   --wave-from: var(--kw-blue-pale);
   --wave-to: var(--kw-blue-light);
   --wave-img: url('/design/divider-wave-light.svg');
-  --wave-ratio: 1080 / 280.61;
 }
 .wave--deep {
   --wave-from: var(--kw-blue-light);
   --wave-to: var(--kw-blue-strong);
   --wave-img: url('/design/divider-wave-deep.svg');
-  --wave-ratio: 1073.23 / 249.02;
+}
+
+/* 水玉・水滴：形はそのまま（ゆがめない）。位置と大きさは HTML の --x（左から%）・--y（上から）・--s（スマホでの幅）。
+   波の上や近くに置き、文字には重ねない（上は帯の下の余白に少しはみ出すだけ） */
+.deco {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(var(--s) * var(--deco-scale));
+  aspect-ratio: var(--ratio);
+  background: var(--wave-to);
+  -webkit-mask: var(--deco-img) center / contain no-repeat;
+  mask: var(--deco-img) center / contain no-repeat;
+}
+.deco--dot     { --deco-img: url('/design/deco-dot.svg');    --ratio: 1; }
+.deco--drop-a  { --deco-img: url('/design/deco-drop-a.svg'); --ratio: 36.75 / 34.25; }
+.deco--drop-b  { --deco-img: url('/design/deco-drop-b.svg'); --ratio: 43.5 / 47; }
+.deco--drop-c  { --deco-img: url('/design/deco-drop-c.svg'); --ratio: 46.25 / 44.25; }
+.deco--drop-d  { --deco-img: url('/design/deco-drop-d.svg'); --ratio: 57.5 / 41; }
+/* スマホでは数を減らす（パソコンだけに出すもの） */
+.deco--pc-only {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .deco--pc-only {
+    display: block;
+  }
 }
 
 /* ===== 見出しのまとまり ===== */
@@ -234,6 +275,45 @@ p {
   border-radius: var(--radius-pill);
 }
 
+/* ===== 枠なしのセクション（今日・近日のイベント） ===== */
+/* 見出しは背景の上に直接。白い丸のアイコン＋濃い青の文字＋小さな波の下線 */
+.open__head {
+  display: flex;
+  flex-wrap: wrap;                   /* 波の下線を次の行に落とす */
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  margin-bottom: var(--space-3);
+  list-style: none;
+}
+summary.open__head {
+  cursor: pointer;
+}
+summary.open__head::-webkit-details-marker {
+  display: none;
+}
+.open__head .box__title {
+  color: var(--kw-blue-strong);
+}
+.open__head .box__sub {
+  color: var(--color-text-meta);
+}
+.open__head .box__toggle {
+  color: var(--kw-blue-strong);
+}
+/* 小さな波の下線：型抜きの波（色は CSS で決める） */
+.open__wave {
+  flex: 0 0 100%;
+  height: 8px;
+  background: var(--kw-blue);
+  -webkit-mask: var(--underline-wave) 0 0 / 24px 8px repeat-x;
+  mask: var(--underline-wave) 0 0 / 24px 8px repeat-x;
+}
+.open__body {
+  /* 枠がないので、横スクロールのカード列は画面の端までスライドできる（余白は本文と同じ） */
+  min-width: 0;
+}
+
 /* 開閉できるセクション：帯全体がボタン。右に ∧（開いている）／∨（閉じている） */
 summary.box__head {
   cursor: pointer;
@@ -289,7 +369,7 @@ details:not([open]) .box__toggle::after {
 }
 
 .scroll-row .event-card {
-  flex: 0 0 78%;                     /* 次のカードが少し見えて、スライドできるとわかる幅 */
+  flex: 0 0 85%;                     /* 次のカードが少し見えて、スライドできるとわかる幅 */
   scroll-snap-align: start;
 }
 
@@ -300,42 +380,45 @@ details:not([open]) .box__toggle::after {
   gap: var(--space-3);
 }
 
-/* ===== イベントカード（縦型） ===== */
-/* 白い背景＋紺の2px枠＋右下3pxのオレンジの影。上に画像、中に文章、下に黄色の日付の帯 */
+/* ===== イベントカード（縦型）：青い面に写真・白い文字・タグ ===== */
+/* 上：写真（4:3）。右上に、カードと同じ青のタブ（日付と時間）を重ねる。下：イベント名・施設名・タグ */
 .event-card {
   display: flex;
   flex-direction: column;
-  background: var(--color-surface);
-  border: var(--border-item) solid var(--color-section-line);
-  border-radius: var(--radius-card);
+  background: var(--event-card-bg);
+  border-radius: var(--event-card-radius);
   overflow: hidden;                  /* 角丸からはみ出さないように */
-  color: var(--color-text);
+  color: var(--event-card-text);
   text-decoration: none;
 }
 
-/* 上：横長の画像（写真・ジャンルのアイコン）。角丸 */
+/* 写真の枠：カードの内側に余白をとる。タブの基準になる */
+.event-card__media {
+  position: relative;
+  margin: var(--event-card-pad) var(--event-card-pad) 0;
+}
+
 .event-card__img,
 .event-card__icon {
   display: block;
-  width: calc(100% - var(--space-3) * 2);
-  margin: var(--space-3) var(--space-3) 0;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-md);
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--event-photo-radius);
 }
 
 .event-card__img {
   object-fit: cover;
 }
 
-/* 写真がないとき：クリーム色1色の背景に、ジャンルのアイコンを大きく＋ジャンル名（紺） */
+/* 写真がないとき：薄い水色の地に、ジャンルの絵文字（あとでアイコンに差し替える）＋ジャンル名 */
 .event-card__icon {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  background: var(--color-bg);
-  color: var(--kw-blue-strong);
+  background: var(--event-photo-empty-bg);
+  color: var(--tag-text);
 }
 
 .event-card__emoji {
@@ -348,20 +431,113 @@ details:not([open]) .box__toggle::after {
   font-weight: var(--fw-tag);
 }
 
-/* 中：イベント名・施設タグ・各種タグ */
+/* タブ：写真の右上。カードの余白の分だけ外にのばして、カードの青とつなげる。
+   左下の角を丸くして、写真に食い込む形にする。幅は写真の4割まで */
+.event-card__tab {
+  position: absolute;
+  top: calc(var(--event-card-pad) * -1);
+  right: calc(var(--event-card-pad) * -1);
+  max-width: var(--event-tab-max-width);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  background: var(--event-card-bg);
+  border-bottom-left-radius: var(--event-tab-radius);
+  text-align: right;
+}
+
+/* 日付の行：大きい数字＋曜日の小さな丸 */
+.event-card__when {
+  display: flex;
+  flex-wrap: wrap;                   /* 「12/23」など幅が足りないときは、曜日の丸を下に回す */
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 var(--space-1);
+}
+
+/* 数字だけ Fredoka（太さ600）。日本語は今のフォントのまま */
+.event-card__md,
+.event-card__time {
+  font-family: var(--font-num);
+  font-weight: var(--fw-num);
+  white-space: normal;
+}
+.event-card__md {
+  font-size: var(--fs-tab-date);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.event-card__time {
+  font-size: var(--fs-tab-time);
+  line-height: 1.3;
+}
+/* 時間だけを出すタブ（今日のイベント）：時間を大きく */
+.event-card__tab--time-only .event-card__time {
+  font-size: var(--fs-tab-time-large);
+  line-height: 1.2;
+}
+
+/* 曜日の丸：平日は白い丸に青い文字。土曜は水色、日曜・祝日はピンクの丸に紺の文字 */
+.event-card__dow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--dow-weekday-bg);
+  color: var(--dow-weekday-text);
+  font-size: var(--fs-tag);
+  font-weight: var(--fw-tag);
+  line-height: 1;
+}
+.event-card__dow--sat {
+  background: var(--dow-sat-bg);
+  color: var(--dow-text);
+}
+.event-card__dow--holiday {
+  background: var(--dow-holiday-bg);
+  color: var(--dow-text);
+}
+
+/* 下：イベント名・施設名・タグ */
 .event-card__body {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-2);
   min-width: 0;                      /* 長いタイトルで横にはみ出さないように */
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-4);
   flex: 1;
 }
 
 .event-card__title {
-  font-size: var(--fs-card-title);
-  font-weight: var(--fw-card-title);
+  font-size: var(--fs-card-title);   /* 18px */
+  font-weight: var(--fw-card-title); /* 太字 */
   line-height: 1.4;
+}
+
+/* カードの中の施設名ラベル：白い地に青い文字 */
+.event-card .facility-tag {
+  background: var(--tag-plain-bg);
+  border-color: var(--tag-plain-bg);
+  color: var(--kw-blue-strong);
+}
+
+/* カードの中のタグ：白い地に紺の文字。月齢はピンク、要予約はオレンジ */
+.event-card .tag {
+  background: var(--tag-plain-bg);
+  border-color: var(--tag-plain-bg);
+  color: var(--tag-text);
+}
+.event-card .tag--age {
+  background: var(--tag-age-bg);
+  border-color: var(--tag-age-bg);
+}
+.event-card .tag--strong {
+  background: var(--tag-reserve-bg);
+  border-color: var(--tag-reserve-bg);
 }
 
 /* 施設名タグ：水色の背景＋青い枠＋濃紺の文字（施設ごとの色分けはしない） */
@@ -376,16 +552,6 @@ details:not([open]) .box__toggle::after {
   font-size: var(--fs-tag);
   font-weight: var(--fw-tag);
   line-height: 1.6;
-}
-
-/* 下：黄色の帯に日付と時間（濃い文字）。上に紺の横線 */
-.event-card__date {
-  background: var(--color-date-band);
-  color: var(--color-date-band-text);
-  border-top: var(--border-item) solid var(--color-section-line);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-body);
-  padding: var(--space-2) var(--space-3);
 }
 
 /* ===== タグ ===== */
@@ -435,8 +601,12 @@ details:not([open]) .box__toggle::after {
   background-image: radial-gradient(circle, var(--kw-blue) 3px, transparent 3.5px);
   background-size: 14px 8px;
   background-repeat: repeat-x;
-  background-position: left top;
-  padding-top: 4px;                  /* 点の分の高さ */
+  background-position: left top;     /* 点は行の上の余白（12px）の中に収まる */
+}
+/* 支援センター一覧：点を小さく（直径4px）、間隔も詰める */
+.plain-list--fine > li + li {
+  background-image: radial-gradient(circle, var(--kw-blue) 2px, transparent 2.5px);
+  background-size: 8px 4px;
 }
 
 /* 右端の「＞」（行全体が押せるしるし） */
@@ -546,22 +716,29 @@ details:not([open]) .box__toggle::after {
   color: var(--color-text-meta);
 }
 
-/* 電話ボタン：線と文字は紺。行全体のリンクより上に重ねて、別に押せるようにする */
+/* 電話ボタン：電話機のマークだけの丸いボタン（44px）。行全体のリンクより上に重ねて、別に押せるようにする */
 .tel-button {
   position: relative;
   z-index: 1;
-  font-size: var(--fs-tag);
-  font-weight: var(--fw-tag);
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-min);
-  padding: 0 var(--space-3);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
   border-radius: var(--radius-pill);
-  border: var(--border-item) solid var(--color-section-line);
-  color: var(--kw-blue-strong);
-  background: var(--color-surface);
+  background: var(--kw-blue-strong);
+  color: var(--kw-white);
   text-decoration: none;
-  white-space: nowrap;
+}
+
+/* 行の右端の小さな青い右向きの三角（▶、12px。飾り。押せるのは行全体） */
+.chevron-tri {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0 var(--space-1);
+  background: var(--kw-blue-strong);
+  clip-path: polygon(15% 0, 100% 50%, 15% 100%);
 }
 
 /* 小さな丸いリンク（支援センター詳細のおたよりで使用） */
@@ -588,25 +765,39 @@ details:not([open]) .box__toggle::after {
 /* ===== ⑥ おたより（リスト形式。支援センター一覧と同じ） ===== */
 .letter-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  flex-direction: column;            /* スマホは2段：1段目に施設名、2段目に号のボタン */
+  align-items: flex-start;
+  gap: var(--space-2);
   padding: var(--space-3) var(--space-1);
 }
 
 .letter-row__name {
-  flex: 1;
   min-width: 0;
   font-size: var(--fs-card-title);
   font-weight: var(--fw-card-title);
 }
 
-/* 号のボタン（右側。新しい順に並べる。狭いときは折り返す） */
+/* 号のボタン（新しい順に並べる。狭いときは折り返す） */
 .letter-row__issues {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: var(--space-2);
+}
+
+/* パソコンは1段：施設名は左、号のボタンは右。上下は中央でそろえる */
+@media (min-width: 1024px) {
+  .letter-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .letter-row__name {
+    flex: 1;
+  }
+  .letter-row__issues {
+    justify-content: flex-end;
+  }
 }
 
 /* 号のボタン：紺の線のみ（過去の号）。最新号 is-latest は紺の塗りつぶし */
@@ -1195,45 +1386,81 @@ body.is-menu-open {
     gap: var(--space-2);
   }
   .menu-tile {
-    min-height: calc(var(--tap-min) * 2);
+    min-height: calc(var(--tap-min) * 1.5);
     font-size: var(--fs-tag);          /* パソコンのタイルは、一回り小さく（14px/700） */
     font-weight: var(--fw-tag);
   }
   .menu-tile__icon {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
   }
-  /* 本文はメニューから40px以上あけて左寄せにし、最大幅を720pxにする */
+  /* メニューは画面の高さに収める（上下の余白と、タイルとリンクの間を詰める） */
+  .menu {
+    padding-block: var(--space-3);
+  }
+  .menu__head {
+    margin-top: 0;
+  }
+  .menu__grid {
+    margin-bottom: var(--space-2);
+  }
+  .menu__links {
+    margin-bottom: var(--space-2);
+  }
+  .menu__note {
+    margin-bottom: 0;
+  }
+  /* 領域＝メニューの右側。本文は、その中央に最大幅（--content-max＝960px）で置く（余白は --pad-x） */
   body {
-    padding-left: calc(var(--menu-width) + var(--menu-gap));
+    padding-left: var(--menu-width);
   }
   .app {
-    max-width: var(--content-max);
-    margin: 0;
     padding-top: var(--space-4);
-    padding-left: 0;   /* 左の余白は、メニューとの間（--menu-gap）で確保している */
     --app-pad-bottom: var(--space-6);
     padding-bottom: var(--app-pad-bottom); /* 下の余白は小さくてよい */
   }
   /* イベント詳細の予約バーも、本文と同じ位置・幅に合わせる */
   .reserve-bar {
-    left: calc(var(--menu-width) + var(--menu-gap));
-    right: auto;
-    width: var(--content-max);
-    max-width: calc(100vw - var(--menu-width) - var(--menu-gap));
+    left: calc(var(--menu-width) + var(--pad-x));
+    right: var(--pad-x);
+    max-width: none;
     margin: 0;
     padding-left: 0;
-    padding-right: var(--page-gutter);
+    padding-right: 0;
   }
 }
 
-/* ===== パソコン：イベントカードは少し大きい画像の横並び、一覧は2列 ===== */
+/* 画面の高さが低いパソコン：注意書きを隠し、タイルをさらに詰めて、メニューを全部見えるようにする */
+@media (min-width: 1024px) and (max-height: 720px) {
+  .menu__note {
+    display: none;
+  }
+  .menu-tile {
+    min-height: var(--tap-min);
+    flex-direction: row;
+    gap: var(--space-2);
+  }
+  .menu-tile__icon {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* ===== パソコン：イベントカードの一覧は3列。イベント名は2行まで（超えたら「…」）で、高さをそろえる ===== */
 @media (min-width: 1024px) {
   .card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));   /* パソコンは3列 */
   }
   .scroll-row .event-card {
     flex-basis: 300px;
+  }
+  .event-card__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    min-height: 2.8em;               /* 1行のタイトルでも2行ぶんの高さをとる（1.4 × 2） */
   }
 }
 
@@ -1413,7 +1640,7 @@ body.is-menu-open {
 /* パソコンでは、本文の位置（メニューの右）に合わせる */
 @media (min-width: 1024px) {
   .update-banner {
-    left: calc(var(--menu-width) + var(--menu-gap));
+    left: calc(var(--menu-width) + var(--pad-x));
     right: auto;
     margin: 0;
     width: 420px;
