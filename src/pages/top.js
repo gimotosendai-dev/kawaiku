@@ -47,15 +47,26 @@ export async function renderTop() {
   // 施設IDから施設を探しやすくする対応表（{ sukusuku: {...}, ... }）
   const facilityMap = Object.fromEntries(facilities.map((f) => [f.id, f]));
 
+  // 画面は3つの色の帯。帯の間は波（public/design/ の SVG）でつなぐ
+  //   薄い青の帯：ロゴ・休所・今日・近日  →（水色の波）→  水色の帯：お知らせ・おたより
+  //   →（濃い青の波）→  濃い青の帯：支援センター一覧・フッター
   return `
-    ${renderHeader(today)}
-    ${renderClosureBand(closures, facilityMap, today)}
-    ${renderTodayEvents(events, facilityMap, today)}
-    ${renderUpcomingEvents(events, facilityMap, today)}
-    ${renderNotices(notices, facilityMap, today)}
-    ${renderNewsletters(newsletters, facilityMap, today)}
-    ${renderFacilityList(facilities)}
-    ${renderFooter()}
+    <div class="band band--pale">
+      ${renderHeader(today)}
+      ${renderClosureBand(closures, facilityMap, today)}
+      ${renderTodayEvents(events, facilityMap, today)}
+      ${renderUpcomingEvents(events, facilityMap, today)}
+    </div>
+    <div class="wave wave--light" aria-hidden="true"></div>
+    <div class="band band--light">
+      ${renderNotices(notices, facilityMap, today)}
+      ${renderNewsletters(newsletters, facilityMap, today)}
+    </div>
+    <div class="wave wave--deep" aria-hidden="true"></div>
+    <div class="band band--deep">
+      ${renderFacilityList(facilities)}
+      ${renderFooter()}
+    </div>
   `;
 }
 
@@ -75,7 +86,7 @@ export function setupTop() {
   });
 }
 
-// ① ロゴ（仮の文字ロゴ。後で制作者のロゴに差し替える）
+// ① ロゴ（パソコン表示のみ。スマホは上部バーにロゴがある）
 function renderHeader(today) {
   // ?date= で日付を変えているときは、それがわかるように表示する
   const demo = isDemoDate()
@@ -83,7 +94,7 @@ function renderHeader(today) {
     : '';
   return `
     <header class="site-header">
-      <p class="logo">カワイク</p>
+      <img class="logo" src="/design/logo-kawaiku-on-light.svg" alt="カワイク" width="166" height="56" />
       <p class="logo-sub">薩摩川内 子育て支援センター情報</p>
       ${demo}
     </header>
@@ -175,21 +186,19 @@ function renderNotices(notices, facilityMap, today) {
     .sort((a, b) => (a.published_on < b.published_on ? 1 : -1));
   if (list.length === 0) return '';
 
-  // 1行＝施設名のタグ＋掲載日、その下にタイトル（太字）。行全体がお知らせ詳細へのリンク
+  // 1行＝施設名のタグ｜タイトル（太字）と掲載日｜オレンジの丸い矢印。行全体がお知らせ詳細へのリンク
   const items = list
     .map((n) => {
       const facility = facilityMap[n.facility_id];
       return `
         <li>
           <a class="row-link" href="#/notice/${encodeURIComponent(n.id)}">
+            <span class="facility-tag">${esc(facility?.name ?? '')}</span>
             <span class="row-link__main">
-              <span class="row-link__meta">
-                <span class="facility-tag">${esc(facility?.name ?? '')}</span>
-                <span class="row-link__date">${esc(formatMonthDay(n.published_on))}</span>
-              </span>
               <span class="row-link__title">${esc(n.title)}</span>
+              <span class="row-link__date">${esc(formatMonthDay(n.published_on))}</span>
             </span>
-            <span class="chevron" aria-hidden="true">＞</span>
+            <span class="arrow-circle" aria-hidden="true"></span>
           </a>
         </li>`;
     })

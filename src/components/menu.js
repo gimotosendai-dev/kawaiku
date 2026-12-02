@@ -83,7 +83,7 @@ function renderLinks() {
 function renderMenu() {
   return `
     <header class="top-bar" id="top-bar">
-      <a class="top-bar__logo" href="#/">カワイク</a>
+      <a class="top-bar__logo" href="#/"><img src="/design/logo-kawaiku-on-blue.svg" alt="カワイク" width="118" height="40" /></a>
       <button type="button" class="menu-toggle" id="menu-toggle"
               aria-controls="site-menu" aria-expanded="false"><span aria-hidden="true">≡</span> MENU</button>
     </header>

@@ -5,50 +5,54 @@
   中身は docs/04_デザインルール.md の初期値。
 */
 :root {
-  /* 基本の色 */
-  --color-bg: #fffcf7;          /* 背景（クリーム） */
-  --color-surface: #ffffff;     /* カード */
-  --color-text: #3d3a37;        /* 本文（濃いグレー） */
-  --color-text-sub: #6f6a65;    /* 補足文字 */
-  --color-text-meta: #55514d;   /* 時間・日付（本文に近い濃さ） */
-  --color-border: #ece4da;
-  --color-line: #f3eee6;        /* 仕切り線（ごく薄い） */
-  --color-primary: #a7634d;     /* メインのボタン（テラコッタ。白文字が読める濃さ） */
-  --color-primary-text: #ffffff;
-  --color-accent: #8cc7b5;      /* アクセント（ミント） */
-  --color-alert-bg: #fff1c9;    /* 臨時休所の帯 */
+  /* ===== 川内川版の色（docs/06_デザイン_川内川.md） ===== */
+  --kw-blue: #4d8ac3;           /* 枠線・波・水玉・大きな面（文字を載せない場所） */
+  --kw-blue-strong: #366ea2;    /* 白い文字を載せる面（ボタン・ラベル・上部バー）。白文字とのコントラスト比 5.4 */
+  --kw-blue-light: #99c6e7;     /* 薄い面・タグの背景・波（明るい方） */
+  --kw-blue-pale: #e8f3fb;      /* ごく薄い背景 */
+  --kw-orange: #e8a451;         /* アクセント（丸い矢印） */
+  --kw-pink-light: #f2b8c0;     /* 対象月齢のタグ */
+  --kw-text: #1f3550;           /* 本文・タグの文字 */
+  --kw-closed: #4a4f57;         /* 休みの曜日 */
+  --kw-white: #ffffff;          /* 箱の中 */
+
+  /* 基本の色（上の --kw-◯◯ を、役割の名前でつけ直したもの） */
+  --color-bg: var(--kw-blue-pale);        /* ページの背景 */
+  --color-surface: var(--kw-white);       /* カード・箱の中 */
+  --color-text: var(--kw-text);           /* 本文 */
+  --color-text-sub: #4a5d75;              /* 補足文字（白・薄い青の上でコントラスト比4.5以上） */
+  --color-text-meta: #3b4d66;             /* 時間・日付 */
+  --color-border: var(--kw-blue-light);   /* 区切り線・薄い枠 */
+  --color-line: var(--kw-blue-light);
+  --color-primary: var(--kw-blue-strong); /* メインのボタンの面・リンク文字 */
+  --color-primary-text: var(--kw-white);
+  --color-accent: var(--kw-orange);
+  --color-alert-bg: #fff1c9;              /* 臨時休所の帯（注意の色は青にしない） */
   --color-alert-text: #7a5a00;
 
-  /* 施設ごとの色分けはしない（facilities.json の color はデータとして残すだけで、画面では使わない） */
+  /* 枠線の色（青）。文字の色には使わない（白との比が3.7で足りないため。文字は --kw-blue-strong） */
+  --color-section-line: var(--kw-blue);
 
-  /* セクションの色（淡い背景 / 濃い枠・文字）。メニューのタイルと見出しの下線専用 */
-  --section-today-bg: #fde6dc;   --section-today-strong: #a8492a;   /* 今日のイベント */
-  --section-search-bg: #ddeefb;  --section-search-strong: #2e6ca4;  /* イベントをさがす */
-  --section-centers-bg: #ddf2e8; --section-centers-strong: #2f6e57; /* 支援センター一覧 */
-  --section-letter-bg: #ece4f6;  --section-letter-strong: #6b54a3;  /* おたより */
-  --section-notice-bg: #fff3c4;  --section-notice-strong: #7a6600;  /* お知らせ */
-  --section-intro-bg: #fde3ec;   --section-intro-strong: #a94468;   /* センター紹介 */
-
-  /* セクションの枠線と見出しの文字（全セクション共通の紺） */
-  --color-section-line: #3f5a78;  /* 線の色：セクション・イベントカード・メニューのタイルで共通 */
-
-  /* ポップな見た目：ぼかしのない影（右下にずらす）と線の太さ */
-  --border-section: 3px;
-  --shadow-section: 5px 5px 0 var(--color-section-line);   /* セクションの枠：紺 */
-  --border-item: 2px;
-  --shadow-event-card: 3px 3px 0 var(--color-decor);       /* イベントカード：オレンジ */
-  --shadow-tile-offset: 3px 3px 0;                         /* メニューのタイル：色は各セクションの濃い色 */
-  --press-shift: 3px;                                       /* 押したとき沈む量（カード・タイルの影の分） */
-
-  /* 背景のごく薄いドット柄 */
-  --color-dot: #f2eadc;
-  --pattern-dots: radial-gradient(circle, var(--color-dot) 1.5px, transparent 1.5px);
-  --pattern-dots-size: 18px 18px;
+  /* 線の太さ（ぼかしのない影は使わない） */
+  --border-section: 6px;        /* セクションの箱（お知らせなど）の太い青枠 */
+  --border-item: 2px;           /* カード・ボタン・タグの枠 */
+  --shadow-card: none;
 
   /* 飾り・日付の帯 */
-  --color-decor: #e39672;        /* 飾り用のオレンジ（文字には使わない） */
-  --color-date-band: #f6d785;    /* 日付の帯（上に濃い文字を置く） */
-  --color-date-band-text: #3d3a37;
+  --color-decor: var(--kw-orange);          /* 飾り用のオレンジ（文字には使わない） */
+  --color-date-band: var(--kw-blue-light);  /* 日付の帯（上に濃い文字を置く） */
+  --color-date-band-text: var(--kw-text);
+
+  /* 波の区切り：高さは幅に合わせて比率どおり。パソコンで高くなりすぎない最大の高さ */
+  --wave-max-height: 96px;
+
+  /* ボタン（docs/design/button.png）：水色の面・青い枠・右に丸い矢印 */
+  --btn-bg: var(--kw-blue-light);
+  --btn-text: var(--kw-text);
+  --btn-border: var(--kw-blue);
+  --btn-arrow-bg: var(--kw-blue-strong);
+  --btn-arrow-fg: var(--kw-white);
+  --btn-arrow-size: 32px;
 
   /* 文字 */
   --font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
@@ -65,10 +69,9 @@
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-pill: 999px;
-  /* カードの基本：角丸20px・2pxの枠線・真下に3pxずらした影（ぼかしなし） */
+  /* カードの基本：角丸20px・2pxの枠線 */
   --radius-card: 20px;
   --border-card: 2px solid var(--color-border);
-  --shadow-card: 0 3px 0 var(--color-border);
 
   /* 余白 */
   --space-1: 4px;
