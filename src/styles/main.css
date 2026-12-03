@@ -283,47 +283,65 @@ details:not([open]) .box__toggle::after {
   border-radius: 0;
 }
 
-/* ===== ③ 今日のイベント（横スライド） ===== */
-.scroll-row {
-  display: flex;
-  gap: var(--space-3);
-  overflow-x: auto;                  /* 横にはみ出した分はスライドで見る */
-  scroll-snap-type: x mandatory;     /* スライドを止めたとき、カードの端でぴったり止まる */
-  /* 画面の端までスライドできるよう、外側の余白の分だけ広げる */
-  margin: 0 calc(var(--page-gutter) * -1);
-  padding: var(--space-1) var(--page-gutter) var(--space-3);
-  /* スライドが止まる位置も、見出しと同じ左端にそろえる */
-  scroll-padding-inline: var(--page-gutter);
+/* ===== ③④ 今日・近日のイベント：板の中の決まった高さのエリアで、縦にスクロール ===== */
+.scroll-area {
+  max-height: var(--scroll-height);  /* カードが少ないときは、その分だけの高さになる */
+  overflow-y: auto;
+  overscroll-behavior: contain;      /* エリアの端までスクロールしても、ページ全体は動かさない */
+}
+/* 下端の白いぼかし：エリアの下に貼りつく（sticky）ので、スクロールしても下端に残る。押せない */
+.scroll-area::after {
+  content: '';
+  display: block;
+  position: sticky;
+  bottom: 0;
+  height: var(--scroll-fade);
+  margin-top: calc(var(--scroll-fade) * -1);
+  background: linear-gradient(to bottom, transparent, var(--color-surface));
+  pointer-events: none;
+}
+/* いちばん下のカードがぼかしに隠れきらないよう、ぼかしの高さの分だけ余白をとる */
+.scroll-area .card-grid {
+  padding-bottom: var(--scroll-fade);
 }
 
-.scroll-row .event-card {
-  flex: 0 0 85%;                     /* 次のカードが少し見えて、スライドできるとわかる幅 */
-  scroll-snap-align: start;
+/* 板の下の「すべて見る」ボタン：濃い背景の上なので、白い面＋白い枠 */
+.more-button--outside {
+  --btn-bg: var(--kw-white);
+  --btn-border: var(--kw-white);
+  margin-top: calc(var(--space-5) * -1);   /* 上の板との間を詰める（板の下の余白 32px を打ち消す） */
+  margin-bottom: var(--space-6);
 }
 
-/* ===== ④ 近日のイベント（2列） ===== */
+/* ===== カードの並び：スマホは2列、パソコンは3列。同じ行のカードは高さがそろう（grid の標準の動き） ===== */
 .card-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);   /* スマホは1列（画像＋文章の横並びに幅が必要） */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
 }
+@media (min-width: 1024px) {
+  .card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 
-/* ===== イベントカード（縦型）：青い面に写真・白い文字・タグ ===== */
-/* 上：写真（4:3）。右上に、カードと同じ青のタブ（日付と時間）を重ねる。下：イベント名・施設名・タグ */
+/* ===== イベントカード（小さめ） ===== */
 .event-card {
   display: flex;
   flex-direction: column;
-  background: var(--event-card-bg);
-  border-radius: var(--event-card-radius);
-  overflow: hidden;                  /* 角丸からはみ出さないように */
-  color: var(--event-card-text);
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--kw-text);
   text-decoration: none;
 }
 
-/* 写真の枠：カードの内側に余白をとる。タブの基準になる */
+/* 写真の枠：角丸・青い枠。枠の下部に、イベント名の帯を重ねる */
 .event-card__media {
   position: relative;
-  margin: var(--event-card-pad) var(--event-card-pad) 0;
+  overflow: hidden;                  /* 帯と写真を角丸にそろえる */
+  border: var(--event-frame-border);
+  border-radius: var(--event-card-radius);
+  background: var(--event-photo-empty-bg);
 }
 
 .event-card__img,
@@ -331,7 +349,6 @@ details:not([open]) .box__toggle::after {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: var(--event-photo-radius);
 }
 
 .event-card__img {
@@ -345,12 +362,12 @@ details:not([open]) .box__toggle::after {
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  background: var(--event-photo-empty-bg);
+  padding-bottom: var(--space-6);    /* 下の帯に絵が隠れないように */
   color: var(--tag-text);
 }
 
 .event-card__emoji {
-  font-size: calc(var(--fs-title) * 1.6);
+  font-size: calc(var(--fs-title) * 1.4);
   line-height: 1;
 }
 
@@ -359,105 +376,74 @@ details:not([open]) .box__toggle::after {
   font-weight: var(--fw-tag);
 }
 
-/* タブ：写真の右上。カードの余白の分だけ外にのばして、カードの青とつなげる。
-   左下の角を丸くして、写真に食い込む形にする。幅は写真の4割まで */
-.event-card__tab {
+/* イベント名の帯：濃い青（#367587）に白い太字。2行まで、超えたら「…」 */
+.event-card__band {
   position: absolute;
-  top: calc(var(--event-card-pad) * -1);
-  right: calc(var(--event-card-pad) * -1);
-  max-width: var(--event-tab-max-width);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
-  background: var(--event-card-bg);
-  border-bottom-left-radius: var(--event-tab-radius);
-  text-align: right;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--event-band-bg);
+  color: var(--event-band-text);
+}
+.event-card__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--fs-card-name);
+  font-weight: var(--fw-card-title);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-/* 日付の行：大きい数字＋曜日の小さな丸 */
-.event-card__when {
-  display: flex;
-  flex-wrap: wrap;                   /* 「12/23」など幅が足りないときは、曜日の丸を下に回す */
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0 var(--space-1);
-}
-
-/* 数字だけ Fredoka（太さ600）。日本語は今のフォントのまま */
-.event-card__md,
-.event-card__time {
-  font-family: var(--font-num);
-  font-weight: var(--fw-num);
-  white-space: normal;
-}
-.event-card__md {
-  font-size: var(--fs-tab-date);
-  line-height: 1.1;
-  white-space: nowrap;
-}
-.event-card__time {
-  font-size: var(--fs-tab-time);
-  line-height: 1.3;
-}
-/* 時間だけを出すタブ（今日のイベント）：時間を大きく */
-.event-card__tab--time-only .event-card__time {
-  font-size: var(--fs-tab-time-large);
-  line-height: 1.2;
-}
-
-/* 曜日の丸：平日は白い丸に青い文字。土曜は水色、日曜・祝日はピンクの丸に紺の文字 */
-.event-card__dow {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radius-pill);
-  background: var(--dow-weekday-bg);
-  color: var(--dow-weekday-text);
-  font-size: var(--fs-tag);
-  font-weight: var(--fw-tag);
-  line-height: 1;
-}
-.event-card__dow--sat {
-  background: var(--dow-sat-bg);
-  color: var(--dow-text);
-}
-.event-card__dow--holiday {
-  background: var(--dow-holiday-bg);
-  color: var(--dow-text);
-}
-
-/* 下：イベント名・施設名・タグ */
+/* 帯の下：施設名・日時・紹介文・タグ。タグはカードの一番下にそろう */
 .event-card__body {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-  min-width: 0;                      /* 長いタイトルで横にはみ出さないように */
-  padding: var(--space-3) var(--space-3) var(--space-4);
+  gap: var(--space-1);
   flex: 1;
+  min-width: 0;
+  font-size: var(--fs-sub);
+  line-height: 1.5;
 }
 
-.event-card__title {
-  font-size: var(--fs-card-title);   /* 18px */
-  font-weight: var(--fw-card-title); /* 太字 */
-  line-height: 1.4;
+.event-card__facility {
+  font-weight: var(--fw-tag);
+  color: var(--kw-blue-strong);      /* #367587 */
 }
 
-/* カードの中の施設名ラベル：白い地に青い文字 */
-.event-card .facility-tag {
-  background: var(--tag-plain-bg);
-  border-color: var(--tag-plain-bg);
-  color: var(--kw-blue-strong);
+.event-card__when {
+  color: var(--kw-text);             /* #1E4558 */
+  font-weight: var(--fw-tag);
+}
+/* 数字だけ Fredoka */
+.event-card__date,
+.event-card__time {
+  font-family: var(--font-num);
+  font-weight: var(--fw-num);
 }
 
-/* カードの中のタグ：白い地に紺の文字。月齢はピンク、要予約はオレンジ */
+/* 紹介文：2行まで、超えたら「…」 */
+.event-card__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  color: var(--kw-text);
+  overflow-wrap: anywhere;
+}
+
+/* カードの中のタグ：月齢はピンク、要予約は黄色、ほかは薄い水色。文字は紺。せまいときは折り返す */
 .event-card .tag {
   background: var(--tag-plain-bg);
   border-color: var(--tag-plain-bg);
   color: var(--tag-text);
+  white-space: normal;
+  line-height: 1.5;
 }
 .event-card .tag--age {
   background: var(--tag-age-bg);
@@ -466,6 +452,13 @@ details:not([open]) .box__toggle::after {
 .event-card .tag--strong {
   background: var(--tag-reserve-bg);
   border-color: var(--tag-reserve-bg);
+}
+/* 中止・駐車場混雑は、注意の色のまま */
+.event-card .tag--warn,
+.event-card .tag--cancel {
+  background: var(--color-alert-bg);
+  border-color: var(--color-alert-bg);
+  color: var(--color-alert-text);
 }
 
 /* 施設名タグ：水色の背景＋青い枠＋濃紺の文字（施設ごとの色分けはしない） */
@@ -826,9 +819,9 @@ details:not([open]) .box__toggle::after {
 
 /* 写真（なければアイコン）。上に施設色の帯 */
 .detail__visual {
-  border-radius: var(--radius-md);
+  border: var(--event-frame-border);
+  border-radius: var(--event-card-radius);
   overflow: hidden;
-  box-shadow: var(--shadow-card);
   background: var(--color-surface);
   margin-bottom: var(--space-4);
 }
@@ -842,11 +835,13 @@ details:not([open]) .box__toggle::after {
   padding: var(--space-1) var(--space-3);
 }
 
+/* 写真は大きく（4:3）。パソコンで大きくなりすぎないよう、高さは480pxまで */
 .detail__img,
 .detail__icon {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
+  max-height: 480px;
 }
 
 .detail__img {
@@ -862,6 +857,7 @@ details:not([open]) .box__toggle::after {
 }
 
 .detail__title {
+  font-size: var(--fs-detail-title);
   margin-bottom: var(--space-2);
   line-height: 1.4;
 }
@@ -885,16 +881,18 @@ details:not([open]) .box__toggle::after {
 }
 
 .detail-row dt {
-  font-size: var(--fs-sub);
-  font-weight: var(--fw-sub);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-tag);
   flex: 0 0 4.5em;
-  color: var(--color-text-sub);
-  padding-top: 0.15em;
+  color: var(--kw-blue-strong);
+  padding-top: 0.1em;
 }
 
 .detail-row dd {
   margin: 0;
   flex: 1;
+  font-size: var(--fs-detail);
+  line-height: 1.7;
 }
 
 .detail__list {
@@ -904,6 +902,8 @@ details:not([open]) .box__toggle::after {
 
 .detail__section {
   margin-bottom: var(--space-4);
+  font-size: var(--fs-detail);
+  line-height: 1.9;                  /* 説明文は行間を広めに */
 }
 
 /* 施設カード */
@@ -1284,24 +1284,6 @@ body.is-menu-open {
 .app {
   padding-top: calc(var(--topbar-height) + var(--space-4));
 }
-/* ===== パソコン：イベントカードの一覧は3列。イベント名は2行まで（超えたら「…」）で、高さをそろえる ===== */
-@media (min-width: 1024px) {
-  .card-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));   /* パソコンは3列 */
-  }
-  .scroll-row .event-card {
-    flex-basis: 300px;
-  }
-  .event-card__title {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-    min-height: 2.8em;               /* 1行のタイトルでも2行ぶんの高さをとる（1.4 × 2） */
-  }
-}
-
 /* ===== さがす（#/events） ===== */
 /* 絞り込みの枠のあと、結果との間を少しあける */
 #sec-filters {

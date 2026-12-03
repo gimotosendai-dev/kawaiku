@@ -1,6 +1,6 @@
 /*
   トップ画面（#/）  docs/02_画面一覧.md の「1 トップ」
-  ①ロゴ ②臨時休所の帯 ③今日のイベント（横スライド） ④近日のイベント（2列）
+  ①ロゴ ②臨時休所の帯 ③今日のイベント ④近日のイベント（どちらも板の中の決まった高さのエリアで縦にスクロール）
   ⑤お知らせ ⑥おたより ⑦支援センター一覧 ⑧フッター
 */
 import {
@@ -27,8 +27,6 @@ import { FOOTER_LINKS, SITE_NOTE } from '../components/footerLinks.js';
 // ===== 表示の決まり（数字を変えれば表示が変わる） =====
 // 「近日」とする日数（明日から何日先まで）
 const UPCOMING_DAYS = 7;
-// 近日のイベントを最初に何件出すか（「もっと見る」を押すたびに、この件数ずつ増える）
-const UPCOMING_STEP = 8;
 // 臨時休所の帯を、何日先の分まで出すか（今日を含む）
 const CLOSURE_DAYS = 7;
 
@@ -114,17 +112,27 @@ function renderClosureBand(closures, facilityMap, today) {
   `;
 }
 
-// ③ 今日のイベント（横にスライドするカード）
+/** カードを並べる「決まった高さのスクロールエリア」。下端は白くぼかして、続きがあるとわかるようにする（CSS） */
+function renderCardScroll(cards, id = '') {
+  return `<div class="scroll-area"${id ? ` id="${id}"` : ''} tabindex="0" role="region" aria-label="イベント一覧（スクロールできます）">
+    <div class="card-grid">${cards}</div>
+  </div>`;
+}
+
+/** 板の下に置く「すべて見る」ボタン（さがす画面へ移動する） */
+function renderSeeAll(href) {
+  return `<a class="more-button more-button--outside" href="${href}">すべて見る</a>`;
+}
+
+// ③ 今日のイベント
 function renderTodayEvents(events, facilityMap, today) {
   const list = sortEvents(events.filter((e) => e.date === today));
   const body =
     list.length === 0
       ? `<p class="empty">今日はイベントがありません。
           <a href="#/" data-scroll-to="sec-upcoming">近日のイベントを見る →</a></p>`
-      : `<div class="scroll-row">
-          ${list.map((e) => renderEventCard(e, facilityMap[e.facility_id], { timeOnly: true })).join('')}
-        </div>`;
-  return renderSection({
+      : renderCardScroll(list.map((e) => renderEventCard(e, facilityMap[e.facility_id])).join(''));
+  const section = renderSection({
     id: 'sec-today',
     color: 'today',
     icon: 'menu_event.svg',
@@ -134,6 +142,7 @@ function renderTodayEvents(events, facilityMap, today) {
     framed: false, // 枠なし（背景の上に直接置く）
     body,
   });
+  return section + (list.length === 0 ? '' : renderSeeAll('#/events?date=today'));
 }
 
 // ④ 近日のイベント（2列のカード）
@@ -142,31 +151,20 @@ function renderUpcomingEvents(events, facilityMap, today) {
   const until = addDays(today, UPCOMING_DAYS);
   const all = sortEvents(events.filter((e) => e.date >= from && e.date <= until));
 
-  // 最初の UPCOMING_STEP 件だけ表示し、残りは「さがす」ページ（#/events）で見てもらう
-  const cards = all
-    .slice(0, UPCOMING_STEP)
-    .map((e) => renderEventCard(e, facilityMap[e.facility_id]))
-    .join('');
-
   const body =
     all.length === 0
       ? '<p class="empty">近日のイベントはありません。</p>'
-      : `<div class="card-grid" id="upcoming-grid">${cards}</div>`;
+      : renderCardScroll(all.map((e) => renderEventCard(e, facilityMap[e.facility_id])).join(''), 'upcoming-grid');
 
-  const rest = all.length - UPCOMING_STEP;
-  const more =
-    rest > 0
-      ? `<a class="more-button" href="#/events">もっと見る（残り${rest}件）</a>`
-      : '';
-
-  return renderSection({
+  const section = renderSection({
     id: 'sec-upcoming',
     color: 'search',
     icon: 'menu_search.svg',
     title: '近日のイベント',
     framed: false,
-    body: body + more,
+    body,
   });
+  return section + (all.length === 0 ? '' : renderSeeAll('#/events'));
 }
 
 // ⑤ お知らせ（掲載期間中のもの。新しい順）
