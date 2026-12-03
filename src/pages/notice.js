@@ -10,9 +10,11 @@ export async function renderNotice(params) {
 
   if (!notice) {
     return `
-      <h1>お知らせが見つかりません</h1>
-      <p class="note">ID：${esc(params.id)}</p>
-      <p><a href="#/">トップへ戻る</a></p>
+      <div class="board">
+        <h1>お知らせが見つかりません</h1>
+        <p class="note">ID：${esc(params.id)}</p>
+        <p><a href="#/">トップへ戻る</a></p>
+      </div>
     `;
   }
 
@@ -24,14 +26,16 @@ export async function renderNotice(params) {
       <p>${esc(facility?.name ?? '')}</p>
       <h1 class="facility-head__name">${esc(notice.title)}</h1>
     </header>
-    <p class="note">${esc(formatDate(notice.published_on))} 掲載</p>
-    <section class="section notice-body">
-      <p>${esc(notice.body)}</p>
-    </section>
-    ${
-      facility
-        ? `<a class="btn btn--outline" href="#/facility/${encodeURIComponent(facility.id)}">${esc(facility.name)}の詳細を見る</a>`
-        : ''
-    }
+    <div class="board">
+      <p class="note">${esc(formatDate(notice.published_on))} 掲載</p>
+      <section class="section notice-body">
+        <p>${esc(notice.body)}</p>
+      </section>
+      ${
+        facility
+          ? `<a class="btn btn--outline" href="#/facility/${encodeURIComponent(facility.id)}">${esc(facility.name)}の詳細を見る</a>`
+          : ''
+      }
+    </div>
   `;
 }

@@ -22,8 +22,8 @@ export default defineConfig({
         short_name: 'カワイク',
         description: '薩摩川内市の地域子育て支援センターのイベントを、まとめて見られるアプリ',
         lang: 'ja',
-        theme_color: '#367587', // 濃い青（--kw-blue-strong。スマホの上部バーなどの色）
-        background_color: '#E5F3F2', // 薄い青（--kw-blue-pale。起動中の背景）
+        theme_color: '#2B5B75', // 濃い青（--kw-navy。スマホの上部バーなどの色。ページの背景と同じ）
+        background_color: '#2B5B75', // 濃い青（--color-bg-page。起動中の背景。ページの背景と同じ）
         display: 'standalone', // ブラウザの枠なしで、アプリのように開く
         start_url: '/',
         scope: '/',

@@ -12,9 +12,11 @@ export async function renderNewsletter(params) {
 
   if (!newsletter) {
     return `
-      <h1>おたよりが見つかりません</h1>
-      <p class="note">ID：${esc(params.id)}</p>
-      <p><a href="#/">トップへ戻る</a></p>
+      <div class="board">
+        <h1>おたよりが見つかりません</h1>
+        <p class="note">ID：${esc(params.id)}</p>
+        <p><a href="#/">トップへ戻る</a></p>
+      </div>
     `;
   }
 
@@ -30,11 +32,13 @@ export async function renderNewsletter(params) {
     <header class="facility-head">
       <h1 class="facility-head__name">${esc(title)}</h1>
     </header>
-    <section class="section">${body}</section>
-    ${
-      facility
-        ? `<a class="btn btn--outline" href="#/facility/${encodeURIComponent(facility.id)}">${esc(facility.name)}の詳細を見る</a>`
-        : ''
-    }
+    <div class="board">
+      <section class="section">${body}</section>
+      ${
+        facility
+          ? `<a class="btn btn--outline" href="#/facility/${encodeURIComponent(facility.id)}">${esc(facility.name)}の詳細を見る</a>`
+          : ''
+      }
+    </div>
   `;
 }

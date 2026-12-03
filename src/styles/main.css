@@ -16,7 +16,7 @@ body {
   font-size: var(--fs-body);
   font-weight: var(--fw-body);
   margin: 0;
-  background: var(--color-bg);
+  background: var(--color-bg-page);
   color: var(--color-text);
   font-family: var(--font-family);
   line-height: 1.6;
@@ -38,6 +38,12 @@ h1 {
   font-size: var(--fs-title);
   font-weight: var(--fw-title);
   margin: 0 0 var(--space-4);
+  color: var(--color-on-bg);          /* ページの見出しは板の外（濃い背景の上）に置くので白 */
+}
+/* 板の中に置いた見出しは濃い色に戻す */
+.board h1,
+.box h1 {
+  color: var(--color-text);
 }
 
 h2 {
@@ -80,12 +86,6 @@ p {
   padding: var(--space-2) 0 var(--space-4);
 }
 
-.logo-sub {
-  font-size: var(--fs-sub);
-  font-weight: var(--fw-sub);
-  color: var(--color-text-sub);
-}
-
 /* ?date= で日付を変えているときの表示 */
 .demo-date {
   font-size: var(--fs-sub);
@@ -93,9 +93,9 @@ p {
   display: inline-block;
   margin-top: var(--space-2);
   padding: var(--space-1) var(--space-3);
-  border: 1px dashed var(--color-border);
+  border: 1px dashed var(--color-on-bg);
   border-radius: var(--radius-pill);
-  color: var(--color-text-sub);
+  color: var(--color-on-bg);          /* 濃い背景の上なので白 */
 }
 
 /* ===== ② 臨時休所の帯 ===== */
@@ -133,8 +133,16 @@ body {
   border: var(--border-section) solid var(--color-section-line);   /* 太い青緑の枠 */
   border-radius: var(--radius-lg);
 }
+.board,
+.box {
+  color: var(--color-text);          /* 板の中の文字は濃い色（板の外は白） */
+}
 .board {
   padding: var(--page-gutter);
+}
+/* 板の中の最後のまとまりの下に、余計な余白を出さない */
+.board > :last-child {
+  margin-bottom: 0;
 }
 
 /* ===== 見出しのまとまり ===== */
@@ -773,7 +781,23 @@ details:not([open]) .box__toggle::after {
   font-weight: var(--fw-sub);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-2);
+  color: var(--color-on-bg);          /* 板の外（濃い背景の上）なので白 */
+}
+/* リンクは白い枠線のピル型。押せる高さは44px以上 */
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  color: var(--color-on-bg);
+  text-decoration: none;
+  border: var(--border-item) solid var(--color-on-bg);
+  border-radius: var(--radius-pill);
+}
+.site-footer .note {
+  flex: 0 0 100%;
+  color: var(--color-on-bg);
 }
 
 
@@ -787,6 +811,17 @@ details:not([open]) .box__toggle::after {
   font-size: var(--fs-sub);
   font-weight: var(--fw-sub);
   margin-bottom: var(--space-3);
+}
+/* 濃い背景の上のリンク：白い枠線のピル型（高さ44px以上） */
+.back-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  color: var(--color-on-bg);
+  text-decoration: none;
+  border: var(--border-item) solid var(--color-on-bg);
+  border-radius: var(--radius-pill);
 }
 
 /* 写真（なければアイコン）。上に施設色の帯 */
@@ -987,11 +1022,7 @@ details:not([open]) .box__toggle::after {
 /* ===== 支援センター詳細・おたより・お知らせ詳細 ===== */
 /* 施設色の見出しブロック */
 .facility-head {
-  background: var(--color-surface);
-  border: var(--border-item) solid var(--color-section-line);
-  color: var(--kw-blue-strong);
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
+  color: var(--color-on-bg);          /* 板の外（濃い背景の上）に置くので、枠も面もなしで白い文字 */
   margin-bottom: var(--space-4);
 }
 
@@ -1036,10 +1067,10 @@ details:not([open]) .box__toggle::after {
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--page-gutter);
-  background: var(--kw-blue-strong);
+  background: transparent; /* 透明：後ろの背景（四隅と川）が見える */
 }
 
-/* ロゴ（白抜きのSVG）。高さを決めて、幅は比率どおり */
+/* ロゴ（薄い背景用のSVG）。高さを決めて、幅は比率どおり */
 .top-bar__logo {
   display: block;
   line-height: 0;
@@ -1444,109 +1475,94 @@ body.is-menu-open {
   cursor: pointer;
 }
 
-/* ===== 背景の飾り（src/components/background.js が入れる） ===== */
+/* ===== 背景（src/components/background.js が入れる） ===== */
 /* 画面に固定した層（position: fixed）。スクロールしても動かない。background-attachment: fixed は使わない（iPhoneで効かないため）。
-   背景の色は1色。本文（白い板）の後ろに置き、押せない。動かすのは transform と opacity だけ（スマホで重くならないように） */
+   背景色は1色（--color-bg-page）。本文（白い板）の後ろに置き、押せない。動かすのは transform だけ（スマホで重くならないように） */
 .bg-layer {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background: var(--color-bg);
+  background: var(--color-bg-page);
   pointer-events: none;
   user-select: none;
 }
 
-/* 川：画面の中央を、横幅いっぱいで横断する。横にだけ伸ばす（SVG は伸ばす設定済み） */
+/* 川（いちばん下）：画面の縦の中央を、横幅いっぱいで横断する。
+   高さは画面幅の45%（ただし画面の高さの70%まで）。SVG は横に伸ばす設定済み */
 .bg-river {
   position: absolute;
   left: 0;
-  right: 0;
   top: 50%;
-  height: var(--river-height);
+  width: 100%;
+  height: min(45vw, 70vh);
   transform: translateY(-50%);
-}
-.bg-river__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: var(--river-opacity);
-}
-/* 川の右上のしずく：川とは別の絵（伸ばすと形がくずれるので、比率のまま置く） */
-.bg-river__drops {
-  position: absolute;
-  right: 4%;
-  bottom: 62%;
-  height: 52%;
-  width: auto;
-  opacity: var(--river-opacity);
-}
-
-/* 飾り：画面の四隅と端に大きめに置き、半分くらい画面の外にはみ出させる。
-   --w は幅（スマホ100〜140px、パソコン160〜240px）。左右どちらの端かで、幅の半分を外に出す */
-.bg-deco {
-  --w: var(--s);
-  position: absolute;
-  top: var(--y);
-  width: var(--w);
-  height: auto;
   display: block;
 }
-.bg-deco--l { left: calc(var(--w) * -0.5); }
-.bg-deco--r { right: calc(var(--w) * -0.5); }
-@media (min-width: 1024px) {
-  .bg-deco { --w: var(--sp); }
-}
 
-/* キャラ：小さく（スマホ28〜40px、パソコン40〜56px）。--x・--y は画面の中の位置（%） */
-.bg-chara {
-  --w: var(--cs);
+/* 四隅：画面の角にぴったり貼る。
+   --base は「1440px幅の画面での幅」。画面幅に比例させ、最小は45%・最大は120%にする */
+.bg-corner {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--w);
+  width: clamp(calc(var(--base) * 0.45), calc(var(--base) / 1440 * 100vw), calc(var(--base) * 1.2));
+  line-height: 0;
 }
-.bg-chara svg {
+.bg-corner svg {
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible; /* 回転した部品が、枠で切れないように */
 }
-@media (min-width: 1024px) {
-  .bg-chara { --w: var(--cp); }
-}
+.bg-corner--tl { --base: 588px; top: 0; left: 0; }
+.bg-corner--tr { --base: 329px; top: 0; right: 0; }
+.bg-corner--bl { --base: 644px; bottom: 0; left: 0; }
+.bg-corner--br { --base: 498px; bottom: 0; right: 0; }
 
-/* 動き：「視差効果を減らす」設定でない人にだけ動かす（設定している人は、回転も揺れもすべて止まる） */
+/* 動き：「視差効果を減らす」設定でない人にだけ動かす（設定している人は、すべて止まる）。
+   id に「-sway-」を含む部品：ゆらゆら（部品の中心を基準に ±4〜6度、5〜8秒）
+   id に「-float-」を含む部品：ふよふよ（上下に6〜10px、少し傾ける。4〜7秒）
+   部品ごとの値：--deg 回転の角度 / --amp 上下の幅 / --dur 1往復の秒数 / --delay 始まる時間のずれ */
 @media (prefers-reduced-motion: no-preference) {
-  /* 飾り：ゆっくりゆらゆら（速さと始まる時間は、1つずつ --dur・--delay で変える） */
-  .bg-deco {
-    animation: kw-sway var(--dur, 9s) ease-in-out var(--delay, 0s) infinite alternate;
+  .bg-corner [id*='-sway-'],
+  .bg-corner [id*='-float-'] {
+    transform-box: fill-box;     /* 部品そのものの大きさを基準にする */
+    transform-origin: center;    /* 部品の中心で回す */
+    will-change: transform;
   }
-  /* キャラ：上下に6〜10pxふよふよ浮かせて、少しだけ傾ける */
-  .bg-chara {
-    animation: kw-float var(--dur, 5s) ease-in-out var(--delay, 0s) infinite alternate;
+  .bg-corner [id*='-sway-'] {
+    animation: kw-sway var(--dur) ease-in-out var(--delay) infinite alternate;
   }
-  /* しずく（.kw-splash）は、本体と少しずらして揺らす */
-  .bg-chara .kw-splash {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: kw-splash var(--dur, 5s) ease-in-out calc(var(--delay, 0s) - 0.8s) infinite alternate;
+  .bg-corner [id*='-float-'] {
+    animation: kw-float var(--dur) ease-in-out var(--delay) infinite alternate;
   }
+
+  /* 左上 */
+  #tl-sway-1  { --deg: 5deg;   --dur: 7s;   --delay: 0s; }
+  #tl-float-1 { --amp: 8px;  --deg: 3deg; --dur: 5s;   --delay: -1.5s; }
+  #tl-float-2 { --amp: 10px; --deg: 4deg; --dur: 6.5s; --delay: -3s; }
+  /* 右上 */
+  #tr-sway-1  { --deg: 4deg;   --dur: 5.5s; --delay: -2s; }
+  #tr-float-1 { --amp: 7px;  --deg: 3deg; --dur: 4.5s; --delay: -0.5s; }
+  /* 左下 */
+  #bl-sway-1  { --deg: 6deg;   --dur: 8s;   --delay: -4s; }
+  #bl-float-1 { --amp: 9px;  --deg: 4deg; --dur: 6s;   --delay: -2.5s; }
+  /* 右下 */
+  #br-sway-1  { --deg: 5deg;   --dur: 6s;   --delay: -1s; }
+  #br-sway-2  { --deg: 4.5deg; --dur: 7.5s; --delay: -5s; }
+  #br-float-1 { --amp: 6px;  --deg: 3deg; --dur: 4s;   --delay: -3.5s; }
+
   /* 読み込み中の絵：くるくる回す */
   .loading__img {
     animation: kw-spin 1.6s linear infinite;
   }
 }
 @keyframes kw-sway {
-  from { transform: translateY(-8px) rotate(-4deg); }
-  to   { transform: translateY(8px) rotate(4deg); }
+  from { transform: rotate(calc(var(--deg) * -1)); }
+  to   { transform: rotate(var(--deg)); }
 }
 @keyframes kw-float {
-  from { transform: translateY(calc(var(--amp, 8px) * -1)) rotate(-3deg); }
-  to   { transform: translateY(var(--amp, 8px)) rotate(3deg); }
-}
-@keyframes kw-splash {
-  from { transform: translate(-1px, 2px) rotate(-8deg); }
-  to   { transform: translate(1px, -3px) rotate(8deg); }
+  from { transform: translateY(calc(var(--amp) * -1)) rotate(calc(var(--deg) * -1)); }
+  to   { transform: translateY(var(--amp)) rotate(var(--deg)); }
 }
 @keyframes kw-spin {
   to { transform: rotate(360deg); }
@@ -1562,7 +1578,7 @@ body.is-menu-open {
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  background: var(--color-bg);
+  background: var(--kw-blue-pale);    /* #E5F3F2。loading.svg に濃い青があり、濃い背景では消えるため薄い色 */
 }
 .loading__img {
   width: 96px;
@@ -1571,5 +1587,5 @@ body.is-menu-open {
 .loading__text {
   font-size: var(--fs-body);
   font-weight: var(--fw-card-title);
-  color: var(--color-text);
+  color: var(--kw-text);              /* #1E4558。薄い水色の背景の上 */
 }

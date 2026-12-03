@@ -84,7 +84,6 @@ function renderHeader(today) {
     : '';
   return `
     <header class="site-header">
-      <p class="logo-sub">薩摩川内 子育て支援センター情報</p>
       ${demo}
     </header>
   `;
@@ -299,7 +298,7 @@ function renderFacilityList(facilities) {
 function renderFooter() {
   const links = FOOTER_LINKS.map((l) => `<a href="${l.href}">${l.label}</a>`).join('');
   return `
-    <footer class="site-footer board">
+    <footer class="site-footer">
       ${links}
       <p class="note">${SITE_NOTE}</p>
     </footer>

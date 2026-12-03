@@ -81,7 +81,7 @@ function renderLinks() {
 function renderMenu() {
   return `
     <header class="top-bar" id="top-bar">
-      <a class="top-bar__logo" href="#/"><img src="/design/logo-kawaiku-on-blue.svg" alt="カワイク" width="118" height="40" /></a>
+      <a class="top-bar__logo" href="#/"><img src="/design/v4/logo-kawaiku-on-dark.svg" alt="カワイク 川のまちの子育て案内" width="95" height="40" /></a>
       <button type="button" class="menu-toggle" id="menu-toggle"
               aria-label="メニューを開く" aria-controls="site-menu" aria-expanded="false"><img src="/design/v3/icon-menu.svg" alt="" width="48" height="48" /></button>
     </header>

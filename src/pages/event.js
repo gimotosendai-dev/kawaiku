@@ -27,9 +27,11 @@ export async function renderEvent(params) {
 
   if (!ev) {
     return `
-      <h1>イベントが見つかりません</h1>
-      <p class="note">ID：${esc(params.id)}</p>
-      <p><a href="#/">トップへ戻る</a></p>
+      <div class="board">
+        <h1>イベントが見つかりません</h1>
+        <p class="note">ID：${esc(params.id)}</p>
+        <p><a href="#/">トップへ戻る</a></p>
+      </div>
     `;
   }
 
@@ -86,6 +88,7 @@ export async function renderEvent(params) {
     <div class="event-detail">
       <p class="back-link"><a href="#/">← トップへ戻る</a></p>
 
+      <div class="board">
       <div class="detail__visual">
         <div class="detail__band">${esc(facility?.name ?? '')}</div>
         ${visual}
@@ -109,6 +112,7 @@ export async function renderEvent(params) {
       ${ev.description ? `<section class="detail__section"><h2>内容</h2><p>${esc(ev.description)}</p></section>` : ''}
 
       ${facilityCard}
+      </div>
     </div>
 
     ${renderReservationBar(ev, facility)}

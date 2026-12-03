@@ -204,7 +204,7 @@ export async function renderEvents(_params, query = new URLSearchParams()) {
       sub: conditionLabel(f),
       body: renderForm(f, facilities, today),
     })}
-    <div id="events-results" aria-live="polite">${renderResults(f)}</div>
+    <div id="events-results" class="board" aria-live="polite">${renderResults(f)}</div>
   `;
 }
 

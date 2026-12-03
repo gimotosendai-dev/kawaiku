@@ -25,9 +25,11 @@ export async function renderFacility(params) {
 
   if (!facility) {
     return `
-      <h1>支援センターが見つかりません</h1>
-      <p class="note">ID：${esc(params.id)}</p>
-      <p><a href="#/">トップへ戻る</a></p>
+      <div class="board">
+        <h1>支援センターが見つかりません</h1>
+        <p class="note">ID：${esc(params.id)}</p>
+        <p><a href="#/">トップへ戻る</a></p>
+      </div>
     `;
   }
 
@@ -94,6 +96,7 @@ export async function renderFacility(params) {
       ${facility.host ? `<p>${esc(facility.host)}</p>` : ''}
     </header>
 
+    <div class="board">
     <dl class="detail-rows">
       ${row('開所', esc(hours))}
       ${row('住所', address)}
@@ -118,6 +121,6 @@ export async function renderFacility(params) {
       <h2>おたより</h2>
       ${newslettersHtml}
     </section>
-
+    </div>
   `;
 }

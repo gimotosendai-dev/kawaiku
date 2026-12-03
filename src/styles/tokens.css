@@ -20,7 +20,9 @@
   --kw-white: #ffffff;          /* 箱の中 */
 
   /* 基本の色（上の --kw-◯◯ を、役割の名前でつけ直したもの） */
-  --color-bg: var(--kw-blue-pale);        /* ページの背景 */
+  --color-bg-page: var(--kw-navy);        /* ページ全体の固定の背景（濃い青 #2B5B75）。川と四隅の絵の下地 */
+  --color-on-bg: var(--kw-white);         /* 濃い背景の上に直接置く文字（見出し・パンくず・フッター）と、その枠線 */
+  --color-bg: var(--kw-blue-pale);        /* 薄い面の背景：メニューのモーダル・読み込み中の画面（濃い背景では読めないため別にしている） */
   --color-surface: var(--kw-white);       /* カード・箱の中 */
   --color-text: var(--kw-text);           /* 本文 */
   --color-text-sub: var(--kw-text);       /* 補足文字（水色の帯の上でも4.5以上にするため、本文と同じ色） */
@@ -66,9 +68,7 @@
   --tag-reserve-bg: var(--kw-orange);       /* 要予約のタグ（目立たせる） */
   --tag-text: var(--kw-text);               /* タグの文字（紺） */
 
-  /* 背景の素材（public/design/v3/）。川は白い板の後ろに敷く。飾り・キャラの大きさと位置は src/components/background.js */
-  --river-opacity: 0.35;
-  --river-height: clamp(220px, 28vw, 420px);
+  /* 背景の素材は public/design/v4/。大きさと動きは main.css の「背景」の部分 */
   --tap-icon: 48px;             /* メニューを開く・閉じるボタンの大きさ */
 
   /* 見出しの下の小さな波の下線（型抜き用の形。色は付けない） */
