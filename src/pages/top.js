@@ -1,6 +1,6 @@
 /*
   トップ画面（#/）  docs/02_画面一覧.md の「1 トップ」
-  ①ロゴ ②臨時休所の帯 ③今日のイベント ④近日のイベント（どちらも板の中の決まった高さのエリアで縦にスクロール）
+  ①ロゴ ②臨時休所の帯 ③今日のイベント ④近日のイベント（どちらも板なしで、濃い背景の上にカードを並べる）
   ⑤お知らせ ⑥おたより ⑦支援センター一覧 ⑧フッター
 */
 import {
@@ -20,13 +20,15 @@ import {
   sortEvents,
 } from '../utils/date.js';
 import { esc, telHref } from '../utils/format.js';
-import { renderEventCard } from '../components/eventCard.js';
+import { renderEventCard, renderSlideCard } from '../components/eventCard.js';
 import { renderSection } from '../components/section.js';
 import { FOOTER_LINKS, SITE_NOTE } from '../components/footerLinks.js';
 
 // ===== 表示の決まり（数字を変えれば表示が変わる） =====
 // 「近日」とする日数（明日から何日先まで）
 const UPCOMING_DAYS = 7;
+// 今日・近日のイベントを、トップに最初に何件出すか（残りは「すべて見る」から、さがす画面で見る）
+const TOP_CARD_LIMIT = 6;
 // 臨時休所の帯を、何日先の分まで出すか（今日を含む）
 const CLOSURE_DAYS = 7;
 
@@ -63,6 +65,8 @@ export async function renderTop() {
  * main.js から、画面の HTML を入れた直後に呼ばれる。
  */
 export function setupTop() {
+  document.querySelectorAll('[data-slider]').forEach(setupSlider);
+
   // 「近日のイベントを見る →」のようなリンク：同じ画面の中の該当セクションまでスクロールする
   document.querySelectorAll('[data-scroll-to]').forEach((link) => {
     link.addEventListener('click', (e) => {
@@ -72,6 +76,36 @@ export function setupTop() {
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+}
+
+/** 横スライドの「前へ」「次へ」ボタンの動き（パソコンで見えるボタン） */
+function setupSlider(slider) {
+  const track = slider.querySelector('.slider__track');
+  const prev = slider.querySelector('[data-slider-prev]');
+  const next = slider.querySelector('[data-slider-next]');
+  if (!track || !prev || !next) return;
+
+  // 1回押したら、カード1枚ぶん（カードの幅＋すき間）動かす。「動きを減らす」設定の人には、スッと動かす
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const step = () => {
+    const card = track.firstElementChild;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    return (card?.getBoundingClientRect().width ?? track.clientWidth) + gap;
+  };
+  const move = (dir) => track.scrollBy({ left: dir * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
+  prev.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+
+  // 端まで来たらボタンを押せなくする。全部が一度に見えているときは、ボタンを隠す
+  const update = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    slider.classList.toggle('is-static', max <= 1);
+    prev.disabled = track.scrollLeft <= 1;
+    next.disabled = track.scrollLeft >= max - 1;
+  };
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
 }
 
 // ① 見出しの文字（ロゴは、全画面幅で上部バーにある）
@@ -112,14 +146,30 @@ function renderClosureBand(closures, facilityMap, today) {
   `;
 }
 
-/** カードを並べる「決まった高さのスクロールエリア」。下端は白くぼかして、続きがあるとわかるようにする（CSS） */
-function renderCardScroll(cards, id = '') {
-  return `<div class="scroll-area"${id ? ` id="${id}"` : ''} tabindex="0" role="region" aria-label="イベント一覧（スクロールできます）">
-    <div class="card-grid">${cards}</div>
-  </div>`;
+/** カードを並べる（スマホ2列・パソコン3列。並び方は CSS の .card-grid） */
+function renderCardGrid(events, facilityMap, id = '') {
+  const cards = events
+    .slice(0, TOP_CARD_LIMIT)
+    .map((e) => renderEventCard(e, facilityMap[e.facility_id]))
+    .join('');
+  return `<div class="card-grid"${id ? ` id="${id}"` : ''}>${cards}</div>`;
 }
 
-/** 板の下に置く「すべて見る」ボタン（さがす画面へ移動する） */
+/**
+ * 今日のイベント：カードを横一列に並べ、指で横にスライドして見る（自動では動かない）。
+ * パソコンでは、左右に「前へ」「次へ」のボタンを出す（動かす処理は setupTop の setupSlider）
+ */
+function renderSlider(events, facilityMap) {
+  const cards = events.map((e) => renderSlideCard(e, facilityMap[e.facility_id])).join('');
+  return `
+    <div class="slider" data-slider>
+      <button type="button" class="slider__btn slider__btn--prev" data-slider-prev aria-label="前へ"></button>
+      <div class="slider__track" tabindex="0" role="region" aria-label="今日のイベント（横にスライドできます）">${cards}</div>
+      <button type="button" class="slider__btn slider__btn--next" data-slider-next aria-label="次へ"></button>
+    </div>`;
+}
+
+/** カードの下に置く「すべて見る」ボタン（さがす画面へ移動する） */
 function renderSeeAll(href) {
   return `<a class="more-button more-button--outside" href="${href}">すべて見る</a>`;
 }
@@ -131,7 +181,7 @@ function renderTodayEvents(events, facilityMap, today) {
     list.length === 0
       ? `<p class="empty">今日はイベントがありません。
           <a href="#/" data-scroll-to="sec-upcoming">近日のイベントを見る →</a></p>`
-      : renderCardScroll(list.map((e) => renderEventCard(e, facilityMap[e.facility_id])).join(''));
+      : renderSlider(list, facilityMap);
   const section = renderSection({
     id: 'sec-today',
     color: 'today',
@@ -154,7 +204,7 @@ function renderUpcomingEvents(events, facilityMap, today) {
   const body =
     all.length === 0
       ? '<p class="empty">近日のイベントはありません。</p>'
-      : renderCardScroll(all.map((e) => renderEventCard(e, facilityMap[e.facility_id])).join(''), 'upcoming-grid');
+      : renderCardGrid(all, facilityMap, 'upcoming-grid');
 
   const section = renderSection({
     id: 'sec-upcoming',

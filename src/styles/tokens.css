@@ -21,6 +21,8 @@
 
   /* 基本の色（上の --kw-◯◯ を、役割の名前でつけ直したもの） */
   --color-bg-page: var(--kw-navy);        /* ページ全体の固定の背景（濃い青 #2B5B75）。川と四隅の絵の下地 */
+  --heading-bg: var(--kw-white);          /* セクション見出しのラベルの背景。濃い背景の上では白（白い板の中では main.css の .box で薄い水色に切り替える） */
+  --heading-bg-on-board: var(--kw-blue-pale); /* 白い板の中のラベルの背景（#E5F3F2。板と同化しない） */
   --color-on-bg: var(--kw-white);         /* 濃い背景の上に直接置く文字（見出し・パンくず・フッター）と、その枠線 */
   --color-bg: var(--kw-blue-pale);        /* 薄い面の背景：メニューのモーダル・読み込み中の画面（濃い背景では読めないため別にしている） */
   --color-surface: var(--kw-white);       /* カード・箱の中 */
@@ -39,28 +41,40 @@
   --color-section-line: var(--kw-blue);
 
   /* 線の太さ（ぼかしのない影は使わない） */
-  --border-section: 6px;        /* セクションの箱（お知らせなど）の太い青枠 */
+  --border-section: 6px;        /* 白い板（.board / .box）の太い枠 */
+  --board-border-color: var(--kw-white);  /* 白い板の枠の色（白。板が少し大きく見えるだけの見た目）。ほかの枠（カード写真・ボタンなど）は --color-section-line の青のまま */
   --border-item: 2px;           /* カード・ボタン・タグの枠 */
   --shadow-card: none;
 
   /* 飾り */
   --color-decor: var(--kw-orange);          /* 飾り用のオレンジ（文字には使わない） */
 
-  /* イベントカード（小さめ。写真の枠の下部に濃い青の帯を重ねて、イベント名を白い太字で書く） */
-  --event-card-radius: 16px;                /* 写真の枠の角丸 */
-  --event-frame-border: 3px solid var(--kw-blue);  /* 写真の枠線（#4C94A7） */
-  --event-band-bg: var(--kw-blue-strong);   /* イベント名の帯（#367587） */
-  --event-band-text: var(--kw-white);       /* 帯の上の文字（コントラスト比 5.4） */
+  /* イベントカード（小さめ。濃い背景の上に直接並べる。写真と名前の帯は白い枠に一体） */
+  --card-frame: var(--kw-white);            /* 写真の太い枠と、名前の帯の色（白い板の中では青に切り替わる） */
+  --card-frame-width: 6px;
+  --card-radius: 18px;                      /* 枠の角丸 */
+  --card-photo-radius: 12px;                /* 写真の角丸 */
+  --card-label-bg: rgb(255 255 255 / 80%);  /* 半透明の白（不透明度80%）：日付・施設名のラベルと、ふつうのタグの地 */
+  --card-text: var(--kw-text);              /* カードの文字はすべて #1E4558 */
   --event-photo-empty-bg: var(--kw-blue-pale); /* 写真がないときの地 */
-  --fs-card-name: 14px;                     /* 帯の中のイベント名（スマホ。パソコンでは大きくする） */
+  --fs-card-name: 16px;                     /* 帯の中のイベント名 */
+  --fw-card-name: 700;                      /* イベント名の太さ */
+  --fs-card-label: 14px;                    /* ラベル（日付・施設名）とタグ */
   --tag-age-bg: var(--kw-pink-light);       /* 対象月齢のタグ（#F2B8C0） */
-  --tag-plain-bg: var(--kw-blue-pale);      /* ふつうのタグの地（#E5F3F2） */
-  --tag-reserve-bg: var(--kw-orange);       /* 要予約のタグ（#F1C05D。目立たせる） */
+  --tag-reserve-bg: var(--kw-orange);       /* 要予約のタグ（#F1C05D） */
   --tag-text: var(--kw-text);               /* タグの文字（#1E4558） */
 
-  /* 今日・近日のイベントの、スクロールするエリア（板の中の決まった高さ） */
-  --scroll-height: 480px;                   /* スマホ。パソコンは下で 560px */
-  --scroll-fade: 40px;                      /* エリアの下端の「白いぼかし」の高さ */
+  /* 今日のイベント（横スライド）の白いカード */
+  --slide-card-bg: var(--kw-white);
+  --slide-card-radius: 28px;
+  --slide-card-pad: 6px;                    /* 写真の外側の余白 */
+  --slide-photo-radius: 22px;
+  --slide-tab-radius: 18px;                 /* タブの左下の角（写真に食い込む形） */
+  --slide-tag-bg: var(--kw-blue-pale);      /* 施設名のラベル・ふつうのタグの地（#E5F3F2） */
+  --slide-card-width: 80%;                  /* スマホ：次のカードが少し見える幅 */
+  --fs-slide-title: 18px;                   /* イベント名（パソコン。スマホは下で 14px） */
+  --fs-slide-date: 14px;                    /* タブの日付 */
+  --fs-slide-time: 24px;                    /* タブの時間（日付より大きく。スマホは下で 20px） */
 
   /* イベント詳細：読みやすい大きさ */
   --fs-detail: 18px;
@@ -68,9 +82,6 @@
 
   /* 背景の素材は public/design/v4/。大きさと動きは main.css の「背景」の部分 */
   --tap-icon: 48px;             /* メニューを開く・閉じるボタンの大きさ */
-
-  /* 見出しの下の小さな波の下線（型抜き用の形。色は付けない） */
-  --underline-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M0 4 Q6 -1 12 4 T24 4' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E");
 
   /* ボタン（docs/design/button.png）：水色の面・青い枠・右に丸い矢印 */
   --btn-bg: var(--kw-blue-light);
@@ -130,7 +141,19 @@
 @media (min-width: 1024px) {
   :root {
     --page-gutter: var(--space-5);
-    --scroll-height: 560px;
-    --fs-card-name: 16px;
+    --slide-card-width: 320px;   /* パソコンのスライドのカードの幅 */
+  }
+}
+
+/* スマホ（幅767px以下）：文字の大きさの変数を上書きする。本文と入力欄（--fs-body 16px）は、iPhone で入力欄を押しても拡大されないよう、そのまま */
+@media (max-width: 767px) {
+  :root {
+    --fs-title: 22px;     /* ページの見出し */
+    --fs-heading: 19px;   /* セクションの見出し */
+    --fs-card-name: 14px; /* イベント名（太さは700のまま） */
+    --fs-slide-title: 14px; /* 今日のイベントのカードの、イベント名 */
+    --fs-slide-time: 20px;  /* 今日のイベントのカードの、時間 */
+    --fs-card-label: 14px; /* カードのラベルとタグ */
+    --card-frame-width: 4px; /* 写真を囲む白い枠（パソコンは6px） */
   }
 }

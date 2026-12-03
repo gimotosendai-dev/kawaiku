@@ -38,9 +38,17 @@ h1 {
   font-size: var(--fs-title);
   font-weight: var(--fw-title);
   margin: 0 0 var(--space-4);
-  color: var(--color-on-bg);          /* ページの見出しは板の外（濃い背景の上）に置くので白 */
 }
-/* 板の中に置いた見出しは濃い色に戻す */
+/* 板の外（濃い背景の上）に置くページの見出し：セクションの見出しと同じ、白い角丸のラベルに #1E4558 の文字。
+   支援センター詳細・お知らせ・おたよりは、.facility-head のまとまり全体をラベルにする */
+.app > h1,
+.facility-head {
+  padding: var(--space-2) var(--space-4);
+  background: var(--heading-bg);
+  border-radius: var(--radius-lg);
+  color: var(--kw-text);
+}
+/* 板の中に置いた見出しは、ラベルにしない（板が白いので） */
 .board h1,
 .box h1 {
   color: var(--color-text);
@@ -130,7 +138,7 @@ body {
 .board,
 .box {
   background: var(--color-surface);
-  border: var(--border-section) solid var(--color-section-line);   /* 太い青緑の枠 */
+  border: var(--border-section) solid var(--board-border-color);   /* 太い白い枠 */
   border-radius: var(--radius-lg);
 }
 .board,
@@ -159,18 +167,27 @@ body {
 
 /* ===== セクションの枠（見出しの帯＋白い中身） ===== */
 .box {
-  overflow: hidden;                  /* 帯が角丸からはみ出さないように */
+  overflow: hidden;                  /* 角丸からはみ出さないように */
+  --heading-bg: var(--heading-bg-on-board);   /* 白い板の中の見出しラベルは薄い水色 */
 }
 
-/* 見出しの帯：セクションの淡い色。下に横線を1本 */
-.box__head {
+/* セクションの見出し：角丸のラベル（左右に余白）。アイコンも文字も日付も、このラベルの中に入れる。
+   背景は --heading-bg（濃い背景の上では白。白い板の中では、板と同化しないよう薄い水色） */
+.box__head,
+.open__head {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-height: var(--tap-min);
-  padding: var(--space-2) var(--space-3);
-  background: var(--kw-blue-strong);   /* 白い文字を載せる面 */
+  padding: var(--space-2) var(--space-4);
+  background: var(--heading-bg);
+  border-radius: var(--radius-lg);
+  color: var(--kw-text);               /* #1E4558 */
   cursor: default;
+}
+/* 白い板（.box）の中のラベルは、板の枠から余白をあける */
+.box__head {
+  margin: var(--space-3) var(--space-3) 0;
 }
 
 .box__icon {
@@ -183,60 +200,33 @@ body {
   font-weight: var(--fw-heading);
   flex: 1;
   margin: 0;
-  color: var(--kw-white);
+  color: var(--kw-text);
 }
 
 .box__sub {
   font-size: var(--fs-sub);
   font-weight: var(--fw-sub);
-  color: var(--kw-white);
+  color: var(--kw-text);
 }
 
-/* アイコンを入れる白い丸のバッジ（青の2px線） */
+/* アイコンを入れる場所（ラベルの中。丸や枠はつけない） */
 .box__badge {
   flex: none;
-  width: 40px;
-  height: 40px;
   display: grid;
   place-items: center;
-  background: var(--color-surface);
-  border: 2px solid var(--color-section-line);
-  border-radius: var(--radius-pill);
 }
 
-/* ===== 枠なしのセクション（今日・近日のイベント） ===== */
-/* 板（.board）に乗せる。見出しは白い丸のアイコン＋濃い青の文字＋小さな波の下線 */
-.open__head {
-  display: flex;
-  flex-wrap: wrap;                   /* 波の下線を次の行に落とす */
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--tap-min);
-  margin-bottom: var(--space-3);
-  list-style: none;
-}
+/* 開閉できる板なしセクション（近日のイベント）：ラベル全体がボタン */
 summary.open__head {
   cursor: pointer;
+  list-style: none;
 }
 summary.open__head::-webkit-details-marker {
   display: none;
 }
-.open__head .box__title {
-  color: var(--kw-blue-strong);
-}
-.open__head .box__sub {
-  color: var(--color-text-meta);
-}
-.open__head .box__toggle {
-  color: var(--kw-blue-strong);
-}
-/* 小さな波の下線：型抜きの波（色は CSS で決める） */
-.open__wave {
-  flex: 0 0 100%;
-  height: 8px;
-  background: var(--kw-blue);
-  -webkit-mask: var(--underline-wave) 0 0 / 24px 8px repeat-x;
-  mask: var(--underline-wave) 0 0 / 24px 8px repeat-x;
+/* 見出しラベルとカードの間 */
+.open__head {
+  margin-bottom: var(--space-3);
 }
 .open__body {
   min-width: 0;
@@ -258,7 +248,7 @@ summary.box__head::-webkit-details-marker {
   height: var(--tap-min);
   display: grid;
   place-items: center;
-  color: var(--kw-white);
+  color: var(--kw-text);
 }
 /* 「過去のおたより」は白い面の上なので、濃い青 */
 .past-letters__head .box__toggle {
@@ -283,33 +273,23 @@ details:not([open]) .box__toggle::after {
   border-radius: 0;
 }
 
-/* ===== ③④ 今日・近日のイベント：板の中の決まった高さのエリアで、縦にスクロール ===== */
-.scroll-area {
-  max-height: var(--scroll-height);  /* カードが少ないときは、その分だけの高さになる */
-  overflow-y: auto;
-  overscroll-behavior: contain;      /* エリアの端までスクロールしても、ページ全体は動かさない */
+/* ===== ③④ 今日・近日のイベント：白い板なし。濃い背景の上に、見出しとカードを直接置く ===== */
+/* 板がないので、「ありません」の表示は、白い文字だけにする */
+.section--open .empty {
+  background: none;
+  color: var(--color-on-bg);
+  padding: 0;
 }
-/* 下端の白いぼかし：エリアの下に貼りつく（sticky）ので、スクロールしても下端に残る。押せない */
-.scroll-area::after {
-  content: '';
-  display: block;
-  position: sticky;
-  bottom: 0;
-  height: var(--scroll-fade);
-  margin-top: calc(var(--scroll-fade) * -1);
-  background: linear-gradient(to bottom, transparent, var(--color-surface));
-  pointer-events: none;
-}
-/* いちばん下のカードがぼかしに隠れきらないよう、ぼかしの高さの分だけ余白をとる */
-.scroll-area .card-grid {
-  padding-bottom: var(--scroll-fade);
+.section--open .empty a {
+  color: var(--color-on-bg);
 }
 
-/* 板の下の「すべて見る」ボタン：濃い背景の上なので、白い面＋白い枠 */
+/* カードの下の「すべて見る」ボタン：白い背景＋#1E4558 の文字 */
 .more-button--outside {
   --btn-bg: var(--kw-white);
   --btn-border: var(--kw-white);
-  margin-top: calc(var(--space-5) * -1);   /* 上の板との間を詰める（板の下の余白 32px を打ち消す） */
+  --btn-text: var(--kw-text);
+  margin-top: calc(var(--space-4) * -1);   /* 上のセクションの下の余白（32px）を詰めて、カードとの間を16pxにする */
   margin-bottom: var(--space-6);
 }
 
@@ -317,7 +297,7 @@ details:not([open]) .box__toggle::after {
 .card-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-4) var(--space-3);
 }
 @media (min-width: 1024px) {
   .card-grid {
@@ -331,17 +311,20 @@ details:not([open]) .box__toggle::after {
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
-  color: var(--kw-text);
+  color: var(--card-text);
   text-decoration: none;
 }
+/* 白い板（さがす・支援センター詳細）の中では、白い枠が見えなくなるので、青系の配色に切り替える */
+.board .event-card {
+  --card-frame: var(--kw-blue);
+  --card-label-bg: var(--kw-blue-pale);
+}
 
-/* 写真の枠：角丸・青い枠。枠の下部に、イベント名の帯を重ねる */
+/* 写真＋名前の帯：白い太い枠に一体。角丸 */
 .event-card__media {
-  position: relative;
-  overflow: hidden;                  /* 帯と写真を角丸にそろえる */
-  border: var(--event-frame-border);
-  border-radius: var(--event-card-radius);
-  background: var(--event-photo-empty-bg);
+  padding: var(--card-frame-width);
+  border-radius: var(--card-radius);
+  background: var(--card-frame);
 }
 
 .event-card__img,
@@ -349,6 +332,7 @@ details:not([open]) .box__toggle::after {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
+  border-radius: var(--card-photo-radius);
 }
 
 .event-card__img {
@@ -362,8 +346,8 @@ details:not([open]) .box__toggle::after {
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  padding-bottom: var(--space-6);    /* 下の帯に絵が隠れないように */
-  color: var(--tag-text);
+  background: var(--event-photo-empty-bg);
+  color: var(--card-text);
 }
 
 .event-card__emoji {
@@ -372,20 +356,14 @@ details:not([open]) .box__toggle::after {
 }
 
 .event-card__genre {
-  font-size: var(--fs-sub);
+  font-size: var(--fs-card-label);
   font-weight: var(--fw-tag);
 }
 
-/* イベント名の帯：濃い青（#367587）に白い太字。2行まで、超えたら「…」 */
+/* 写真の下の帯：枠と同じ白。イベント名は #1E4558 の太字で、2行まで（超えたら「…」） */
 .event-card__band {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
   margin: 0;
-  padding: var(--space-1) var(--space-2);
-  background: var(--event-band-bg);
-  color: var(--event-band-text);
+  padding: var(--space-2) var(--space-1) var(--space-1);
 }
 .event-card__title {
   display: -webkit-box;
@@ -394,71 +372,246 @@ details:not([open]) .box__toggle::after {
   line-clamp: 2;
   overflow: hidden;
   font-size: var(--fs-card-name);
-  font-weight: var(--fw-card-title);
+  font-weight: var(--fw-card-name);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
-/* 帯の下：施設名・日時・紹介文・タグ。タグはカードの一番下にそろう */
-.event-card__body {
+/* 半透明の白いラベル：縦に並べる（間は8px）。日付と時間、施設名。どちらも #1E4558 の太字 */
+.event-card__labels {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  flex: 1;
-  min-width: 0;
-  font-size: var(--fs-sub);
+  gap: var(--space-2);
+}
+.event-card__label {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--card-label-bg);
+  font-size: var(--fs-card-label);
+  font-weight: var(--fw-card-title);
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
-
-.event-card__facility {
-  font-weight: var(--fw-tag);
-  color: var(--kw-blue-strong);      /* #367587 */
-}
-
-.event-card__when {
-  color: var(--kw-text);             /* #1E4558 */
-  font-weight: var(--fw-tag);
-}
-/* 数字だけ Fredoka */
+/* 日付と時間の数字だけ Fredoka */
 .event-card__date,
 .event-card__time {
   font-family: var(--font-num);
   font-weight: var(--fw-num);
 }
 
-/* 紹介文：2行まで、超えたら「…」 */
-.event-card__desc {
+/* タグ：横に並べる（入りきらなければ折り返す）。月齢はピンク、要予約は黄色、ほかは半透明の白（今日のカードでは薄い水色）。文字は紺 */
+.event-card .tags,
+.slide-card .tags {
+  margin-top: auto;                  /* 高さのそろったカードの、いちばん下にそろえる */
+}
+.event-card .tag,
+.slide-card .tag {
+  background: var(--card-label-bg);
+  border-color: transparent;
+  color: var(--tag-text);
+  font-size: var(--fs-card-label);
+  white-space: normal;
+  line-height: 1.5;
+}
+.event-card .tag--age,
+.slide-card .tag--age {
+  background: var(--tag-age-bg);
+}
+.event-card .tag--strong,
+.slide-card .tag--strong {
+  background: var(--tag-reserve-bg);
+}
+/* 中止・駐車場混雑は、注意の色のまま */
+.event-card .tag--warn,
+.event-card .tag--cancel,
+.slide-card .tag--warn,
+.slide-card .tag--cancel {
+  background: var(--color-alert-bg);
+  color: var(--color-alert-text);
+}
+
+/* ===== 今日のイベント：横スライド ===== */
+/* カードを横一列に並べ、指でスライドして見る（自動では動かない）。止めたとき、カードの左端がぴたっとそろう（scroll-snap） */
+.slider {
+  position: relative;
+}
+.slider__track {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding-bottom: var(--space-1);
+  /* スマホ：画面の端までスライドできるよう、左右の余白の分だけ広げる（次のカードが画面の端まで見える） */
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding-inline: var(--page-gutter);
+  scroll-padding-inline: var(--page-gutter);
+  scrollbar-width: none;             /* スクロールバーは出さない（指でスライドする） */
+}
+.slider__track::-webkit-scrollbar {
+  display: none;
+}
+
+/* 前へ・次へのボタン：パソコンだけ（スマホでは指でスライドする） */
+.slider__btn {
+  display: none;
+}
+
+/* ===== 今日のカード（白い角丸） ===== */
+.slide-card {
+  --card-label-bg: var(--slide-tag-bg);   /* ふつうのタグの地。月齢・要予約の色は共通 */
+  flex: 0 0 var(--slide-card-width);      /* 次のカードが少し見える幅 */
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;                       /* 角丸からはみ出さないように */
+  background: var(--slide-card-bg);
+  border-radius: var(--slide-card-radius);
+  color: var(--kw-text);
+  text-decoration: none;
+}
+
+/* 写真の枠：カードの内側に余白をとる。タブの基準になる */
+.slide-card__media {
+  position: relative;
+  margin: var(--slide-card-pad) var(--slide-card-pad) 0;
+}
+.slide-card__img,
+.slide-card__icon {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--slide-photo-radius);
+}
+.slide-card__img {
+  object-fit: cover;
+}
+/* 写真がないとき：薄い水色の地に、ジャンルの絵文字＋ジャンル名 */
+.slide-card__icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  background: var(--event-photo-empty-bg);
+}
+.slide-card__emoji {
+  font-size: calc(var(--fs-title) * 1.6);
+  line-height: 1;
+}
+.slide-card__genre {
+  font-size: var(--fs-sub);
+  font-weight: var(--fw-tag);
+}
+
+/* タブ：写真の右上。カードの余白の分だけ外にのばして、カードの白とつなげる。左下の角を丸くして、写真に食い込む形にする */
+.slide-card__tab {
+  position: absolute;
+  top: calc(var(--slide-card-pad) * -1);
+  right: calc(var(--slide-card-pad) * -1);
+  max-width: 62%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  background: var(--slide-card-bg);
+  border-bottom-left-radius: var(--slide-tab-radius);
+  text-align: right;
+  font-family: var(--font-num);        /* 数字は Fredoka */
+  font-weight: var(--fw-num);
+  color: var(--kw-text);
+}
+.slide-card__date {
+  font-size: var(--fs-slide-date);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.slide-card__time {
+  font-size: var(--fs-slide-time);     /* 日付より大きく */
+  line-height: 1.2;
+}
+
+/* 写真の下：イベント名（2行まで、超えたら「…」）・施設名のラベル・タグ */
+.slide-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+}
+.slide-card__title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  color: var(--kw-text);
+  font-size: var(--fs-slide-title);
+  font-weight: var(--fw-card-title);
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
+.slide-card__facility {
+  display: inline-block;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--slide-tag-bg);
+  font-size: var(--fs-card-label);
+  font-weight: var(--fw-tag);
+  line-height: 1.6;
+}
 
-/* カードの中のタグ：月齢はピンク、要予約は黄色、ほかは薄い水色。文字は紺。せまいときは折り返す */
-.event-card .tag {
-  background: var(--tag-plain-bg);
-  border-color: var(--tag-plain-bg);
-  color: var(--tag-text);
-  white-space: normal;
-  line-height: 1.5;
-}
-.event-card .tag--age {
-  background: var(--tag-age-bg);
-  border-color: var(--tag-age-bg);
-}
-.event-card .tag--strong {
-  background: var(--tag-reserve-bg);
-  border-color: var(--tag-reserve-bg);
-}
-/* 中止・駐車場混雑は、注意の色のまま */
-.event-card .tag--warn,
-.event-card .tag--cancel {
-  background: var(--color-alert-bg);
-  border-color: var(--color-alert-bg);
-  color: var(--color-alert-text);
+/* パソコン：スライドの左右に「前へ」「次へ」。白い丸に、#1E4558 の矢印 */
+@media (min-width: 1024px) {
+  .slider {
+    padding-inline: calc(var(--tap-min) + var(--space-3));   /* ボタンの置き場 */
+  }
+  .slider__track {
+    margin-inline: 0;                /* パソコンでは、画面の端までは広げない */
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+  .slider__btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: block;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--kw-white);
+    cursor: pointer;
+  }
+  .slider__btn--prev { left: 0; }
+  .slider__btn--next { right: 0; }
+  /* 矢印（三角） */
+  .slider__btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--kw-text);
+    clip-path: polygon(58% 28%, 58% 72%, 28% 50%);   /* 左向き */
+  }
+  .slider__btn--next::after {
+    clip-path: polygon(42% 28%, 42% 72%, 72% 50%);   /* 右向き */
+  }
+  .slider__btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .slider__btn:focus-visible {
+    outline: 3px solid var(--color-decor);
+    outline-offset: 2px;
+  }
+  /* カードが全部見えているときは、ボタンを出さない */
+  .slider.is-static .slider__btn {
+    display: none;
+  }
 }
 
 /* 施設名タグ：水色の背景＋青い枠＋濃紺の文字（施設ごとの色分けはしない） */
@@ -1022,8 +1175,7 @@ details:not([open]) .box__toggle::after {
 /* ===== 支援センター詳細・おたより・お知らせ詳細 ===== */
 /* 施設色の見出しブロック */
 .facility-head {
-  color: var(--color-on-bg);          /* 板の外（濃い背景の上）に置くので、枠も面もなしで白い文字 */
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-4);      /* 白いラベルの見た目は、上の「.app > h1, .facility-head」 */
 }
 
 .facility-head__name {
@@ -1283,6 +1435,27 @@ body.is-menu-open {
 /* 上部バー（全画面幅で共通）に隠れないよう、本文の上に余白をとる */
 .app {
   padding-top: calc(var(--topbar-height) + var(--space-4));
+}
+
+/* スマホ（幅767px以下）：「← トップへ戻る」は、画面の右上（メニューボタンのすぐ下）に固定する。
+   スクロールしても見える。白い角丸四角・#1E4558 の太字・枠線なし・高さ44px以上 */
+@media (max-width: 767px) {
+  .back-link {
+    /* 本文の最初の行が、固定したボタンと重ならないよう、ボタンの分の場所を空けておく */
+    min-height: calc(var(--tap-min) - var(--space-3));
+  }
+  .back-link a {
+    position: fixed;
+    top: calc(var(--topbar-height) + var(--space-1));   /* メニューボタン（上部バー）のすぐ下 */
+    right: var(--page-gutter);                         /* メニューボタンと右端をそろえる */
+    z-index: 15;                     /* 上部バー（20）とメニュー（40）より下 */
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--kw-white);
+    color: var(--kw-text);
+    font-weight: var(--fw-card-title);
+  }
 }
 /* ===== さがす（#/events） ===== */
 /* 絞り込みの枠のあと、結果との間を少しあける */
