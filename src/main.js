@@ -18,6 +18,7 @@ import { renderNotice } from './pages/notice.js';
 import { renderNotFound } from './pages/not-found.js';
 import { mountMenu, scrollToPendingTarget } from './components/menu.js';
 import { setupUpdateBanner } from './components/updateBanner.js';
+import { mountBackground } from './components/background.js';
 
 // 画面を描く場所（index.html の <main id="app">）
 const app = document.getElementById('app');
@@ -76,7 +77,8 @@ async function router() {
   app.innerHTML = renderNotFound();
 }
 
-// メニュー（全画面共通）を最初に1回だけ入れる
+// 背景の飾り（川・飾り・キャラ）とメニュー（全画面共通）を、最初に1回だけ入れる
+mountBackground();
 mountMenu();
 
 // 通信を預かる仕組み（Service Worker）を登録し、新しい版が出たときのお知らせを用意する
@@ -84,4 +86,10 @@ setupUpdateBanner();
 
 // 「#」より後ろが変わったとき、最初に開いたときに画面を描く
 window.addEventListener('hashchange', router);
-router();
+
+/** 最初の読み込み中の表示（index.html の #kw-loading）を消す。2回目以降の画面切り替えでは出さない */
+function hideLoading() {
+  document.getElementById('kw-loading')?.remove();
+}
+// 画面を描き終わったら、すぐに消す（演出のために待たせない）。失敗したときも消す
+router().finally(hideLoading);

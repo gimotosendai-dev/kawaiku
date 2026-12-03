@@ -5,14 +5,17 @@
   中身は docs/04_デザインルール.md の初期値。
 */
 :root {
-  /* ===== 川内川版の色（docs/06_デザイン_川内川.md） ===== */
-  --kw-blue: #4d8ac3;           /* 枠線・波・水玉・大きな面（文字を載せない場所） */
-  --kw-blue-strong: #366ea2;    /* 白い文字を載せる面（ボタン・ラベル・上部バー）。白文字とのコントラスト比 5.4 */
-  --kw-blue-light: #99c6e7;     /* 薄い面・タグの背景・波（明るい方） */
-  --kw-blue-pale: #e8f3fb;      /* ごく薄い背景 */
-  --kw-orange: #e8a451;         /* アクセント（丸い矢印） */
+  /* ===== 川内川版の色（新パレット：public/design/v3/README.md） =====
+     変数の名前は前のままにして、色だけ入れ替えている（他のCSSは変えなくてよい） */
+  --kw-blue: #4c94a7;           /* 枠線・波・形・飾り（文字を載せない場所。白文字とは3.4で足りない） */
+  --kw-blue-strong: #367587;    /* 白い文字を載せる面（ボタン・ラベル・上部バー）。白文字とのコントラスト比 5.2 */
+  --kw-navy: #2b5b75;           /* 濃いアクセント。白文字とのコントラスト比 7.4 */
+  --kw-blue-light: #93cbd1;     /* 薄い面・タグの背景・波（明るい方）。上の文字は --kw-text（5.7） */
+  --kw-blue-pale: #e5f3f2;      /* ごく薄い背景 */
+  --kw-orange: #f1c05d;         /* アクセント・PR（名前は前のまま。色は黄色） */
+  --kw-green: #88bc66;          /* アクセント（少しだけ）。上の文字は --kw-text（4.6） */
   --kw-pink-light: #f2b8c0;     /* 対象月齢のタグ */
-  --kw-text: #1f3550;           /* 本文・タグの文字 */
+  --kw-text: #1e4558;           /* 薄い色（水色5.7・黄6.1・ピンク6.1・緑4.6）の上の文字すべて */
   --kw-closed: #4a4f57;         /* 休みの曜日 */
   --kw-white: #ffffff;          /* 箱の中 */
 
@@ -20,8 +23,8 @@
   --color-bg: var(--kw-blue-pale);        /* ページの背景 */
   --color-surface: var(--kw-white);       /* カード・箱の中 */
   --color-text: var(--kw-text);           /* 本文 */
-  --color-text-sub: #4a5d75;              /* 補足文字（白・薄い青の上でコントラスト比4.5以上） */
-  --color-text-meta: #3b4d66;             /* 時間・日付 */
+  --color-text-sub: var(--kw-text);       /* 補足文字（水色の帯の上でも4.5以上にするため、本文と同じ色） */
+  --color-text-meta: var(--kw-text);      /* 時間・日付 */
   --color-border: var(--kw-blue-light);   /* 区切り線・薄い枠 */
   --color-line: var(--kw-blue-light);
   --color-primary: var(--kw-blue-strong); /* メインのボタンの面・リンク文字 */
@@ -30,7 +33,7 @@
   --color-alert-bg: #fff1c9;              /* 臨時休所の帯（注意の色は青にしない） */
   --color-alert-text: #7a5a00;
 
-  /* 枠線の色（青）。文字の色には使わない（白との比が3.7で足りないため。文字は --kw-blue-strong） */
+  /* 枠線の色（青）。文字の色には使わない（白との比が3.4で足りないため。文字は --kw-blue-strong） */
   --color-section-line: var(--kw-blue);
 
   /* 線の太さ（ぼかしのない影は使わない） */
@@ -63,9 +66,11 @@
   --tag-reserve-bg: var(--kw-orange);       /* 要予約のタグ（目立たせる） */
   --tag-text: var(--kw-text);               /* タグの文字（紺） */
 
-  /* 波の区切り：高さは固定（横にだけ伸ばす）。水玉（deco）の大きさの倍率も合わせて変える */
-  --wave-height: 60px;
-  --deco-scale: 1;
+  /* 背景の素材（public/design/v3/）。川は白い板の後ろに敷く。飾り・キャラの大きさと位置は src/components/background.js */
+  --river-opacity: 0.35;
+  --river-height: clamp(220px, 28vw, 420px);
+  --tap-icon: 48px;             /* メニューを開く・閉じるボタンの大きさ */
+
   /* 見出しの下の小さな波の下線（型抜き用の形。色は付けない） */
   --underline-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M0 4 Q6 -1 12 4 T24 4' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E");
 
@@ -112,17 +117,11 @@
   /* スマホの上部バーの高さ */
   --topbar-height: 56px;
 
-  /* 本文の左右の余白。本文は「領域」（スマホは画面、パソコンは左メニューの右側）の中央に最大幅で置く。
-     領域が最大幅より広いとき、余った分を左右に半分ずつ余白にする */
-  --area-left: 0px;                                  /* 領域の左端（パソコンはメニューの幅） */
-  --pad-x: max(var(--page-gutter), calc((100vw - var(--area-left) - var(--content-max)) / 2));
+  /* 本文の最大幅。画面が広いとき、余った分を左右に半分ずつ余白にして、白い板を中央に置く */
+  --content-max: 960px;
+  --pad-x: max(var(--page-gutter), calc((100vw - var(--content-max)) / 2));
 
-  /* パソコン表示の寸法 */
-  --menu-width: 300px;          /* 左メニューの幅 */
-  --menu-gap: var(--space-7);   /* メニューと本文の間 */
-  --content-max: 480px;         /* 本文の最大幅（スマホ・タブレット）。パソコンは下で960pxにする */
-
-  /* 本文の左右の余白（見出し・帯・カード列の左端をそろえる基準） */
+  /* 本文の左右の余白の最小値（板の内側の余白にも使う） */
   --page-gutter: var(--space-4);
 
   /* 押せる場所の最小の高さ */
@@ -133,10 +132,5 @@
 @media (min-width: 1024px) {
   :root {
     --page-gutter: var(--space-5);
-    --content-max: 960px;
-    --area-left: var(--menu-width);
-    --pad-x: max(var(--menu-gap), calc((100vw - var(--area-left) - var(--content-max)) / 2));
-    --wave-height: 100px;
-    --deco-scale: 1.4;
   }
 }

@@ -47,51 +47,17 @@ export async function renderTop() {
   // 施設IDから施設を探しやすくする対応表（{ sukusuku: {...}, ... }）
   const facilityMap = Object.fromEntries(facilities.map((f) => [f.id, f]));
 
-  // 画面は3つの色の帯。帯の間は波（public/design/ の SVG）でつなぐ
-  //   薄い青の帯：ロゴ・休所・今日・近日  →（水色の波）→  水色の帯：お知らせ・おたより
-  //   →（濃い青の波）→  濃い青の帯：支援センター一覧・フッター
+  // 背景は固定の1色。セクションは、それぞれ白い板（.board / .box）に乗せて縦に並べる
   return `
-    <div class="band band--pale">
-      ${renderHeader(today)}
-      ${renderClosureBand(closures, facilityMap, today)}
-      ${renderTodayEvents(events, facilityMap, today)}
-      ${renderUpcomingEvents(events, facilityMap, today)}
-    </div>
-    ${renderWave('light', [
-      { shape: 'drop-b', x: '68%', y: '-10px', s: 26 },
-      { shape: 'dot', x: '88%', y: '8px', s: 10 },
-      { shape: 'drop-c', x: '20%', y: '-14px', s: 24, pcOnly: true },
-    ])}
-    <div class="band band--light">
-      ${renderNotices(notices, facilityMap, today)}
-      ${renderNewsletters(newsletters, facilityMap, today)}
-    </div>
-    ${renderWave('deep', [
-      { shape: 'drop-d', x: '24%', y: '-12px', s: 32 },
-      { shape: 'dot', x: '46%', y: '4px', s: 10 },
-      { shape: 'drop-a', x: '82%', y: '-10px', s: 24, pcOnly: true },
-    ])}
-    <div class="band band--deep">
-      ${renderFacilityList(facilities)}
-      ${renderFooter()}
-    </div>
+    ${renderHeader(today)}
+    ${renderClosureBand(closures, facilityMap, today)}
+    ${renderTodayEvents(events, facilityMap, today)}
+    ${renderUpcomingEvents(events, facilityMap, today)}
+    ${renderNotices(notices, facilityMap, today)}
+    ${renderNewsletters(newsletters, facilityMap, today)}
+    ${renderFacilityList(facilities)}
+    ${renderFooter()}
   `;
-}
-
-/**
- * 帯と帯の間の波（見た目の飾り）。
- * kind：'light'（水色の波）か 'deep'（濃い青の波）
- * decos：水玉・水滴。shape は deco-◯◯.svg の「◯◯」、x は左から何%、y は上から何px、s はスマホでの幅(px)。
- *        pcOnly を true にすると、パソコンだけに出す（スマホは数を減らす）
- */
-function renderWave(kind, decos) {
-  const items = decos
-    .map(
-      (d) =>
-        `<span class="deco deco--${d.shape}${d.pcOnly ? ' deco--pc-only' : ''}" style="--x:${d.x};--y:${d.y};--s:${d.s}px"></span>`,
-    )
-    .join('');
-  return `<div class="wave wave--${kind}" aria-hidden="true">${items}</div>`;
 }
 
 /**
@@ -110,7 +76,7 @@ export function setupTop() {
   });
 }
 
-// ① ロゴ（パソコン表示のみ。スマホは上部バーにロゴがある）
+// ① 見出しの文字（ロゴは、全画面幅で上部バーにある）
 function renderHeader(today) {
   // ?date= で日付を変えているときは、それがわかるように表示する
   const demo = isDemoDate()
@@ -118,7 +84,6 @@ function renderHeader(today) {
     : '';
   return `
     <header class="site-header">
-      <img class="logo" src="/design/logo-kawaiku-on-light.svg" alt="カワイク" width="166" height="56" />
       <p class="logo-sub">薩摩川内 子育て支援センター情報</p>
       ${demo}
     </header>
@@ -334,7 +299,7 @@ function renderFacilityList(facilities) {
 function renderFooter() {
   const links = FOOTER_LINKS.map((l) => `<a href="${l.href}">${l.label}</a>`).join('');
   return `
-    <footer class="site-footer">
+    <footer class="site-footer board">
       ${links}
       <p class="note">${SITE_NOTE}</p>
     </footer>

@@ -1,9 +1,7 @@
 /*
-  メニュー（6つのタイル＋横長ボタン）
-  - パソコン（幅1024px以上）：画面の左側に固定して、いつも表示する（上部バーは出さない）
-  - スマホ：上部に固定したバー（左にロゴ、右に「≡ MENU」ボタン）。MENUを押すと、画面全体を覆う
-    モーダルが右からスライドして開く（上に「メニュー」と「×」、タイル、リンク、注意書き、「閉じる」ボタン）
-    バーは、下にスクロールすると隠れ、上に戻すと出る（動きを減らす設定のときは常に表示）
+  メニュー（6つのタイル＋リンク）
+  パソコンもスマホも同じ作り：画面の上部に固定したバー（左にロゴ、右にメニューを開くボタン）。
+  ボタンを押すと、画面全体を覆うモーダルが右からスライドして開く（上に「メニュー」と「×」、タイル、リンク、注意書き、「閉じる」ボタン）
   画面が切り替わっても消えないよう、main.js から最初に1回だけ mountMenu() を呼んで body に入れる。
 */
 
@@ -85,12 +83,12 @@ function renderMenu() {
     <header class="top-bar" id="top-bar">
       <a class="top-bar__logo" href="#/"><img src="/design/logo-kawaiku-on-blue.svg" alt="カワイク" width="118" height="40" /></a>
       <button type="button" class="menu-toggle" id="menu-toggle"
-              aria-controls="site-menu" aria-expanded="false"><span aria-hidden="true">≡</span> MENU</button>
+              aria-label="メニューを開く" aria-controls="site-menu" aria-expanded="false"><img src="/design/v3/icon-menu.svg" alt="" width="48" height="48" /></button>
     </header>
     <aside class="menu" id="site-menu" aria-label="メニュー">
       <div class="menu__head">
         <span class="menu__title">メニュー</span>
-        <button type="button" class="menu__close" id="menu-close" aria-label="メニューを閉じる">×</button>
+        <button type="button" class="menu__close" id="menu-close" aria-label="メニューを閉じる"><img src="/design/v3/icon-close.svg" alt="" width="48" height="48" /></button>
       </div>
       <ul class="menu__grid">${MENU_ITEMS.map(renderTile).join('')}</ul>
       ${renderLinks()}
@@ -130,32 +128,6 @@ export function scrollToPendingTarget() {
   pendingTarget = null;
 }
 
-/**
- * 上部バーの出し入れ：下にスクロールすると隠し、上に戻すと出す。
- * 「動きを減らす」設定（prefers-reduced-motion）のときは、常に表示する。
- */
-function setupTopBarHiding() {
-  const bar = document.getElementById('top-bar');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let lastY = window.scrollY;
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      const y = window.scrollY;
-      const goingDown = y > lastY;
-      // 一番上の近くや、動きを減らす設定のときは隠さない。少しの揺れ（4px未満）も無視する
-      if (reduce.matches || y < bar.offsetHeight) {
-        bar.classList.remove('is-hidden');
-      } else if (Math.abs(y - lastY) >= 4) {
-        bar.classList.toggle('is-hidden', goingDown);
-      }
-      lastY = y;
-    },
-    { passive: true },
-  );
-}
-
 /** メニューを body に入れて、ボタンの動きをつける（最初に1回だけ呼ぶ） */
 export function mountMenu() {
   document.body.insertAdjacentHTML('beforeend', renderMenu());
@@ -166,8 +138,6 @@ export function mountMenu() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeMenu();
   });
-
-  setupTopBarHiding();
 
   // 別のページへ移動するタイル：メニューを閉じるだけ（移動はリンクが行う）
   document.querySelectorAll('[data-menu-link]').forEach((tile) => tile.addEventListener('click', closeMenu));

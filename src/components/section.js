@@ -35,7 +35,7 @@ export function renderSection({ id, color, icon, title, sub = null, collapsible 
          </details>`
       : `<div class="open__head">${head}</div>
          <div class="open__body">${body}</div>`;
-    return `<section class="section section--open" id="${esc(id)}">${inner}</section>`;
+    return `<section class="section section--open board" id="${esc(id)}">${inner}</section>`;
   }
 
   const head = `
