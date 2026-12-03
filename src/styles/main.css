@@ -1250,29 +1250,106 @@ details:not([open]) .box__toggle::after {
   height: 100%;
 }
 
-/* メニュー本体（スマホ）：画面全体を覆うモーダル。背景はクリーム色。
-   閉じている間は右の外に隠しておき、is-open で横からスライドして出る。
-   中身が多いときはモーダルの中だけスクロールし、後ろの画面は動かさない */
+/* メニュー本体：画面の右側に出るパネル。
+   後ろは半透明の濃い青で暗くする（押すと閉じる）。パネルは右から少しすべり込む（0.25秒）。
+   閉じている間は、キーボードでも選べないように visibility: hidden にする */
 .menu {
   position: fixed;
   inset: 0;
   z-index: 40;
-  display: flex;
-  flex-direction: column;
-  /* 広い画面でも、中身は幅560pxまでで中央にそろえる */
-  padding: 0 max(var(--page-gutter), calc((100vw - 560px) / 2));
-  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
-  overflow-y: auto;
-  overscroll-behavior: contain;      /* モーダルの端までスクロールしても、後ろの画面に伝わらない */
-  background: var(--color-bg);
-  transform: translateX(100%);
-  visibility: hidden; /* 閉じている間は、キーボードでも選べないようにする */
-  transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  visibility: hidden;
+  transition: visibility 0s linear 0.25s;      /* 閉じるアニメーションが終わってから隠す */
 }
 .menu.is-open {
-  transform: translateX(0);
   visibility: visible;
-  transition: transform 0.25s ease;
+  transition: none;
+}
+
+.menu__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--menu-backdrop);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.menu.is-open .menu__backdrop {
+  opacity: 1;
+}
+
+/* パネル：画面の上下と右端から --menu-gap だけ離して、浮いているように見せる */
+.menu-panel {
+  position: absolute;
+  top: var(--menu-gap);
+  right: var(--menu-gap);
+  bottom: var(--menu-gap);
+  width: var(--menu-panel-width);
+  opacity: 0;
+  transform: translateX(40px);               /* 右から少しすべり込む */
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  outline: none;                             /* 開いたとき、フォーカスは、パネル全体に移る（枠は出さない） */
+}
+.menu.is-open .menu-panel {
+  opacity: 1;
+  transform: none;
+}
+/* 「視差効果を減らす」設定の人には、すべり込みをやめて、ふわっと出るだけにする */
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel {
+    transform: none;
+  }
+}
+
+/* パネルの背景：白・角丸。中身とは別の部品にしてある（あとで有機的な形のフレーム SVG に差し替える） */
+.menu-panel-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--menu-panel-bg);
+  border-radius: var(--menu-panel-radius);
+  pointer-events: none;
+}
+
+/* 中身：多くて収まらないときは、パネルの中だけスクロールする */
+.menu-panel__scroll {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;              /* パネルの端までスクロールしても、後ろの画面に伝わらない */
+  border-radius: var(--menu-panel-radius);
+}
+
+/* 閉じるボタン：パネルの右上の角に、少しはみ出して置く。#2B5B75 の丸に白い ×（56px） */
+.menu__close {
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--kw-navy);
+  cursor: pointer;
+}
+.menu__close::before,
+.menu__close::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--kw-white);
+}
+.menu__close::before { transform: translate(-50%, -50%) rotate(45deg); }
+.menu__close::after  { transform: translate(-50%, -50%) rotate(-45deg); }
+.menu__close:focus-visible {
+  outline: 3px solid var(--color-decor);
+  outline-offset: 2px;
 }
 
 /* メニューを開いている間は、後ろの画面をスクロールさせない */
@@ -1280,156 +1357,99 @@ body.is-menu-open {
   overflow: hidden;
 }
 
-/* 上部：左に「メニュー」、右に「×」。上部バーと同じ高さ・同じ余白なので、×は MENU ボタンと同じ位置になる */
-.menu__head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
+/* 項目の並び */
+.menu-list {
   flex: none;
-  height: var(--topbar-height);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* いちばん下の「ご利用上の注意」：中身が少なくても、パネルの下にそろえる */
+.menu-list:last-child {
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+/* 区切り線（#E5F3F2 の太めの線） */
+.menu-divider {
+  flex: none;
+  height: 4px;
+  margin: var(--space-3) 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--kw-blue-pale);
+}
+
+/* 項目1行：行全体が押せる（高さ48px以上）。文字は #1E4558、右端に濃い青の丸＋白い ▶ */
+.menu-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  background: var(--color-bg);
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--kw-text);
+  text-decoration: none;
+  font-size: var(--fs-menu-sm);
+  font-weight: var(--fw-body);
 }
-.menu__title {
-  font-size: var(--fs-heading);
+a.menu-item:hover {
+  background: var(--kw-blue-pale);
+}
+a.menu-item:focus-visible {
+  outline: 3px solid var(--kw-blue);
+  outline-offset: -3px;
+}
+.menu-item--lg {                     /* 大きめ：アイコン付き・22px 太字 */
+  min-height: 64px;
+  font-size: var(--fs-menu-lg);
   font-weight: var(--fw-heading);
 }
-/* 閉じるボタン：絵（icon-close.svg）だけ。開くボタンと同じ大きさ・同じ位置 */
-.menu__close {
-  width: var(--tap-icon);
-  height: var(--tap-icon);
-  padding: 0;
-  display: inline-grid;
-  place-items: center;
-  background: none;
-  border: 0;
-  cursor: pointer;
+.menu-item--md {                     /* 中くらい：18px 太字 */
+  font-size: var(--fs-menu-md);
+  font-weight: var(--fw-heading);
 }
-.menu__close img {
-  display: block;
-  width: 100%;
-  height: 100%;
+.menu-item--xs {                     /* いちばん小さい：ご利用上の注意 */
+  font-size: var(--fs-menu-xs);
 }
-
-/* タイルは2列。画面の上半分に収まるよう、高さを詰める */
-.menu__grid {
-  list-style: none;
-  margin: var(--space-2) 0 var(--space-4);
-  padding: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
+.menu-item__icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
 }
-
-/* タイル：淡い背景＋濃い枠＋真下の影（色は各セクションの色） */
-.menu-tile {
-  font-size: var(--fs-body);         /* 本文の大きさの太字（16px/700） */
-  font-weight: var(--fw-card-title);
+.menu-item__label {
+  flex: 1;
+  min-width: 0;
+}
+/* 右端の丸（濃い青）＋白い ▶ */
+.menu-item__go {
   position: relative;
-  height: 100%;
-  min-height: calc(var(--tap-min) * 1.8);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  padding: var(--space-2);
-  text-align: center;
-  text-decoration: none;
-  line-height: 1.25;
-  color: var(--kw-text);
-  background: var(--kw-blue-pale);
-  border: var(--border-item) solid var(--color-section-line);
-  border-radius: var(--radius-card);
-}
-
-.menu-tile__icon {
-  width: 36px;
-  height: 36px;
-}
-
-/* 言葉の途中で折り返さないかたまり（改行は、かたまりの間だけ） */
-.nowrap {
-  display: inline-block;
-}
-
-/* 「準備中」の小さな札（折り返さない） */
-.menu-tile__badge {
-  font-size: var(--fs-sub);
-  font-weight: var(--fw-sub);
-  white-space: nowrap;
-  padding: 0 var(--space-2);
-  background: var(--color-surface);
+  flex: none;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-pill);
+  background: var(--kw-navy);
 }
-
-/* 準備中のものは押せない */
-.menu-tile.is-disabled,
-.menu-link.is-disabled {
+.menu-item__go::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--kw-white);
+  clip-path: polygon(38% 28%, 38% 72%, 74% 50%);   /* 右向きの三角 */
+}
+/* まだ画面がない項目：押せない。「準備中」の小さなタグ */
+.menu-item.is-disabled {
   cursor: default;
 }
-.menu-link.is-disabled .menu-link__label {
-  color: var(--color-text-sub);      /* 押せない項目は、少し控えめな色（コントラスト比は4.5以上） */
-}
-
-/* タイルの下のリンク一覧（フッターと同じ項目）。1行ずつ、右に「＞」 */
-.menu__links {
-  list-style: none;
-  margin: 0 0 var(--space-4);
-  padding: 0;
-  border-top: 1px solid var(--color-border);
-}
-.menu__links > li {
-  border-bottom: 1px solid var(--color-border);
-}
-.menu-link {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--tap-min);
-  padding: var(--space-2) var(--space-1);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-body);
-  color: var(--color-text);
-  text-decoration: none;
-}
-.menu-link__label {
-  flex: 1;
-  white-space: nowrap;               /* 項目名は折り返さない（「プライバシーポリシー」も1行） */
-}
-
-/* 「準備中」の小さなタグ（14px/700・淡い背景）。幅を取らない */
-.menu-link__badge {
+.menu-item__badge {
   flex: none;
   padding: 0 var(--space-2);
   font-size: var(--fs-tag);
   font-weight: var(--fw-tag);
   line-height: 1.6;
-  color: var(--color-text-meta);
-  background: var(--color-border);
+  background: var(--kw-blue-pale);
   border-radius: var(--radius-pill);
   white-space: nowrap;
-}
-
-/* 注意書き（小さく）と、一番下の「閉じる」ボタン */
-.menu__note {
-  margin: 0 0 var(--space-4);
-}
-.menu__close-bottom {
-  margin-top: auto;                  /* 中身が少なくても、いちばん下に置く */
-  flex: none;
-  min-height: calc(var(--tap-min) + var(--space-1));
-  width: 100%;
-  font-family: inherit;
-  font-size: var(--fs-card-title);
-  font-weight: var(--fw-card-title);
-  color: var(--kw-blue-strong);
-  background: var(--color-surface);
-  border: var(--border-item) solid var(--color-section-line);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
 }
 
 /* 上部バー（全画面幅で共通）に隠れないよう、本文の上に余白をとる */
@@ -1654,6 +1674,12 @@ body.is-menu-open {
   transform: translateY(-50%);
   display: block;
 }
+.bg-river svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;                 /* 縦に太くなった帯が、SVG の枠で切れないように */
+}
 
 /* 四隅：画面の角にぴったり貼る。
    --base は「1440px幅の画面での幅」。画面幅に比例させ、最小は45%・最大は120%にする */
@@ -1676,7 +1702,8 @@ body.is-menu-open {
 /* 動き：「視差効果を減らす」設定でない人にだけ動かす（設定している人は、すべて止まる）。
    id に「-sway-」を含む部品：ゆらゆら（部品の中心を基準に ±4〜6度、5〜8秒）
    id に「-float-」を含む部品：ふよふよ（上下に6〜10px、少し傾ける。4〜7秒）
-   部品ごとの値：--deg 回転の角度 / --amp 上下の幅 / --dur 1往復の秒数 / --delay 始まる時間のずれ */
+   「-float-」の部品には、さらに大きさの動き（縮む→ぽんと大きくなる→戻る。3〜4秒）を重ねる
+   部品ごとの値：--deg 回転の角度 / --amp 上下の幅 / --dur 1往復の秒数 / --delay 始まる時間のずれ / --pop-dur 大きさの動きの1回の秒数 / --pop-delay その始まる時間のずれ（キャラごとにずらす） */
 @media (prefers-reduced-motion: no-preference) {
   .bg-corner [id*='-sway-'],
   .bg-corner [id*='-float-'] {
@@ -1684,27 +1711,46 @@ body.is-menu-open {
     transform-origin: center;    /* 部品の中心で回す */
     will-change: transform;
   }
+  /* 川：3本の帯（path）を別々に、縦だけ 92%〜108% に、ゆっくり太く・細くする（1回10〜12秒）。
+     横幅は変えない（scaleY だけ）ので、左右の端にすき間は出ない。基準は川の縦の中央（view-box の中心）。
+     始まる時間を2.5秒ずつずらして、帯ごとに違うタイミングで動かす。動かすのは transform だけ */
+  .bg-river path {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+    will-change: transform;
+    animation: kw-river var(--river-dur) ease-in-out var(--river-delay) infinite;
+  }
+  .bg-river path:nth-of-type(1) { --river-dur: 10s; --river-delay: 0s; }
+  .bg-river path:nth-of-type(2) { --river-dur: 11s; --river-delay: -2.5s; }
+  .bg-river path:nth-of-type(3) { --river-dur: 12s; --river-delay: -5s; }
+
   .bg-corner [id*='-sway-'] {
     animation: kw-sway var(--dur) ease-in-out var(--delay) infinite alternate;
   }
+  /* ふよふよ（transform）に、大きさの動き（scale プロパティ）を重ねる。
+     transform と scale は別のプロパティなので、2つのアニメーションが打ち消し合わない。
+     大きさの基準は、部品の中心（上の transform-origin。ふよふよの回転と同じ点） */
   .bg-corner [id*='-float-'] {
-    animation: kw-float var(--dur) ease-in-out var(--delay) infinite alternate;
+    animation:
+      kw-float var(--dur) ease-in-out var(--delay) infinite alternate,
+      kw-pop var(--pop-dur) linear var(--pop-delay) infinite;
+    will-change: transform, scale;
   }
 
   /* 左上 */
   #tl-sway-1  { --deg: 5deg;   --dur: 7s;   --delay: 0s; }
-  #tl-float-1 { --amp: 8px;  --deg: 3deg; --dur: 5s;   --delay: -1.5s; }
-  #tl-float-2 { --amp: 10px; --deg: 4deg; --dur: 6.5s; --delay: -3s; }
+  #tl-float-1 { --amp: 8px;  --deg: 3deg; --dur: 5s;   --delay: -1.5s; --pop-dur: 3.4s; --pop-delay: -0.6s; }
+  #tl-float-2 { --amp: 10px; --deg: 4deg; --dur: 6.5s; --delay: -3s;   --pop-dur: 3.8s; --pop-delay: -2.3s; }
   /* 右上 */
   #tr-sway-1  { --deg: 4deg;   --dur: 5.5s; --delay: -2s; }
-  #tr-float-1 { --amp: 7px;  --deg: 3deg; --dur: 4.5s; --delay: -0.5s; }
+  #tr-float-1 { --amp: 7px;  --deg: 3deg; --dur: 4.5s; --delay: -0.5s; --pop-dur: 3.1s; --pop-delay: -1.4s; }
   /* 左下 */
   #bl-sway-1  { --deg: 6deg;   --dur: 8s;   --delay: -4s; }
-  #bl-float-1 { --amp: 9px;  --deg: 4deg; --dur: 6s;   --delay: -2.5s; }
+  #bl-float-1 { --amp: 9px;  --deg: 4deg; --dur: 6s;   --delay: -2.5s; --pop-dur: 3.6s; --pop-delay: -3s; }
   /* 右下 */
   #br-sway-1  { --deg: 5deg;   --dur: 6s;   --delay: -1s; }
   #br-sway-2  { --deg: 4.5deg; --dur: 7.5s; --delay: -5s; }
-  #br-float-1 { --amp: 6px;  --deg: 3deg; --dur: 4s;   --delay: -3.5s; }
+  #br-float-1 { --amp: 6px;  --deg: 3deg; --dur: 4s;   --delay: -3.5s; --pop-dur: 3.3s; --pop-delay: -1.9s; }
 
   /* 読み込み中の絵：くるくる回す */
   .loading__img {
@@ -1718,6 +1764,23 @@ body.is-menu-open {
 @keyframes kw-float {
   from { transform: translateY(calc(var(--amp) * -1)) rotate(calc(var(--deg) * -1)); }
   to   { transform: translateY(var(--amp)) rotate(var(--deg)); }
+}
+/* 大きさの動き（1回3〜4秒）：
+   0〜65%   ゆっくり80%まで縮む（ease-in）
+   65〜73%  一瞬で110%に大きくなる（弾むカーブ）
+   73〜83%  すぐ100%に戻る
+   83〜100% 少し止まる */
+@keyframes kw-pop {
+  0%   { scale: 1;   animation-timing-function: ease-in; }
+  65%  { scale: 0.8; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+  73%  { scale: 1.1; animation-timing-function: ease-out; }
+  83%  { scale: 1; }
+  100% { scale: 1; }
+}
+/* 川：縮む（92%）→ 膨らむ（108%）→ 縮む。区間ごとに ease-in-out なので、なめらかに往復する */
+@keyframes kw-river {
+  0%, 100% { transform: scaleY(0.92); }
+  50%      { transform: scaleY(1.08); }
 }
 @keyframes kw-spin {
   to { transform: rotate(360deg); }

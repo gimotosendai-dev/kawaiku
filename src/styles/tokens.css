@@ -76,6 +76,17 @@
   --fs-slide-date: 14px;                    /* タブの日付 */
   --fs-slide-time: 24px;                    /* タブの時間（日付より大きく。スマホは下で 20px） */
 
+  /* メニュー（右側に出るパネル） */
+  --menu-backdrop: rgb(43 91 117 / 60%);    /* 後ろを暗くする色（#2B5B75 の不透明度60%） */
+  --menu-panel-bg: var(--kw-white);         /* パネルの背景（あとでフレーム SVG に差し替える部分） */
+  --menu-panel-radius: 32px;
+  --menu-gap: 24px;                         /* 画面の上下・右端から、パネルまでの距離 */
+  --menu-panel-width: 90%;                  /* スマホ・タブレット。パソコンは下で 1/3 */
+  --fs-menu-lg: 22px;                       /* 項目：大きめ */
+  --fs-menu-md: 18px;                       /* 項目：中くらい */
+  --fs-menu-sm: 16px;                       /* 項目：小さめ */
+  --fs-menu-xs: 14px;                       /* 項目：いちばん小さい */
+
   /* イベント詳細：読みやすい大きさ */
   --fs-detail: 18px;
   --fs-detail-title: 28px;
@@ -142,6 +153,7 @@
   :root {
     --page-gutter: var(--space-5);
     --slide-card-width: 320px;   /* パソコンのスライドのカードの幅 */
+    --menu-panel-width: clamp(360px, 33.333vw, 480px);   /* メニューのパネル：右側1/3（360〜480px） */
   }
 }
 

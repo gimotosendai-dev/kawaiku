@@ -1,81 +1,63 @@
 /*
-  メニュー（6つのタイル＋リンク）
+  メニュー（画面の右側に出るパネル）
   パソコンもスマホも同じ作り：画面の上部に固定したバー（左にロゴ、右にメニューを開くボタン）。
-  ボタンを押すと、画面全体を覆うモーダルが右からスライドして開く（上に「メニュー」と「×」、タイル、リンク、注意書き、「閉じる」ボタン）
+  ボタンを押すと、後ろが暗くなり、右からパネルがすべり込む。
+  パネルの背景（.menu-panel-bg）は、中身（.menu-panel__scroll）とは別の部品にしてある
+  （あとで有機的な形のフレーム SVG に差し替えやすくするため）。
   画面が切り替わっても消えないよう、main.js から最初に1回だけ mountMenu() を呼んで body に入れる。
 */
 
-import { FOOTER_LINKS, SITE_NOTE } from './footerLinks.js';
-
-// メニューの項目。color は tokens.css の --section-◯◯ の「◯◯」部分
-// label の「|」は、改行してよい位置（言葉の途中では折り返さない）
-// target は、トップ画面のどのセクション（id）まで移動するか（別のページへ行くタイルは、代わりに href を書く）
-const MENU_ITEMS = [
-  { label: '今日の|イベント', color: 'today', icon: 'menu_event.svg', target: 'sec-today' },
-  { label: 'イベントを|さがす', color: 'search', icon: 'menu_search.svg', href: '#/events' }, // 「さがす」ページへ移動
-  { label: '支援センター|一覧', color: 'centers', icon: 'menu_center.svg', target: 'sec-facilities' },
-  { label: 'おたより', color: 'letter', icon: 'menu_otayori.svg', target: 'sec-newsletters' },
-  { label: 'お知らせ', color: 'notice', icon: 'menu_osirase.svg', target: 'sec-notices' },
-  // センター紹介はまだ画面がないので「準備中」（target なし＝押せない）
-  { label: 'センター紹介', color: 'intro', icon: 'menu_introduce.svg', target: null },
-];
+import { FOOTER_LINKS } from './footerLinks.js';
 
 // 移動先のセクションが、画面を描き終わるまで覚えておく（別の画面からメニューを押したとき用）
 let pendingTarget = null;
 
-/** 「|」で区切った言葉を、途中で折り返さない1かたまりにする */
-function renderLabel(label) {
-  return label
-    .split('|')
-    .map((part) => `<span class="nowrap">${part}</span>`)
-    .join('');
-}
+// 項目の種類：href は別のページへ、target はトップ画面のセクション（id）まで移動する
+// size は見た目の大きさ（lg 大きめ・アイコン付き／md 中くらい／sm 小さめ／xs いちばん小さい）
+const TOP_ITEM = { label: 'トップ', href: '#/', size: 'sm', top: true };
+const MAIN_ITEMS = [
+  { label: '今日のイベント', target: 'sec-today', size: 'lg', icon: 'menu_event.svg' },
+  { label: 'イベントをさがす', href: '#/events', size: 'lg', icon: 'menu_search.svg' },
+];
+const SECTION_ITEMS = [
+  { label: '支援センター一覧', target: 'sec-facilities', size: 'md' },
+  { label: 'おたより', target: 'sec-newsletters', size: 'md' },
+  { label: 'お知らせ', target: 'sec-notices', size: 'md' },
+];
 
-function renderTile(item) {
-  const inner = `
-    <img class="menu-tile__icon" src="/icons/${item.icon}" alt="" width="40" height="40" />
-    <span class="menu-tile__label">${renderLabel(item.label)}</span>
-  `;
-  // href があれば、別のページへ移動するタイル（押すとメニューを閉じる）
-  if (item.href) {
-    return `
-    <li>
-      <a class="menu-tile menu-tile--${item.color}" href="${item.href}" data-menu-link>${inner}</a>
-    </li>`;
-  }
-  if (!item.target) {
-    return `
-      <li>
-        <div class="menu-tile menu-tile--${item.color} is-disabled" aria-disabled="true">
-          ${inner}<span class="menu-tile__badge">準備中</span>
-        </div>
-      </li>`;
-  }
-  return `
-    <li>
-      <a class="menu-tile menu-tile--${item.color}" href="#/" data-menu-target="${item.target}">${inner}</a>
-    </li>`;
+/** footerLinks.js の項目を、href の名前（faq など）で取り出す */
+function footerLink(key, size) {
+  const link = FOOTER_LINKS.find((l) => l.href === `#/${key}`);
+  return link ? { ...link, size } : null;
 }
+const INFO_ITEMS = ['faq', 'contact', 'terms', 'privacy'].map((k) => footerLink(k, 'sm')).filter(Boolean);
+const CAUTION_ITEM = footerLink('caution', 'xs');
 
 /**
- * フッターと同じ項目のリスト。1行ずつ。
- * 中身がある項目：右に「＞」で、押せる。
- * 中身がない項目：「準備中」の小さなタグだけ（「＞」は出さない）。押せない見た目にする
+ * 項目1行。行全体が押せる（高さ48px以上）。右端に、濃い青の丸に白い ▶。
+ * 画面（ready）がまだない項目は、押せない「準備中」の表示にする
  */
-function renderLinks() {
-  const rows = FOOTER_LINKS.map((l) =>
-    l.ready
-      ? `<li><a class="menu-link" href="${l.href}">
-           <span class="menu-link__label">${l.label}</span>
-           <span class="chevron" aria-hidden="true">＞</span>
-         </a></li>`
-      : `<li><div class="menu-link is-disabled" aria-disabled="true">
-           <span class="menu-link__label">${l.label}</span>
-           <span class="menu-link__badge">準備中</span>
-         </div></li>`,
-  );
-  return `<ul class="menu__links">${rows.join('')}</ul>`;
+function renderItem(item) {
+  if (!item) return '';
+  const icon = item.icon
+    ? `<img class="menu-item__icon" src="/icons/${item.icon}" alt="" width="40" height="40" />`
+    : '';
+  const label = `${icon}<span class="menu-item__label">${item.label}</span>`;
+
+  if (item.ready === false) {
+    return `
+      <li><div class="menu-item menu-item--${item.size} is-disabled" aria-disabled="true">
+        ${label}<span class="menu-item__badge">準備中</span>
+      </div></li>`;
+  }
+  const attr = item.target ? `href="#/" data-menu-target="${item.target}"` : `href="${item.href}" data-menu-link${item.top ? ' data-menu-top' : ''}`;
+  return `
+    <li><a class="menu-item menu-item--${item.size}" ${attr}>
+      ${label}<span class="menu-item__go" aria-hidden="true"></span>
+    </a></li>`;
 }
+
+const list = (items) => `<ul class="menu-list">${items.map(renderItem).join('')}</ul>`;
 
 /** メニュー全体のHTML */
 function renderMenu() {
@@ -85,30 +67,61 @@ function renderMenu() {
       <button type="button" class="menu-toggle" id="menu-toggle"
               aria-label="メニューを開く" aria-controls="site-menu" aria-expanded="false"><img src="/design/v3/icon-menu.svg" alt="" width="48" height="48" /></button>
     </header>
-    <aside class="menu" id="site-menu" aria-label="メニュー">
-      <div class="menu__head">
-        <span class="menu__title">メニュー</span>
-        <button type="button" class="menu__close" id="menu-close" aria-label="メニューを閉じる"><img src="/design/v3/icon-close.svg" alt="" width="48" height="48" /></button>
+    <div class="menu" id="site-menu" role="dialog" aria-modal="true" aria-label="メニュー">
+      <div class="menu__backdrop" id="menu-backdrop"></div>
+      <div class="menu-panel" id="menu-panel" tabindex="-1">
+        <div class="menu-panel-bg" aria-hidden="true"></div>
+        <button type="button" class="menu__close" id="menu-close" aria-label="メニューを閉じる"></button>
+        <nav class="menu-panel__scroll" aria-label="メニュー">
+          ${list([TOP_ITEM])}
+          ${list(MAIN_ITEMS)}
+          <hr class="menu-divider" />
+          ${list(SECTION_ITEMS)}
+          <hr class="menu-divider" />
+          ${list(INFO_ITEMS)}
+          ${list([CAUTION_ITEM])}
+        </nav>
       </div>
-      <ul class="menu__grid">${MENU_ITEMS.map(renderTile).join('')}</ul>
-      ${renderLinks()}
-      <p class="note menu__note">${SITE_NOTE}</p>
-      <button type="button" class="menu__close-bottom" id="menu-close-bottom">閉じる</button>
-    </aside>
+    </div>
   `;
+}
+
+function isMenuOpen() {
+  return document.getElementById('site-menu').classList.contains('is-open');
 }
 
 function openMenu() {
   document.getElementById('site-menu').classList.add('is-open');
   document.getElementById('menu-toggle').setAttribute('aria-expanded', 'true');
   document.body.classList.add('is-menu-open'); // 後ろの画面がスクロールしないようにする
-  document.getElementById('menu-close').focus();
+  // パネルの中にフォーカスを移す（キーボード・読み上げの人のため）
+  document.getElementById('menu-panel').focus({ preventScroll: true });
 }
 
 function closeMenu() {
+  if (!isMenuOpen()) return;
   document.getElementById('site-menu').classList.remove('is-open');
-  document.getElementById('menu-toggle').setAttribute('aria-expanded', 'false');
+  const toggle = document.getElementById('menu-toggle');
+  toggle.setAttribute('aria-expanded', 'false');
   document.body.classList.remove('is-menu-open');
+  toggle.focus({ preventScroll: true }); // メニューボタンにフォーカスを戻す
+}
+
+/** Tab キーで、パネルの外にフォーカスが出ないようにする（開いている間だけ） */
+function keepFocusInPanel(e) {
+  if (e.key !== 'Tab' || !isMenuOpen()) return;
+  const panel = document.getElementById('menu-panel');
+  const items = [...panel.querySelectorAll('a[href], button:not([disabled])')];
+  if (items.length === 0) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
 }
 
 /** 指定のセクションまでスクロールする（なければ何もしない） */
@@ -134,15 +147,24 @@ export function mountMenu() {
 
   document.getElementById('menu-toggle').addEventListener('click', openMenu);
   document.getElementById('menu-close').addEventListener('click', closeMenu);
-  document.getElementById('menu-close-bottom').addEventListener('click', closeMenu); // 下の「閉じる」
+  document.getElementById('menu-backdrop').addEventListener('click', closeMenu); // 後ろの暗い所を押しても閉じる
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeMenu();
+    keepFocusInPanel(e);
   });
 
-  // 別のページへ移動するタイル：メニューを閉じるだけ（移動はリンクが行う）
-  document.querySelectorAll('[data-menu-link]').forEach((tile) => tile.addEventListener('click', closeMenu));
+  // 別のページへ移動する項目：メニューを閉じるだけ（移動はリンクが行う）
+  document.querySelectorAll('[data-menu-link]').forEach((item) => item.addEventListener('click', closeMenu));
 
-  // タイルを押したとき：メニューを閉じて、トップの該当セクションへ移動する
+  // 「トップ」：すでにトップなら、画面は切り替わらないので、いちばん上までスクロールする
+  document.querySelector('[data-menu-top]')?.addEventListener('click', (e) => {
+    if ((location.hash || '#/') === '#/') {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
+  // セクションの項目を押したとき：メニューを閉じて、トップの該当セクションへ移動する
   document.querySelectorAll('[data-menu-target]').forEach((tile) => {
     tile.addEventListener('click', (e) => {
       const id = tile.dataset.menuTarget;
