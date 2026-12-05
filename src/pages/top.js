@@ -353,8 +353,7 @@ function renderSupporters(sponsors) {
       // ウェブサイトのURLは、データ（links.website）には残しておくが、今は表示しない（将来使うかもしれないため）
       return `
         <li class="supporter">
-          <span class="supporter__img"><img src="${esc(s.main_image_url || s.logo_url)}" alt="" loading="lazy" /></span>
-          <p class="supporter__name">${esc(s.name)}</p>
+          <span class="supporter__img"><img src="${esc(s.main_image_url || s.logo_url)}" alt="${esc(s.name)}" loading="lazy" /></span>
           ${links.length ? `<div class="supporter__links">${links.join('')}</div>` : ''}
         </li>`;
     })
@@ -381,7 +380,7 @@ function renderUsing() {
   const links = USING_LINKS.map(
     (l) => `
     <li><a class="using-btn" href="${l.href}">
-      <span class="using-btn__icon" aria-hidden="true"><img src="/design/v5/${l.icon}.svg" alt="" width="22" height="22" /></span>
+      <span class="using-btn__icon" aria-hidden="true"><span class="using-btn__glyph" style="--icon: url(/design/v5/${l.icon}.svg)"></span></span>
       <span class="using-btn__label">${esc(l.label)}</span>
     </a></li>`,
   ).join('');

@@ -2937,13 +2937,6 @@ a.menu-item:focus-visible {
   height: 100%;
   object-fit: cover;
 }
-.supporter__name {
-  min-height: calc(1.4em * 3);       /* 名前が何行でも、下のアイコンの高さをそろえる */
-  margin: 0;
-  font-size: var(--fs-sub);
-  font-weight: 700;
-  line-height: 1.4;
-}
 .supporter__links {
   display: flex;
   flex-wrap: nowrap;                 /* 2つのアイコンを横1列に。折り返さない */
@@ -3010,6 +3003,15 @@ a.menu-item:focus-visible {
   height: 36px;
   background: var(--kw-white);
   border-radius: 50%;
+}
+/* アイコンは、SVGの形だけを使って、濃い青（--kw-navy）で塗る */
+.using-btn__glyph {
+  display: block;
+  width: 22px;
+  height: 22px;
+  background: var(--kw-navy);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
 }
 .using-btn:hover {
   background: rgb(255 255 255 / 12%);
