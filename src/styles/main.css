@@ -2253,9 +2253,31 @@ a.menu-item:focus-visible {
   padding: var(--space-6) var(--page-gutter);
   color: var(--kw-text);
 }
+.sec {
+  position: relative;
+}
 .sec__inner {
+  position: relative;
+  z-index: 1;                          /* 背景の飾り（.sec-bg）より上 */
   max-width: calc(var(--col-center) - var(--page-gutter) * 2);
   margin-inline: auto;
+}
+/* 背景の飾りのレイヤー：カードより下・押せない（backdrop.js が置く） */
+.sec-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sec-bg__item {
+  position: absolute;
+  display: block;
+}
+.sec-bg__item img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .sec__sub {
   margin-top: var(--space-5);
@@ -2744,7 +2766,7 @@ a.menu-item:focus-visible {
   padding: 0 8px 0 0;                  /* 右下の影が切れないように */
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6) var(--space-5);   /* 縦32px・横24px */
+  gap: 56px var(--space-5);             /* 縦56px（背景の飾りが入る広さ）・横24px */
 }
 .one-col {
   list-style: none;
@@ -2752,7 +2774,7 @@ a.menu-item:focus-visible {
   padding: 0 8px 0 0;                  /* 右下の影が切れないように */
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 28px 0;                         /* 1列。カードどうしの間は、前の約70% */
+  gap: 56px 0;                         /* 1列。カードどうしの間は56px（背景の飾りが入る広さ） */
 }
 .center-card .folder__body {
   display: flex;
