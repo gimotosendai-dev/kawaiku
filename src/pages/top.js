@@ -1,82 +1,81 @@
 /*
-  トップ画面（#/）  docs/02_画面一覧.md の「1 トップ」
-  ①ロゴ ②臨時休所の帯 ③今日のイベント ④近日のイベント（どちらも板なしで、濃い背景の上にカードを並べる）
-  ⑤お知らせ ⑥おたより ⑦支援センター一覧 ⑧フッター
+  トップ画面（#/）
+  上から：①ヒーロー ③今日のイベント ④おすすめスポット ⑤近日開催のイベント ⑥お知らせ ⑦おたより
+         ⑧支援センター一覧 ⑨応援してくれている協力者 ⑩ご利用にあたって
+  色が変わるセクションの間には、②上下にゆらぐ波（components/wave.js）を置く。
+  画面の幅いっぱいにセクションの背景を敷くので、中身は .sec__inner（最大480px）に入れる。
 */
-import {
-  getEvents,
-  getFacilities,
-  getNotices,
-  getClosures,
-  getNewsletters,
-} from '../data/index.js';
-import {
-  getToday,
-  isDemoDate,
-  addDays,
-  formatDate,
-  formatMonth,
-  formatMonthDay,
-  sortEvents,
-} from '../utils/date.js';
+import { getEvents, getFacilities, getNotices, getClosures, getNewsletters, getSponsors } from '../data/index.js';
+import { getToday, isDemoDate, addDays, formatDate, formatMonth, formatMonthDay, sortEvents } from '../utils/date.js';
 import { esc, telHref } from '../utils/format.js';
-import { renderEventCard, renderSlideCard } from '../components/eventCard.js';
-import { renderSection } from '../components/section.js';
-import { renderFooter } from '../components/footer.js';
+import { formatOpenDays } from '../utils/date.js';
+import { safeUrl, externalLinkAttrs } from '../utils/sponsor.js';
+import { renderTodayCard, renderSpotCard, renderWideCard } from '../components/cards.js';
+import { renderSectionHead } from '../components/sectionHead.js';
+import { renderWave, setupWaves } from '../components/wave.js';
 import { renderSideLists } from '../components/sideLists.js';
+import { addDetails, sponsorDetail } from '../components/detailModal.js';
 
 // ===== 表示の決まり（数字を変えれば表示が変わる） =====
-// 「近日」とする日数（明日から何日先まで）
-const UPCOMING_DAYS = 7;
-// 今日・近日のイベントを、トップに最初に何件出すか（残りは「すべて見る」から、さがす画面で見る）
-const TOP_CARD_LIMIT = 6;
-// 臨時休所の帯を、何日先の分まで出すか（今日を含む）
-const CLOSURE_DAYS = 7;
+const UPCOMING_DAYS = 7;   // 「近日」とする日数（明日から何日先まで）
+const UPCOMING_LIMIT = 6;  // 近日開催を、トップに何件まで出すか
+const NOTICE_LIMIT = 5;    // お知らせを何件まで出すか
+const CLOSURE_DAYS = 7;    // 臨時休所の帯を、何日先の分まで出すか（今日を含む）
+
+// セクションの背景色（波の色もここから決まる）。色は tokens.css の変数
+const BG_PAGE = 'var(--kw-beige)';
+const BG_HERO = 'var(--kw-blue-pale)';
+const BG_UPCOMING = 'var(--kw-sky)';
+const BG_SUPPORTERS = 'var(--kw-blue)';
+const BG_USING = 'var(--kw-navy)';
+
+/** セクション1つ。bg は背景色（CSS の値）、id はメニューからの移動先 */
+function sec(id, bg, inner, extraClass = '') {
+  return `<section class="sec ${extraClass}" id="${id}" style="--sec-bg:${bg}"><div class="sec__inner">${inner}</div></section>`;
+}
 
 export async function renderTop() {
   const today = getToday();
-
-  // データをまとめて読み込む（Promise.all は「全部そろうまで待つ」）
-  const [events, facilities, notices, closures, newsletters] = await Promise.all([
+  const [events, facilities, notices, closures, newsletters, prSponsors, supporters] = await Promise.all([
     getEvents(),
     getFacilities(),
     getNotices(),
     getClosures(),
     getNewsletters(),
+    getSponsors(today, 'pr_area'),
+    getSponsors(today, 'footer'),
   ]);
-  const footer = await renderFooter();
-
-  // 施設IDから施設を探しやすくする対応表（{ sukusuku: {...}, ... }）
+  addDetails(prSponsors.map(sponsorDetail)); // おすすめスポットのカードを押したときの詳細
+  const interviews = await renderSideLists({ interviewsOnly: true });
   const facilityMap = Object.fromEntries(facilities.map((f) => [f.id, f]));
 
-  // 背景は固定の1色。セクションは、それぞれ白い板（.board / .box）に乗せて縦に並べる
   return `
-    ${renderHeader(today)}
-    ${renderClosureBand(closures, facilityMap, today)}
-    ${renderTodayEvents(events, facilityMap, today)}
-    ${await renderRecommended()}
-    ${renderUpcomingEvents(events, facilityMap, today)}
+    ${renderTopNotice(closures, facilityMap, today)}
+    ${renderHero()}
+    ${renderWave(BG_HERO, BG_PAGE)}
+    ${renderToday(events, facilityMap, today)}
+    ${renderSpots(prSponsors, interviews)}
+    ${renderWave(BG_PAGE, BG_UPCOMING)}
+    ${renderUpcoming(events, facilityMap, today)}
+    ${renderWave(BG_UPCOMING, BG_PAGE)}
     ${renderNotices(notices, facilityMap, today)}
     ${renderNewsletters(newsletters, facilityMap, today)}
-    ${renderFacilityList(facilities)}
-    ${footer}
+    ${renderCenters(facilities)}
+    ${renderWave(BG_PAGE, BG_SUPPORTERS)}
+    ${renderSupporters(supporters)}
+    ${renderWave(BG_SUPPORTERS, BG_USING)}
+    ${renderUsing()}
   `;
 }
 
-/**
- * 画面を描いたあとに動かす処理（ボタンを押したときの動きなど）
- * main.js から、画面の HTML を入れた直後に呼ばれる。
- */
+/** 画面を描いたあとに動かす処理 */
 export function setupTop() {
   document.querySelectorAll('[data-slider]').forEach(setupSlider);
-
-  // 「近日のイベントを見る →」のようなリンク：同じ画面の中の該当セクションまでスクロールする
+  setupWaves();
   document.querySelectorAll('[data-scroll-to]').forEach((link) => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      const target = document.getElementById(link.dataset.scrollTo);
-      target?.querySelector('details')?.setAttribute('open', ''); // 閉じていたら開く
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById(link.dataset.scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 }
@@ -87,8 +86,6 @@ function setupSlider(slider) {
   const prev = slider.querySelector('[data-slider-prev]');
   const next = slider.querySelector('[data-slider-next]');
   if (!track || !prev || !next) return;
-
-  // 1回押したら、カード1枚ぶん（カードの幅＋すき間）動かす。「動きを減らす」設定の人には、スッと動かす
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const step = () => {
     const card = track.firstElementChild;
@@ -98,8 +95,6 @@ function setupSlider(slider) {
   const move = (dir) => track.scrollBy({ left: dir * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
   prev.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => move(1));
-
-  // 端まで来たらボタンを押せなくする。全部が一度に見えているときは、ボタンを隠す
   const update = () => {
     const max = track.scrollWidth - track.clientWidth;
     slider.classList.toggle('is-static', max <= 1);
@@ -111,250 +106,261 @@ function setupSlider(slider) {
   update();
 }
 
-// ① 見出しの文字（ロゴは、全画面幅で上部バーにある）
-function renderHeader(today) {
-  // ?date= で日付を変えているときは、それがわかるように表示する
-  const demo = isDemoDate()
-    ? `<p class="demo-date">確認用：${esc(formatDate(today))}を「今日」として表示中</p>`
-    : '';
-  return `
-    <header class="site-header">
-      ${demo}
-    </header>
-  `;
-}
-
-// ② 臨時休所の帯（今日から数日先までの分）
-function renderClosureBand(closures, facilityMap, today) {
-  const until = addDays(today, CLOSURE_DAYS - 1);
-  const items = closures
-    .filter((c) => c.date >= today && c.date <= until)
-    .sort((a, b) => (a.date < b.date ? -1 : 1));
-  if (items.length === 0) return '';
-
-  const lines = items
-    .map((c) => {
-      const name = facilityMap[c.facility_id]?.name ?? '';
-      // 理由があれば「施設名：理由」、なければ「施設名はお休みです」
-      const text = c.reason ? `${name}：${c.reason}` : `${name}はお休みです`;
-      return `<li><strong>${esc(formatDate(c.date))}</strong> ${esc(text)}</li>`;
-    })
-    .join('');
-
-  return `
-    <section class="closure-band" aria-label="臨時休所のお知らせ">
-      <p class="closure-band__title">臨時休所</p>
-      <ul>${lines}</ul>
-    </section>
-  `;
-}
-
-/** カードを並べる（スマホ2列・パソコン3列。並び方は CSS の .card-grid） */
-function renderCardGrid(events, facilityMap, id = '') {
-  const cards = events
-    .slice(0, TOP_CARD_LIMIT)
-    .map((e) => renderEventCard(e, facilityMap[e.facility_id]))
-    .join('');
-  return `<div class="card-grid"${id ? ` id="${id}"` : ''}>${cards}</div>`;
-}
-
-/**
- * 今日のイベント：カードを横一列に並べ、指で横にスライドして見る（自動では動かない）。
- * パソコンでは、左右に「前へ」「次へ」のボタンを出す（動かす処理は setupTop の setupSlider）
- */
-function renderSlider(events, facilityMap) {
-  const cards = events.map((e) => renderSlideCard(e, facilityMap[e.facility_id])).join('');
-  return renderSliderHtml(cards, '今日のイベント');
-}
-
-/** 横スライドの枠（今日のイベントと、おすすめで共通）。cards はカードのHTML */
-function renderSliderHtml(cards, label) {
+/** 横スライドの枠。cards はカードのHTML。自動では動かない */
+function renderSlider(cards, label) {
   return `
     <div class="slider" data-slider>
       <button type="button" class="slider__btn slider__btn--prev" data-slider-prev aria-label="前へ"></button>
-      <div class="slider__track" tabindex="0" role="region" aria-label="${label}（横にスライドできます）">${cards}</div>
+      <div class="slider__track" tabindex="0" role="region" aria-label="${esc(label)}（横にスライドできます）">${cards}</div>
       <button type="button" class="slider__btn slider__btn--next" data-slider-next aria-label="次へ"></button>
     </div>`;
 }
 
-/** カードの下に置く「すべて見る」ボタン（さがす画面へ移動する） */
-function renderSeeAll(href) {
-  return `<a class="more-button more-button--outside" href="${href}">すべて見る</a>`;
+// 臨時休所の帯と、確認用の日付（ヒーローの上）
+function renderTopNotice(closures, facilityMap, today) {
+  const demo = isDemoDate()
+    ? `<p class="demo-date">確認用：${esc(formatDate(today))}を「今日」として表示中</p>`
+    : '';
+  const until = addDays(today, CLOSURE_DAYS - 1);
+  const items = closures.filter((c) => c.date >= today && c.date <= until).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const band = items.length
+    ? `<section class="closure-band" aria-label="臨時休所のお知らせ">
+         <p class="closure-band__title">臨時休所</p>
+         <ul>${items
+           .map((c) => {
+             const name = facilityMap[c.facility_id]?.name ?? '';
+             const text = c.reason ? `${name}：${c.reason}` : `${name}はお休みです`;
+             return `<li><strong>${esc(formatDate(c.date))}</strong> ${esc(text)}</li>`;
+           })
+           .join('')}</ul>
+       </section>`
+    : '';
+  return demo || band ? `<div class="top-notice">${demo}${band}</div>` : '';
+}
+
+// ① ヒーロー：写真（仮。あとで差し替える）に、縦書きのコピーを重ねる
+// コピーはあとで SVG に差し替える。差し替えたあとも、同じ文章を読み上げ用（見えない形）の h1 で持っておく
+function renderHero() {
+  return `
+    <section class="hero" style="--sec-bg:${BG_HERO}">
+      <h1 class="sr-only">このまちで子どもと過ごす毎日を。きょう、どこ行く？</h1>
+      <div class="hero__frame">
+        <img class="hero__photo" src="/design/v5/hero-photo.jpg" alt="" width="967" height="1245" />
+        <p class="hero__copy" aria-hidden="true">
+          <span>このまちで子どもと過ごす毎日を。</span>
+          <span>きょう、どこ行く？</span>
+        </p>
+        <small class="hero__credit">写真はイメージです</small>
+      </div>
+    </section>`;
 }
 
 // ③ 今日のイベント
-function renderTodayEvents(events, facilityMap, today) {
+function renderToday(events, facilityMap, today) {
   const list = sortEvents(events.filter((e) => e.date === today));
-  const body =
-    list.length === 0
-      ? `<p class="empty">今日はイベントがありません。
-          <a href="#/" data-scroll-to="sec-upcoming">近日のイベントを見る →</a></p>`
-      : renderSlider(list, facilityMap);
-  const section = renderSection({
-    id: 'sec-today',
-    color: 'today',
-    icon: 'menu_event.svg',
-    title: '今日のイベント',
-    sub: formatDate(today),
-    collapsible: false, // 今日のイベントだけは閉じられない
-    framed: false, // 枠なし（背景の上に直接置く）
-    body,
-  });
-  return section + (list.length === 0 ? '' : renderSeeAll('#/events?date=today'));
+  const body = list.length
+    ? renderSlider(list.map((e) => renderTodayCard(e, facilityMap[e.facility_id])).join(''), '今日のイベント')
+    : `<p class="empty">今日はイベントがありません。<a href="#/" data-scroll-to="sec-upcoming">近日開催のイベントを見る →</a></p>`;
+  return sec(
+    'sec-today',
+    BG_PAGE,
+    `${renderSectionHead({ ja: '今日のイベント', en: "TODAY'S EVENT", chara: 'nanikaaru', say: 'ナニカアル？' })}
+     <p class="sec__date">${esc(formatDate(today))}</p>
+     ${body}`,
+  );
 }
 
-// ③' インタビュー・おすすめ：1280px以上は左のカラムに出るので、ここは1279px以下だけ表示する（CSS の .only-below-xl）
-// 広告は1画面に1か所まで。トップの広告枠はここだけ（左のカラムと同じ内容を、どちらか一方だけ見せる）
-async function renderRecommended() {
-  const html = await renderSideLists();
-  if (!html) return ''; // 何もなければ、見出しごと出さない
-  return `<section class="section only-below-xl" id="sec-recommended" aria-label="インタビュー・おすすめ">${html}</section>`;
+// ④ おすすめスポット（PR枠）。1279px以下では、その下にインタビューも出す（1280px以上は左のカラム）
+function renderSpots(sponsors, interviews) {
+  if (!sponsors.length && !interviews) return '';
+  const spots = sponsors.length
+    ? renderSlider(sponsors.map(renderSpotCard).join(''), 'おすすめスポット')
+    : '';
+  return sec(
+    'sec-recommended',
+    BG_PAGE,
+    `${renderSectionHead({ ja: 'おすすめスポット', en: 'RECOMMENDED SPOTS', chara: 'houhou', say: 'ホウホウ！' })}
+     ${spots}
+     ${interviews ? `<div class="only-below-xl sec__sub">${interviews}</div>` : ''}`,
+  );
 }
 
-// ④ 近日のイベント（2列のカード）
-function renderUpcomingEvents(events, facilityMap, today) {
+// ⑤ 近日開催のイベント（背景は水色）
+function renderUpcoming(events, facilityMap, today) {
   const from = addDays(today, 1);
   const until = addDays(today, UPCOMING_DAYS);
   const all = sortEvents(events.filter((e) => e.date >= from && e.date <= until));
-
-  const body =
-    all.length === 0
-      ? '<p class="empty">近日のイベントはありません。</p>'
-      : renderCardGrid(all, facilityMap, 'upcoming-grid');
-
-  const section = renderSection({
-    id: 'sec-upcoming',
-    color: 'search',
-    icon: 'menu_search.svg',
-    title: '近日のイベント',
-    framed: false,
-    body,
-  });
-  return section + (all.length === 0 ? '' : renderSeeAll('#/events'));
+  const body = all.length
+    ? `<div class="wide-list">${all
+        .slice(0, UPCOMING_LIMIT)
+        .map((e) => renderWideCard(e, facilityMap[e.facility_id]))
+        .join('')}</div>
+       <a class="more-button more-button--outside" href="#/events">すべて見る</a>`
+    : '<p class="empty">近日開催のイベントはありません。</p>';
+  return sec(
+    'sec-upcoming',
+    BG_UPCOMING,
+    `${renderSectionHead({ ja: '近日開催のイベント', en: 'UPCOMING EVENTS', chara: 'raigetsuwa', say: 'ライゲツワ？' })}${body}`,
+  );
 }
 
-// ⑤ お知らせ（掲載期間中のもの。新しい順）
+// ⑥ 支援センターからのお知らせ：白いカードの中に、施設名のラベル・1行のお知らせ・▶。項目の間は点線
 function renderNotices(notices, facilityMap, today) {
   const list = notices
     .filter((n) => n.published_on <= today && (!n.expires_on || n.expires_on >= today))
-    .sort((a, b) => (a.published_on < b.published_on ? 1 : -1));
+    .sort((a, b) => (a.published_on < b.published_on ? 1 : -1))
+    .slice(0, NOTICE_LIMIT);
   if (list.length === 0) return '';
-
-  // 1行＝施設名のタグ｜タイトル（太字）と掲載日｜オレンジの丸い矢印。行全体がお知らせ詳細へのリンク
   const items = list
-    .map((n) => {
-      const facility = facilityMap[n.facility_id];
-      return `
-        <li>
-          <a class="row-link" href="#/notice/${encodeURIComponent(n.id)}">
-            <span class="facility-tag">${esc(facility?.name ?? '')}</span>
-            <span class="row-link__main">
-              <span class="row-link__title">${esc(n.title)}</span>
-              <span class="row-link__date">${esc(formatMonthDay(n.published_on))}</span>
+    .map(
+      (n) => `
+      <li>
+        <a class="notice-row" href="#/notice/${encodeURIComponent(n.id)}">
+          <span class="notice-row__label">${esc(facilityMap[n.facility_id]?.name ?? '')}</span>
+          <span class="notice-row__title">${esc(n.title)}</span>
+          <span class="go-circle" aria-hidden="true"></span>
+        </a>
+      </li>`,
+    )
+    .join('');
+  return sec(
+    'sec-notices',
+    BG_PAGE,
+    `${renderSectionHead({ ja: '支援センターからのお知らせ', en: 'NOTICE', chara: 'check', say: 'チェック！' })}
+     <ul class="notice-card">${items}</ul>`,
+  );
+}
+
+// ⑦ おたより：2列のカード。上に施設名、最新号と前の号のサムネイル、号と公開日。新しい号には NEW
+function renderNewsletters(newsletters, facilityMap, today) {
+  const thisMonth = today.slice(0, 7);
+  const byFacility = {};
+  for (const n of [...newsletters].sort((x, y) => (x.month < y.month ? 1 : -1))) {
+    if (n.month > thisMonth) continue; // 来月以降の号はまだ出さない
+    (byFacility[n.facility_id] ??= []).push(n);
+  }
+  const cards = Object.keys(facilityMap)
+    .filter((id) => byFacility[id])
+    .map((id) => {
+      const issues = byFacility[id].slice(0, 2); // 最新号と前の号
+      const thumbs = issues
+        .map(
+          (n, i) => `
+          <a class="issue" href="#/newsletter/${encodeURIComponent(n.id)}">
+            <span class="issue__thumb">
+              ${n.thumbnail_url ? `<img src="${esc(n.thumbnail_url)}" alt="" loading="lazy" />` : `<span class="issue__month" aria-hidden="true">${esc(formatMonth(n.month))}</span>`}
+              ${i === 0 ? '<span class="new-tag">NEW</span>' : ''}
             </span>
-            <span class="arrow-circle" aria-hidden="true"></span>
-          </a>
+            <span class="issue__name">${esc(formatMonth(n.month))}号</span>
+            ${n.published_on ? `<span class="issue__date">${esc(formatMonthDay(n.published_on))}公開</span>` : ''}
+          </a>`,
+        )
+        .join('');
+      return `
+        <li class="letter-card">
+          <p class="letter-card__name">${esc(facilityMap[id].name)}</p>
+          <div class="letter-card__issues">${thumbs}</div>
         </li>`;
     })
     .join('');
-
-  return renderSection({
-    id: 'sec-notices',
-    color: 'notice',
-    icon: 'menu_osirase.svg',
-    title: 'お知らせ',
-    body: `<ul class="plain-list">${items}</ul>`,
-  });
+  if (!cards) return '';
+  return sec(
+    'sec-newsletters',
+    BG_PAGE,
+    `${renderSectionHead({ ja: 'おたより', en: 'NEWSLETTER', chara: 'tri', say: 'よんでね！' })}
+     <ul class="two-col">${cards}</ul>`,
+  );
 }
 
-// ⑥ おたより（支援センター一覧と同じリスト形式。1行に1施設）
-// 左に施設名、右に号のボタンを新しい順に並べる。最新号は紺の塗りつぶし、過去の号は紺の線のみ。
-// 3か月以上前の号は、下の「過去のおたより」に折りたたむ
-const PAST_MONTHS = 3;
+const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const DAY_LABELS = ['月', '火', '水', '木', '金', '土', '日'];
 
-function renderNewsletters(newsletters, facilityMap, today) {
-  const thisMonth = today.slice(0, 7); // 「2026-11-25」→「2026-11」
-  const monthIndex = (m) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)); // 月を通し番号にして差を数える
-  const nowIndex = monthIndex(thisMonth);
-
-  // 施設ごとに、今月までの号を新しい順にまとめる（来月以降の号はまだ出さない）
-  const recent = {}; // 3か月未満
-  const past = {}; // 3か月以上前
-  for (const n of [...newsletters].sort((x, y) => (x.month < y.month ? 1 : -1))) {
-    if (n.month > thisMonth) continue;
-    const bucket = nowIndex - monthIndex(n.month) >= PAST_MONTHS ? past : recent;
-    (bucket[n.facility_id] ??= []).push(n);
-  }
-
-  // 1行ぶん：施設名＋号のボタン。firstFilled が true なら、先頭（最新号）を塗りつぶす
-  const renderRows = (groups, firstFilled) =>
-    Object.keys(facilityMap)
-      .filter((id) => groups[id])
-      .map((id) => {
-        const buttons = groups[id]
-          .map(
-            (n, i) => `
-            <a class="issue-button ${firstFilled && i === 0 ? 'is-latest' : ''}" href="#/newsletter/${encodeURIComponent(n.id)}">${esc(formatMonth(n.month))}号</a>`,
-          )
-          .join('');
-        return `
-          <li class="letter-row">
-            <span class="letter-row__name">${esc(facilityMap[id].name)}</span>
-            <span class="letter-row__issues">${buttons}</span>
-          </li>`;
-      })
-      .join('');
-
-  const recentRows = renderRows(recent, true);
-  const pastRows = renderRows(past, false);
-  if (!recentRows && !pastRows) return '';
-
-  const pastHtml = pastRows
-    ? `<details class="past-letters">
-         <summary class="past-letters__head">過去のおたより<span class="box__toggle" aria-hidden="true"></span></summary>
-         <ul class="plain-list">${pastRows}</ul>
-       </details>`
-    : '';
-
-  return renderSection({
-    id: 'sec-newsletters',
-    color: 'letter',
-    icon: 'menu_otayori.svg',
-    title: 'おたより',
-    body: `<ul class="plain-list">${recentRows}</ul>${pastHtml}`,
-  });
-}
-
-// 電話機のマーク（色は CSS の color に従う）
-const PHONE_ICON =
-  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>';
-
-// ⑦ 支援センター一覧（施設名＋開所時間＋電話ボタン）
-function renderFacilityList(facilities) {
-  // 行全体が支援センター詳細へのリンク（main の ::after で行いっぱいに広げている）。
-  // 電話ボタンだけは、その上に重ねて、別に押せるようにしている
-  const items = facilities
-    .map(
-      (f) => `
-      <li class="facility-row">
-        <a class="facility-row__main" href="#/facility/${encodeURIComponent(f.id)}">
-          <span>
-            <span class="facility-row__name">${esc(f.name)}</span>
-            <span class="facility-row__hours">${esc(f.open_time)}〜${esc(f.close_time)}</span>
-          </span>
-        </a>
-        <a class="tel-button" href="${esc(telHref(f.phone))}" aria-label="${esc(f.name)}に電話">${PHONE_ICON}</a>
-        <span class="chevron-tri" aria-hidden="true"></span>
-      </li>`
-    )
+// ⑧ 支援センター一覧：2列のカード。施設名・外観写真（仮）・住所・開所曜日・開所時間・ボタン
+function renderCenters(facilities) {
+  const cards = facilities
+    .map((f) => {
+      const days = DAY_KEYS.map((k, i) => {
+        const open = (f.open_days ?? []).includes(k);
+        return `<li class="days__day${open ? '' : ' is-closed'}"><span aria-hidden="true">${DAY_LABELS[i]}</span><span class="sr-only">${DAY_LABELS[i]}曜日は${open ? '開所' : 'お休み'}</span></li>`;
+      }).join('');
+      const url = safeUrl(f.reservation_url);
+      const reserve =
+        url && f.reservation_type?.startsWith('external')
+          ? `<a class="cta cta--sub" href="${esc(url)}" target="_blank" rel="noopener noreferrer">予約ページへ</a>`
+          : '';
+      return `
+        <li class="center-card">
+          <h3 class="center-card__name"><a href="#/facility/${encodeURIComponent(f.id)}">${esc(f.name)}</a></h3>
+          <div class="center-card__photo" aria-hidden="true"><img src="/design/v5/icon-building.svg" alt="" width="40" height="46" /><span>外観写真（仮）</span></div>
+          <p class="center-card__address">${esc(f.address)}</p>
+          <ul class="days" aria-label="開所曜日（${esc(formatOpenDays(f.open_days))}）">${days}</ul>
+          <p class="center-card__hours">${esc(f.open_time)}〜${esc(f.close_time)}</p>
+          <a class="cta" href="${esc(telHref(f.phone))}">でんわしてみる</a>
+          ${reserve}
+        </li>`;
+    })
     .join('');
-
-  return renderSection({
-    id: 'sec-facilities',
-    color: 'centers',
-    icon: 'menu_center.svg',
-    title: '支援センター一覧',
-    body: `<ul class="plain-list plain-list--fine">${items}</ul>`,
-  });
+  return sec(
+    'sec-facilities',
+    BG_PAGE,
+    `${renderSectionHead({ ja: '支援センター一覧', en: 'PARENTING SUPPORT CENTERS', chara: 'ittemitai', say: 'イッテミタイ！' })}
+     <ul class="two-col">${cards}</ul>`,
+  );
 }
 
+const ICON_BUTTON = (href, attrs, label, icon) =>
+  `<a class="icon-btn" href="${esc(href)}" ${attrs} aria-label="${esc(label)}"><img src="${icon}" alt="" width="24" height="24" /></a>`;
+
+// ⑨ カワイクを応援しています：白い板の中に、協力者を4列（スマホは2列）で並べる
+function renderSupporters(sponsors) {
+  const items = sponsors
+    .map((s) => {
+      const links = [];
+      const insta = safeUrl(s.links?.instagram);
+      if (insta) links.push(ICON_BUTTON(insta, externalLinkAttrs(s), `${s.name}のInstagram（外部サイトが開きます）`, '/icons/sns/instagram.svg'));
+      if (s.phone) links.push(ICON_BUTTON(telHref(s.phone), '', `${s.name}に電話する`, '/design/v5/icon-phone.svg'));
+      const web = safeUrl(s.links?.website);
+      if (web) links.push(ICON_BUTTON(web, externalLinkAttrs(s), `${s.name}のウェブサイト（外部サイトが開きます）`, '/icons/sns/website.svg'));
+      return `
+        <li class="supporter">
+          <img class="supporter__img" src="${esc(s.logo_url || s.main_image_url)}" alt="" loading="lazy" />
+          <p class="supporter__name">${esc(s.name)}</p>
+          ${links.length ? `<div class="supporter__links">${links.join('')}</div>` : ''}
+        </li>`;
+    })
+    .join('');
+  if (!items) return '';
+  return sec(
+    'sec-supporters',
+    BG_SUPPORTERS,
+    `${renderSectionHead({ ja: 'カワイクを応援しています', en: "KAWAIQU'S SUPPORTERS", chara: 'waa', say: 'わー！わー！', on: 'dark' })}
+     <div class="supporters-board"><ul class="supporters">${items}</ul></div>`,
+    'sec--dark',
+  );
+}
+
+// ⑩ カワイクのご利用にあたって：背景は #2C5B75。規約などのボタン（白い枠線・アイコン付き）
+const USING_LINKS = [
+  { label: '利用規約', href: '#/terms', icon: 'icon-book' },
+  { label: 'プライバシーポリシー', href: '#/privacy', icon: 'icon-support' },
+  { label: 'よくある質問', href: '#/faq', icon: 'icon-chat' },
+  { label: 'お問い合わせ', href: '#/contact', icon: 'icon-mailbox' },
+  { label: 'ご利用上の注意', href: '#/notes', icon: 'icon-alert' },
+];
+function renderUsing() {
+  const links = USING_LINKS.map(
+    (l) => `
+    <li><a class="using-btn" href="${l.href}">
+      <span class="using-btn__icon" aria-hidden="true"><img src="/design/v5/${l.icon}.svg" alt="" width="20" height="20" /></span>
+      <span>${esc(l.label)}</span>
+    </a></li>`,
+  ).join('');
+  return sec(
+    'sec-using',
+    BG_USING,
+    `${renderSectionHead({ ja: 'カワイクのご利用にあたって', en: 'USING KAWAIQU', on: 'dark' })}
+     <ul class="using-list">${links}</ul>
+     <p class="using-note">最新の情報については、それぞれの支援センターに確認してください。</p>`,
+    'sec--dark',
+  );
+}

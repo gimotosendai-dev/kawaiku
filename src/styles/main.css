@@ -2167,3 +2167,738 @@ a.menu-item:focus-visible {
     animation: kw-spin 1.6s linear infinite;
   }
 }
+
+/* ===================================================================
+   トップ画面（3分割デザイン）：セクション・波・見出し・カード
+   =================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* トップは、セクションの背景を中央のカラムの横いっぱいに敷く。中身は最大480pxで中央に置く */
+.app--bleed {
+  max-width: none !important;
+  padding: 0;
+}
+.sec {
+  background: var(--sec-bg);
+  padding: var(--space-6) var(--page-gutter);
+  color: var(--kw-text);
+}
+.sec__inner {
+  max-width: calc(var(--col-center) - var(--page-gutter) * 2);
+  margin-inline: auto;
+}
+.sec__sub {
+  margin-top: var(--space-5);
+}
+.sec__date {
+  margin: calc(var(--space-2) * -1) 0 var(--space-3);
+  font-size: var(--fs-sub);
+  font-weight: var(--fw-card-title);
+}
+.top-notice {
+  max-width: var(--col-center);
+  margin-inline: auto;
+  padding: var(--space-3) var(--page-gutter) 0;
+}
+.top-notice .closure-band {
+  margin-bottom: var(--space-3);
+}
+.app--bleed .empty {
+  background: var(--color-surface);
+}
+
+/* ===== ② 波の区切り：上のセクションの色の上に、下のセクションの色の波。端にすき間を出さない ===== */
+.wave {
+  display: block;
+  height: 36px;
+  background: var(--wave-above);
+  line-height: 0;
+  margin-block: -1px;            /* セクションとの境目に、細い線が出ないように */
+}
+.wave svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wave path {
+  fill: var(--wave-below);
+}
+
+/* ===== セクションの見出し ===== */
+.sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.sec-head__ja {
+  margin: 0;
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--kw-text);
+}
+.sec-head__en {
+  margin: 0;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kw-text);
+}
+.sec-head__deco {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+.sec-head__deco img {
+  display: block;
+  width: auto;
+  height: 48px;
+}
+.sec-head__say {
+  margin-bottom: var(--space-3);
+  padding: 0 var(--space-2);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: nowrap;
+  color: var(--kw-text);
+  background: var(--kw-white);
+  border-radius: var(--radius-pill);
+}
+/* 濃い背景（#5F93A5・#2C5B75）のセクション：見出しは白い文字（大きい文字なのでこの組み合わせでよい） */
+.sec-head--dark .sec-head__ja,
+.sec-head--dark .sec-head__en {
+  color: var(--kw-white);
+}
+.sec--dark {
+  color: var(--kw-white);
+}
+
+/* ===== ① ヒーロー ===== */
+.hero {
+  background: var(--sec-bg);
+  padding: var(--space-4) var(--page-gutter) var(--space-2);
+}
+.hero__frame {
+  position: relative;
+  max-width: calc(var(--col-center) - var(--page-gutter) * 2);
+  margin-inline: auto;
+  border: 8px solid var(--kw-blue-light);
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--kw-blue-light);
+}
+.hero__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+/* 縦書きのコピー（仮。あとで SVG に差し替える）。読みやすいよう、白い帯の上に #1E4558 の文字 */
+.hero__copy {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  writing-mode: vertical-rl;
+}
+.hero__copy span {
+  padding: var(--space-3) var(--space-2);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.15em;
+  color: var(--kw-text);
+  background: var(--kw-white);
+  border-radius: var(--radius-sm);
+}
+.hero__credit {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--kw-text);
+  background: var(--kw-white);
+  border-radius: var(--radius-sm);
+}
+
+/* ===== カード（今日のイベント・おすすめスポット・近日開催） ===== */
+.ev-card {
+  position: relative;
+  flex: 0 0 var(--slide-card-width);
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  color: var(--kw-text);
+  background: var(--kw-white);
+  border: 4px solid var(--kw-blue-light);
+  border-radius: 20px;
+  box-shadow: 6px 6px 0 var(--kw-blue-light);   /* 右下にずらして重ねた板 */
+}
+.slider__track {
+  padding-block: var(--space-1) var(--space-3);  /* 影が切れないように */
+  padding-right: calc(var(--page-gutter) + 6px);
+}
+.ev-card__media {
+  position: relative;
+}
+.ev-card__img,
+.ev-card__icon {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+}
+.ev-card__img {
+  object-fit: cover;
+  background: var(--event-photo-empty-bg);
+}
+.ev-card__icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  background: var(--event-photo-empty-bg);
+}
+.ev-card__emoji {
+  font-size: 40px;
+  line-height: 1;
+}
+.ev-card__genre {
+  font-size: var(--fs-sub);
+  font-weight: 700;
+}
+.ev-card__rule {
+  width: 100%;
+  margin: var(--space-1) 0;
+  border: 0;
+  border-top: 2px dotted var(--kw-blue-light);
+}
+.ev-card__title {
+  margin: 0;
+  font-size: var(--fs-card-heading);
+  font-weight: 700;
+  line-height: 1.4;
+}
+/* 時間：#2C5B75 の地に白い文字 */
+.ev-card__time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.ev-card__time > span:first-child,
+.ev-card__when > span:last-child {
+  padding: 0 var(--space-3);
+  font-family: var(--font-num);
+  font-weight: var(--fw-num);
+  font-size: var(--fs-body);
+  line-height: 1.8;
+  color: var(--kw-white);
+  background: var(--kw-navy);
+  border-radius: var(--radius-pill);
+}
+.ev-card__place {
+  font-size: var(--fs-sub);
+  font-weight: 700;
+}
+/* 説明：2行まで。超えたら「…」 */
+.ev-card__desc {
+  margin: 0;
+  font-size: var(--fs-sub);
+  font-weight: 500;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* タグ：#E5F3F2 の地に #1E4558 の文字 */
+.ev-card .tags {
+  margin-top: 0;
+  padding-top: 0;
+}
+.ev-card .tag {
+  background: var(--kw-blue-pale);
+  border-color: var(--kw-blue-pale);
+  color: var(--kw-text);
+}
+.ev-card .tag--warn,
+.ev-card .tag--cancel {
+  background: var(--color-alert-bg);
+  border-color: var(--color-alert-bg);
+}
+.ev-card > .cta,
+.ev-card__main > .cta {
+  margin-top: auto;
+}
+/* 左上の「PR」の札（黄色はここだけ） */
+.pr-flag {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: 0 var(--space-3);
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--pr-badge-text);
+  background: var(--pr-badge-bg);
+  border-radius: var(--radius-pill);
+}
+
+/* ボタン「くわしくみる？」：#93CBD1 の面・#1E4558 の文字・右端に濃い青の丸と白い ▶（丸は ::after、▶ は ::before） */
+.cta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  padding: 0 calc(var(--space-3) + 24px + var(--space-2));   /* 右の丸の分の場所を、左右同じだけあける */
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  color: var(--kw-text);
+  background: var(--kw-blue-light);
+  border: 2px solid var(--kw-blue);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.cta::after,
+.cta::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+}
+.cta::after {
+  border-radius: 50%;
+  background: var(--kw-navy);
+}
+.cta::before {
+  z-index: 1;
+  background: var(--kw-white);
+  clip-path: polygon(38% 28%, 38% 72%, 74% 50%);
+}
+.cta:hover {
+  background: var(--kw-blue-pale);
+}
+.cta:focus-visible {
+  outline: 3px solid var(--kw-text);
+  outline-offset: 2px;
+}
+.cta--sub {
+  background: var(--kw-white);
+}
+
+/* 近日開催の横長カード：左上に施設名のタブ、左に写真、右に文字 */
+.wide-list {
+  display: grid;
+  gap: var(--space-5);
+  padding-right: 6px;
+}
+.ev-card--wide {
+  flex: none;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-5);
+}
+.ev-card--wide .ev-card__media {
+  flex: none;
+  width: 36%;
+}
+.ev-card--wide .ev-card__img,
+.ev-card--wide .ev-card__icon {
+  aspect-ratio: 1;
+}
+.ev-card__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-self: stretch;
+}
+.ev-card__when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+}
+.ev-card__tab {
+  position: absolute;
+  top: -14px;
+  left: var(--space-3);
+  max-width: calc(100% - var(--space-5));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 1.9;
+  color: var(--kw-text);
+  background: var(--kw-blue-light);
+  border-radius: var(--radius-pill);
+}
+.app--bleed .more-button--outside {
+  --btn-bg: var(--kw-white);
+  margin: var(--space-5) 6px 0 0;
+}
+
+/* ===== ⑥ お知らせ ===== */
+.notice-card {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  background: var(--kw-white);
+  border: 2px solid var(--kw-blue-light);
+  border-radius: var(--radius-lg);
+}
+.notice-card li + li {
+  border-top: 2px dotted var(--kw-blue-light);
+}
+.notice-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  color: var(--kw-text);
+  text-decoration: none;
+}
+.notice-row__label {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 1.9;
+  background: var(--kw-blue-light);
+  border-radius: var(--radius-pill);
+}
+.notice-row__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;       /* 1行。超える場合は「…」 */
+  font-weight: 700;
+}
+.go-circle {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--kw-navy);
+}
+.go-circle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--kw-white);
+  clip-path: polygon(38% 28%, 38% 72%, 74% 50%);
+}
+.notice-row:focus-visible {
+  outline: 3px solid var(--kw-text);
+  outline-offset: 2px;
+}
+
+/* ===== ⑦ おたより・⑧ 支援センター：2列のカード ===== */
+.two-col {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.letter-card,
+.center-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--kw-white);
+  border: 2px solid var(--kw-blue-light);
+  border-radius: var(--radius-md);
+}
+.letter-card__name,
+.center-card__name {
+  margin: 0;
+  font-size: var(--fs-card-heading);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.center-card__name a {
+  color: var(--kw-text);
+  text-decoration: none;
+}
+.letter-card__issues {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.issue {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--kw-text);
+  text-decoration: none;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+}
+.issue__thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--kw-blue-pale);
+  border: 2px solid var(--kw-blue-light);
+  border-radius: var(--radius-sm);
+}
+.issue__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.issue__month {
+  font-size: 18px;
+}
+.issue__date {
+  font-weight: 500;
+}
+/* 「NEW」：#2C5B75 の地に白い文字（黄色は使わない） */
+.new-tag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 0 var(--space-2);
+  font-family: var(--font-num);
+  font-size: var(--fs-sub);
+  font-weight: var(--fw-num);
+  line-height: 1.6;
+  color: var(--kw-white);
+  background: var(--kw-navy);
+  border-radius: var(--radius-pill);
+}
+.issue:focus-visible {
+  outline: 3px solid var(--kw-text);
+  outline-offset: 2px;
+}
+.center-card__photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  aspect-ratio: 4 / 3;
+  font-size: var(--fs-sub);
+  font-weight: 500;
+  background: var(--kw-blue-pale);
+  border-radius: var(--radius-sm);
+}
+.center-card__address {
+  margin: 0;
+  font-size: var(--fs-sub);
+  line-height: 1.5;
+}
+/* 開所曜日：月〜日のマス。休みの曜日は #2C5B75 の地に白い文字 */
+.days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.days__day {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  color: var(--kw-text);
+  background: var(--kw-blue-pale);
+  border-radius: 4px;
+}
+.days__day.is-closed {
+  color: var(--kw-white);
+  background: var(--kw-navy);
+}
+.center-card__hours {
+  margin: 0;
+  font-family: var(--font-num);
+  font-weight: var(--fw-num);
+}
+.center-card .cta {
+  margin-top: auto;
+  padding: 0 calc(var(--space-2) + 24px + var(--space-1)) 0 var(--space-2);
+  font-size: var(--fs-sub);
+}
+.center-card .cta::after,
+.center-card .cta::before {
+  right: var(--space-1);
+}
+.center-card .cta + .cta {
+  margin-top: 0;
+}
+
+/* ===== ⑨ 応援してくれている協力者 ===== */
+.supporters-board {
+  padding: var(--space-4);
+  color: var(--kw-text);
+  background: var(--kw-white);
+  border-radius: var(--radius-lg);
+}
+.supporters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+}
+@media (min-width: 768px) {
+  .supporters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.supporter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.supporter__img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: var(--kw-blue-pale);
+  border-radius: var(--radius-md);
+}
+.supporter__name {
+  margin: 0;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.supporter__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+  margin-top: auto;
+}
+/* アイコンのボタン：押せる大きさ 44px 以上 */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: 50%;
+  background: var(--kw-blue-pale);
+}
+.icon-btn img {
+  display: block;
+}
+.icon-btn:hover {
+  background: var(--kw-blue-light);
+}
+.icon-btn:focus-visible {
+  outline: 3px solid var(--kw-text);
+  outline-offset: 2px;
+}
+
+/* ===== ⑩ ご利用にあたって ===== */
+.using-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.using-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-4);
+  font-weight: 700;
+  color: var(--kw-white);
+  text-decoration: none;
+  border: 2px solid var(--kw-white);
+  border-radius: var(--radius-pill);
+}
+.using-btn__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--kw-white);
+  border-radius: 50%;
+}
+.using-btn:hover {
+  background: rgb(255 255 255 / 12%);
+}
+.using-btn:focus-visible {
+  outline: 3px solid var(--kw-white);
+  outline-offset: 3px;
+}
+.using-note {
+  margin: var(--space-5) 0 0;
+  font-size: var(--fs-sub);
+  line-height: 1.7;
+}
+
+/* スライドの「前へ」「次へ」（パソコン）：中央のカラムが狭いので、カードの上に重ねて置く */
+@media (min-width: 1024px) {
+  .app--bleed .slider {
+    padding-inline: 0;
+  }
+  .app--bleed .slider__btn {
+    border: 2px solid var(--kw-blue-light);
+  }
+  .app--bleed .slider__btn--prev { left: calc(var(--space-2) * -1); }
+  .app--bleed .slider__btn--next { right: calc(var(--space-2) * -1); }
+}

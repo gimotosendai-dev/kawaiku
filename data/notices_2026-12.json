@@ -183,49 +183,57 @@
       "id": "nl101",
       "facility_id": "sukusuku",
       "month": "2026-12",
-      "file_url": null
+      "file_url": null,
+      "published_on": "2026-12-01"
     },
     {
       "id": "nl102",
       "facility_id": "hotland",
       "month": "2026-12",
-      "file_url": null
+      "file_url": null,
+      "published_on": "2026-12-01"
     },
     {
       "id": "nl103",
       "facility_id": "suwakko",
       "month": "2026-12",
-      "file_url": null
+      "file_url": null,
+      "published_on": "2026-12-01"
     },
     {
       "id": "nl104",
       "facility_id": "papira",
       "month": "2026-12",
-      "file_url": null
+      "file_url": null,
+      "published_on": "2026-12-01"
     },
     {
       "id": "nl105",
       "facility_id": "oideoide",
       "month": "2026-12",
-      "file_url": null
+      "file_url": null,
+      "published_on": "2026-12-01"
     },
     {
       "id": "nl106",
       "facility_id": "smiley",
       "month": "2026-12",
-      "file_url": null
+      "file_url": null,
+      "published_on": "2026-12-01"
     },
     {
       "id": "nl107",
       "facility_id": "pocket",
       "month": "2026-12",
-      "file_url": null
+      "file_url": null,
+      "published_on": "2026-12-01"
     },
     {
       "id": "nl108",
       "facility_id": "tetote",
       "month": "2026-12",
-      "file_url": null
+      "file_url": null,
+      "published_on": "2026-12-01"
     }
   ]
 }

@@ -1,7 +1,7 @@
 /*
   インタビューとPRの一覧
   ・1280px以上：画面の左のカラム（#side-left）に、いつも表示する
-  ・1279px以下：左のカラムは出ないので、トップの中央に「インタビュー・おすすめ」のセクションとして入れる
+  ・1279px以下：左のカラムは出ないので、トップの中央（おすすめスポットの下）にインタビューだけ入れる（PRはおすすめスポットに出る）
   どちらも同じ HTML（renderSideLists）を使う。カードを押すと、詳細モーダル（detailModal.js）が開く。
   インタビュー＝取材レポート（data/reports.json）、PR＝協力者のうちPR枠に出すもの（data/sponsors.json の pr_area）
 */
@@ -36,7 +36,7 @@ function renderPrCard(s) {
 }
 
 /** 一覧のHTMLを作り、詳細モーダルで使うデータも登録する。何もなければ空の文字を返す */
-export async function renderSideLists() {
+export async function renderSideLists({ interviewsOnly = false } = {}) {
   const [reports, sponsors, facilities] = await Promise.all([
     getReports(),
     getSponsors(getToday(), 'pr_area'),
@@ -52,7 +52,7 @@ export async function renderSideLists() {
          <div class="side-block__list">${sortedReports.map((r) => renderInterviewCard(r, facilityMap[r.facility_id])).join('')}</div>
        </section>`
     : '';
-  const prs = sponsors.length
+  const prs = sponsors.length && !interviewsOnly
     ? `<section class="side-block" aria-labelledby="side-pr">
          <h2 class="side-block__title" id="side-pr">おすすめ・PR</h2>
          <div class="side-block__list">${sponsors.map(renderPrCard).join('')}</div>

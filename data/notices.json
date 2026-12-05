@@ -27,13 +27,61 @@
     }
   ],
   "newsletters": [
-    { "id": "nl001", "facility_id": "sukusuku", "month": "2026-11", "file_url": null },
-    { "id": "nl002", "facility_id": "hotland", "month": "2026-11", "file_url": null },
-    { "id": "nl003", "facility_id": "suwakko", "month": "2026-11", "file_url": null },
-    { "id": "nl004", "facility_id": "papira", "month": "2026-11", "file_url": null },
-    { "id": "nl005", "facility_id": "oideoide", "month": "2026-11", "file_url": null },
-    { "id": "nl006", "facility_id": "smiley", "month": "2026-11", "file_url": null },
-    { "id": "nl007", "facility_id": "pocket", "month": "2026-11", "file_url": null },
-    { "id": "nl008", "facility_id": "tetote", "month": "2026-11", "file_url": null }
+    {
+      "id": "nl001",
+      "facility_id": "sukusuku",
+      "month": "2026-11",
+      "file_url": null,
+      "published_on": "2026-11-01"
+    },
+    {
+      "id": "nl002",
+      "facility_id": "hotland",
+      "month": "2026-11",
+      "file_url": null,
+      "published_on": "2026-11-01"
+    },
+    {
+      "id": "nl003",
+      "facility_id": "suwakko",
+      "month": "2026-11",
+      "file_url": null,
+      "published_on": "2026-11-01"
+    },
+    {
+      "id": "nl004",
+      "facility_id": "papira",
+      "month": "2026-11",
+      "file_url": null,
+      "published_on": "2026-11-01"
+    },
+    {
+      "id": "nl005",
+      "facility_id": "oideoide",
+      "month": "2026-11",
+      "file_url": null,
+      "published_on": "2026-11-01"
+    },
+    {
+      "id": "nl006",
+      "facility_id": "smiley",
+      "month": "2026-11",
+      "file_url": null,
+      "published_on": "2026-11-01"
+    },
+    {
+      "id": "nl007",
+      "facility_id": "pocket",
+      "month": "2026-11",
+      "file_url": null,
+      "published_on": "2026-11-01"
+    },
+    {
+      "id": "nl008",
+      "facility_id": "tetote",
+      "month": "2026-11",
+      "file_url": null,
+      "published_on": "2026-11-01"
+    }
   ]
 }

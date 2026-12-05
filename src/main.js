@@ -82,6 +82,7 @@ async function router() {
   for (const route of routes) {
     const params = matchRoute(route.path, path);
     if (params) {
+      app.classList.toggle('app--bleed', route.path === '/'); // トップだけ、セクションの背景を横いっぱいに敷く
       app.innerHTML = await route.render(params, query);
       route.setup?.(params, query); // setup がある画面だけ実行する
       window.scrollTo(0, 0); // 画面が変わったら一番上から表示
