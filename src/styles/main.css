@@ -2263,12 +2263,12 @@ body:has(.top-notice:not(.top-notice--alert)) .top-bar .wave {
 .wave + .hero {
   padding-top: var(--space-3);
 }
-/* 点線と見出しの間を詰める */
+/* 点線のまわりの余白：カードの下から点線まで40px、点線から見出しまで32px（見出しから最初のカードまでは32px） */
 .sec-divider + .sec {
-  padding-top: var(--space-3);
+  padding-top: var(--space-6);
 }
 .sec:has(+ .sec-divider) {
-  padding-bottom: var(--space-3);
+  padding-bottom: var(--space-7);
 }
 .sec:has(+ .wave),
 .hero:has(+ .wave) {
@@ -2289,6 +2289,7 @@ body:has(.top-notice:not(.top-notice--alert)) .top-bar .wave {
   --chara-h: 68px;                                    /* スマホ 64〜72px／パソコン 80〜96px */
   margin-bottom: var(--space-6);                      /* 見出しと、下の枠・カードの間は32px（タブがある枠は、タブの上から測って32px） */
   text-align: center;
+  line-height: 0;                                     /* 行の余白（文字の下のすき間）が足されて32pxを超えないように */
 }
 @media (min-width: 768px) {
   .sec-head {
@@ -2328,6 +2329,21 @@ body:has(.top-notice:not(.top-notice--alert)) .top-bar .wave {
   --h: calc(var(--chara-h) * 0.6);                    /* 子どものキャラ（わー！わー！）は約60% */
 }
 .sec-head__chara--right { left: calc(100% + var(--space-1)); }
+/* 列の端に寄せるキャラ（おたより）：見出しの高さの中央にそろえたまま、本文の右端（中央の列の右端から16px）に置く */
+.sec-head--edge {
+  position: relative;
+}
+.sec-head--edge .sec-head__row {
+  position: static;
+}
+.sec-head--edge .sec-head__chara--right {
+  left: auto;
+  right: 0;
+}
+.sec-head--edge .sec-head__chara--left {
+  right: auto;
+  left: 0;
+}
 .sec-head__chara--left  { right: calc(100% + var(--space-1)); }
 /* 区切り：セクションの間の点線。波線の飾りを左に置ける */
 .sec-divider {
@@ -2343,9 +2359,6 @@ body:has(.top-notice:not(.top-notice--alert)) .top-bar .wave {
   top: -26px;
   width: 44px;
   height: auto;
-}
-.sec-divider:has(img) {
-  margin-top: var(--space-2);
 }
 .sec--dark {
   color: var(--kw-white);
@@ -2889,7 +2902,7 @@ body:has(.top-notice:not(.top-notice--alert)) .top-bar .wave {
 }
 .supporter__links {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;                 /* 2つのアイコンを横1列に。折り返さない */
   justify-content: center;
   gap: var(--space-1);
 }

@@ -63,6 +63,7 @@ export async function renderTop() {
     ${renderWave(BG_UPCOMING, BG_PAGE)}
     ${renderNotices(notices, facilityMap, today)}
     ${renderDivider()}
+    ${renderDivider()}
     ${renderNewsletters(newsletters, facilityMap, today)}
     ${renderDivider()}
     ${renderCenters(facilities)}
@@ -294,7 +295,7 @@ function renderNewsletters(newsletters, facilityMap, today) {
   return sec(
     'sec-newsletters',
     BG_PAGE,
-    `${renderSectionHead({ heading: 'newsletter', alt: 'おたより NEWSLETTER', chara: 'raigetsuwa' })}
+    `${renderSectionHead({ heading: 'newsletter', alt: 'おたより NEWSLETTER', chara: 'raigetsuwa', edge: true })}
      <ul class="two-col">${cards}</ul>`,
   );
 }
@@ -350,8 +351,7 @@ function renderSupporters(sponsors) {
       const insta = safeUrl(s.links?.instagram);
       if (insta) links.push(ICON_BUTTON(insta, externalLinkAttrs(s), `${s.name}のInstagram（外部サイトが開きます）`, '/icons/sns/instagram.svg'));
       if (s.phone) links.push(ICON_BUTTON(telHref(s.phone), '', `${s.name}に電話する`, '/design/v5/icon-phone.svg'));
-      const web = safeUrl(s.links?.website);
-      if (web) links.push(ICON_BUTTON(web, externalLinkAttrs(s), `${s.name}のウェブサイト（外部サイトが開きます）`, '/icons/sns/website.svg'));
+      // ウェブサイトのURLは、データ（links.website）には残しておくが、今は表示しない（将来使うかもしれないため）
       return `
         <li class="supporter">
           <span class="supporter__img"><img src="${esc(s.main_image_url || s.logo_url)}" alt="" loading="lazy" /></span>
