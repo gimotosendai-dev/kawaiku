@@ -2257,6 +2257,15 @@ a.menu-item:focus-visible {
   max-width: calc(var(--col-center) - var(--page-gutter) * 2);
   margin-inline: auto;
 }
+/* スマホ（767px以下）だけ：ベージュの背景のセクションに、薄い方眼（24px間隔）を敷く */
+@media (max-width: 767px) {
+  .sec--grid {
+    background-image:
+      linear-gradient(var(--kw-beige-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--kw-beige-grid) 1px, transparent 1px);
+    background-size: var(--grid-size) var(--grid-size);
+  }
+}
 .sec__sub {
   margin-top: var(--space-5);
 }

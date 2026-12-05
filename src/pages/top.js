@@ -33,7 +33,8 @@ const BG_USING = 'var(--kw-navy)';
 
 /** セクション1つ。bg は背景色（CSS の値）、id はメニューからの移動先 */
 function sec(id, bg, inner, extraClass = '') {
-  return `<section class="sec ${extraClass}" id="${id}" style="--sec-bg:${bg}"><div class="sec__inner">${inner}</div></section>`;
+  const grid = bg === BG_PAGE ? ' sec--grid' : '';   // ベージュの背景のセクションには、スマホで方眼を敷く
+  return `<section class="sec ${extraClass}${grid}" id="${id}" style="--sec-bg:${bg}"><div class="sec__inner">${inner}</div></section>`;
 }
 
 export async function renderTop() {
