@@ -75,7 +75,7 @@ export function renderWideCard(event, facility) {
       <div class="ev-card__media">${renderPhoto(event)}</div>
       <div class="ev-card__main">
         <h3 class="ev-card__title">${esc(event.title)}</h3>
-        <p class="ev-card__when"><span>${md}（${dow}）</span><span>${esc(time)}</span></p>
+        <p class="ev-card__when"><span>${md}（${dow}）</span> <span>${esc(time)}</span></p>
         ${event.description ? `<p class="ev-card__desc">${esc(event.description)}</p>` : ''}
         ${renderTags(event)}
         ${detailButton(`#/event/${encodeURIComponent(event.id)}`)}

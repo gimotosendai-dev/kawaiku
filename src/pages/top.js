@@ -24,7 +24,7 @@ const CLOSURE_DAYS = 7;    // 臨時休所の帯を、何日先の分まで出�
 
 // セクションの背景色（波の色もここから決まる）。色は tokens.css の変数
 const BG_PAGE = 'var(--kw-beige)';
-const BG_HERO = 'var(--kw-blue-pale)';
+const BG_HERO = 'var(--kw-offwhite)';
 const BG_UPCOMING = 'var(--kw-sky)';
 const BG_SUPPORTERS = 'var(--kw-blue)';
 const BG_USING = 'var(--kw-navy)';
@@ -51,15 +51,19 @@ export async function renderTop() {
 
   return `
     ${renderTopNotice(closures, facilityMap, today)}
+    ${renderWave(BG_PAGE, BG_HERO)}
     ${renderHero()}
     ${renderWave(BG_HERO, BG_PAGE)}
     ${renderToday(events, facilityMap, today)}
+    ${renderDivider('deco-squiggle-4')}
     ${renderSpots(prSponsors, interviews)}
     ${renderWave(BG_PAGE, BG_UPCOMING)}
     ${renderUpcoming(events, facilityMap, today)}
     ${renderWave(BG_UPCOMING, BG_PAGE)}
     ${renderNotices(notices, facilityMap, today)}
+    ${renderDivider()}
     ${renderNewsletters(newsletters, facilityMap, today)}
+    ${renderDivider()}
     ${renderCenters(facilities)}
     ${renderWave(BG_PAGE, BG_SUPPORTERS)}
     ${renderSupporters(supporters)}
@@ -138,21 +142,32 @@ function renderTopNotice(closures, facilityMap, today) {
   return demo || band ? `<div class="top-notice">${demo}${band}</div>` : '';
 }
 
-// ① ヒーロー：写真（仮。あとで差し替える）に、縦書きのコピーを重ねる
-// コピーはあとで SVG に差し替える。差し替えたあとも、同じ文章を読み上げ用（見えない形）の h1 で持っておく
+// ① ヒーロー：写真（仮。あとで差し替える）に、縦書きのコピー（SVG）を重ねる。周りの飾りはモックと同じ位置
+// 同じ文章を、読み上げ用に見えない形（sr-only）の h1 でも持っておく（コピーのSVGは飾り扱い）
+const HERO_DECO = (name, cls) => `<img class="hero__deco hero__deco--${cls}" src="/design/v5/${name}.svg" alt="" aria-hidden="true" />`;
 function renderHero() {
   return `
     <section class="hero" style="--sec-bg:${BG_HERO}">
       <h1 class="sr-only">このまちで子どもと過ごす毎日を。きょう、どこ行く？</h1>
-      <div class="hero__frame">
-        <img class="hero__photo" src="/design/v5/hero-photo.jpg" alt="" width="967" height="1245" />
-        <p class="hero__copy" aria-hidden="true">
-          <span>このまちで子どもと過ごす毎日を。</span>
-          <span>きょう、どこ行く？</span>
-        </p>
-        <small class="hero__credit">写真はイメージです</small>
+      <div class="hero__stage">
+        <div class="hero__frame">
+          <img class="hero__photo" src="/design/v5/hero-photo.jpg" alt="" width="967" height="1245" />
+          <img class="hero__copy" src="/design/v5/hero-copy-vertical.svg" alt="" aria-hidden="true" />
+          <small class="hero__credit">写真はイメージです</small>
+        </div>
+        ${HERO_DECO('deco-squiggle-1', 'sq-tl')}
+        ${HERO_DECO('chara-round', 'round')}
+        ${HERO_DECO('deco-squiggle-2', 'sq-tr')}
+        ${HERO_DECO('chara-blob', 'blob')}
+        ${HERO_DECO('chara-tri-sleep', 'tri')}
+        ${HERO_DECO('deco-squiggle-3', 'sq-bl')}
       </div>
     </section>`;
+}
+
+/** セクションの間の点線（左右どちらかに、波線の飾りを付けられる） */
+function renderDivider(deco = null) {
+  return `<div class="sec-divider" aria-hidden="true">${deco ? `<img src="/design/v5/${deco}.svg" alt="" />` : ''}</div>`;
 }
 
 // ③ 今日のイベント
@@ -164,8 +179,7 @@ function renderToday(events, facilityMap, today) {
   return sec(
     'sec-today',
     BG_PAGE,
-    `${renderSectionHead({ ja: '今日のイベント', en: "TODAY'S EVENT", chara: 'nanikaaru', say: 'ナニカアル？' })}
-     <p class="sec__date">${esc(formatDate(today))}</p>
+    `${renderSectionHead({ heading: 'today', alt: "今日のイベント TODAY'S EVENT", chara: 'nanikaaru' })}
      ${body}`,
   );
 }
@@ -179,7 +193,7 @@ function renderSpots(sponsors, interviews) {
   return sec(
     'sec-recommended',
     BG_PAGE,
-    `${renderSectionHead({ ja: 'おすすめスポット', en: 'RECOMMENDED SPOTS', chara: 'houhou', say: 'ホウホウ！' })}
+    `${renderSectionHead({ heading: 'recommended', alt: 'おすすめスポット RECOMMENDED SPOTS', chara: 'houhou' })}
      ${spots}
      ${interviews ? `<div class="only-below-xl sec__sub">${interviews}</div>` : ''}`,
   );
@@ -200,7 +214,7 @@ function renderUpcoming(events, facilityMap, today) {
   return sec(
     'sec-upcoming',
     BG_UPCOMING,
-    `${renderSectionHead({ ja: '近日開催のイベント', en: 'UPCOMING EVENTS', chara: 'raigetsuwa', say: 'ライゲツワ？' })}${body}`,
+    `${renderSectionHead({ heading: 'upcoming', alt: '近日開催のイベント UPCOMING EVENTS', chara: 'waa' })}${body}`,
   );
 }
 
@@ -226,7 +240,7 @@ function renderNotices(notices, facilityMap, today) {
   return sec(
     'sec-notices',
     BG_PAGE,
-    `${renderSectionHead({ ja: '支援センターからのお知らせ', en: 'NOTICE', chara: 'check', say: 'チェック！' })}
+    `${renderSectionHead({ heading: 'notice', alt: '支援センターからのお知らせ NOTICE', chara: 'check', side: 'left' })}
      <ul class="notice-card">${items}</ul>`,
   );
 }
@@ -267,7 +281,7 @@ function renderNewsletters(newsletters, facilityMap, today) {
   return sec(
     'sec-newsletters',
     BG_PAGE,
-    `${renderSectionHead({ ja: 'おたより', en: 'NEWSLETTER', chara: 'tri', say: 'よんでね！' })}
+    `${renderSectionHead({ heading: 'newsletter', alt: 'おたより NEWSLETTER', chara: 'raigetsuwa' })}
      <ul class="two-col">${cards}</ul>`,
   );
 }
@@ -291,10 +305,12 @@ function renderCenters(facilities) {
       return `
         <li class="center-card">
           <h3 class="center-card__name"><a href="#/facility/${encodeURIComponent(f.id)}">${esc(f.name)}</a></h3>
-          <div class="center-card__photo" aria-hidden="true"><img src="/design/v5/icon-building.svg" alt="" width="40" height="46" /><span>外観写真（仮）</span></div>
-          <p class="center-card__address">${esc(f.address)}</p>
-          <ul class="days" aria-label="開所曜日（${esc(formatOpenDays(f.open_days))}）">${days}</ul>
-          <p class="center-card__hours">${esc(f.open_time)}〜${esc(f.close_time)}</p>
+          <div class="center-card__photo" aria-hidden="true"><img src="/design/v5/icon-building.svg" alt="" width="40" height="46" /><span class="center-card__photo-label">外観写真</span></div>
+          <dl class="center-info">
+            <div><dt>住所</dt><dd>${esc(f.address)}</dd></div>
+            <div><dt>開所曜日</dt><dd><ul class="days" aria-label="開所曜日（${esc(formatOpenDays(f.open_days))}）">${days}</ul></dd></div>
+            <div><dt>開所時間</dt><dd class="center-card__hours">${esc(f.open_time)}〜${esc(f.close_time)}</dd></div>
+          </dl>
           <a class="cta" href="${esc(telHref(f.phone))}">でんわしてみる</a>
           ${reserve}
         </li>`;
@@ -303,7 +319,7 @@ function renderCenters(facilities) {
   return sec(
     'sec-facilities',
     BG_PAGE,
-    `${renderSectionHead({ ja: '支援センター一覧', en: 'PARENTING SUPPORT CENTERS', chara: 'ittemitai', say: 'イッテミタイ！' })}
+    `${renderSectionHead({ heading: 'centers', alt: '支援センター一覧 PARENTING SUPPORT CENTERS', chara: 'ittemitai', side: 'left' })}
      <ul class="two-col">${cards}</ul>`,
   );
 }
@@ -333,7 +349,7 @@ function renderSupporters(sponsors) {
   return sec(
     'sec-supporters',
     BG_SUPPORTERS,
-    `${renderSectionHead({ ja: 'カワイクを応援しています', en: "KAWAIQU'S SUPPORTERS", chara: 'waa', say: 'わー！わー！', on: 'dark' })}
+    `${renderSectionHead({ heading: 'supporters', alt: "カワイクを応援しています KAWAIQU'S SUPPORTERS" })}
      <div class="supporters-board"><ul class="supporters">${items}</ul></div>`,
     'sec--dark',
   );
@@ -351,16 +367,17 @@ function renderUsing() {
   const links = USING_LINKS.map(
     (l) => `
     <li><a class="using-btn" href="${l.href}">
-      <span class="using-btn__icon" aria-hidden="true"><img src="/design/v5/${l.icon}.svg" alt="" width="20" height="20" /></span>
-      <span>${esc(l.label)}</span>
+      <span class="using-btn__icon" aria-hidden="true"><img src="/design/v5/${l.icon}.svg" alt="" width="22" height="22" /></span>
+      <span class="using-btn__label">${esc(l.label)}</span>
     </a></li>`,
   ).join('');
   return sec(
     'sec-using',
     BG_USING,
-    `${renderSectionHead({ ja: 'カワイクのご利用にあたって', en: 'USING KAWAIQU', on: 'dark' })}
+    `${renderSectionHead({ heading: 'usage', alt: 'カワイクのご利用にあたって USING KAWAIQU' })}
      <ul class="using-list">${links}</ul>
-     <p class="using-note">最新の情報については、それぞれの支援センターに確認してください。</p>`,
+     <p class="using-note">最新の情報については、それぞれの支援センターに確認してください。</p>
+     <img class="using-chara" src="/design/v5/chara-tri.svg" alt="" aria-hidden="true" />`,
     'sec--dark',
   );
 }

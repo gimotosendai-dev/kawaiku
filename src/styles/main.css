@@ -58,8 +58,7 @@ body {
     height: 100vh;
     overflow-y: auto;
     padding: var(--space-5) var(--space-3);
-    background: var(--color-bg-page);
-    border-left: 2px dotted var(--menu-dotted);
+    background: var(--kw-offwhite);          /* 中央（ベージュ）との区切りは、背景の色の違いで表す */
   }
   .center > .top-bar {
     display: none;                       /* 右にメニューが出ているので、上部のメニューボタン（上部バー）は隠す */
@@ -1938,19 +1937,15 @@ body.is-menu-open {
 }
 
 /* ===== メニューの中身（右のカラムとモーダルで共通） ===== */
-/* 上のロゴ（縦並び）。ファイルが届くまでは「KAWAIQU」の文字で仮置き */
+/* 上のロゴ（アイコン＋KAWAIQU＋英語の副題） */
 .menu-logo {
   display: block;
   margin: 0 0 var(--space-4);
-  text-align: center;
-  text-decoration: none;
-  color: var(--kw-navy);
 }
-.menu-logo__text {
-  font-family: var(--font-num);
-  font-weight: var(--fw-num);
-  font-size: 28px;
-  letter-spacing: 0.08em;
+.menu-logo__img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* ログインのボタン：#2C5B75 の枠線。押すと「準備中です」 */
@@ -2234,69 +2229,74 @@ a.menu-item:focus-visible {
   fill: var(--wave-below);
 }
 
-/* ===== セクションの見出し ===== */
+/* ===== セクションの見出し：SVG画像を中央に。キャラは見出しの右上（または左上） ===== */
 .sec-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-3);
+  position: relative;
   margin-bottom: var(--space-4);
+  text-align: center;
 }
-.sec-head__ja {
+.sec-head__title {
   margin: 0;
-  font-size: var(--fs-heading);
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--kw-text);
+  line-height: 0;
 }
-.sec-head__en {
-  margin: 0;
-  font-size: var(--fs-sub);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--kw-text);
-}
-.sec-head__deco {
-  flex: none;
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-1);
-}
-.sec-head__deco img {
-  display: block;
+.sec-head__title img {
+  display: inline-block;
+  height: 34px;
   width: auto;
-  height: 48px;
+  max-width: 100%;
 }
-.sec-head__say {
-  margin-bottom: var(--space-3);
-  padding: 0 var(--space-2);
-  font-size: var(--fs-sub);
-  font-weight: 700;
-  line-height: 1.7;
-  white-space: nowrap;
-  color: var(--kw-text);
-  background: var(--kw-white);
-  border-radius: var(--radius-pill);
+.sec-head__chara {
+  position: absolute;
+  top: -12px;
+  width: auto;
+  height: 52px;
+  pointer-events: none;
 }
-/* 濃い背景（#5F93A5・#2C5B75）のセクション：見出しは白い文字（大きい文字なのでこの組み合わせでよい） */
-.sec-head--dark .sec-head__ja,
-.sec-head--dark .sec-head__en {
-  color: var(--kw-white);
+.sec-head__chara--right { right: 0; }
+.sec-head__chara--left  { left: 0; }
+/* 区切り：セクションの間の点線。波線の飾りを左に置ける */
+.sec-divider {
+  position: relative;
+  max-width: calc(var(--col-center) - var(--page-gutter) * 2);
+  height: 0;
+  margin: 0 auto;
+  border-top: 2px dotted var(--kw-blue-light);
+}
+.sec-divider img {
+  position: absolute;
+  left: 0;
+  top: -26px;
+  width: 44px;
+  height: auto;
+}
+.sec-divider:has(img) {
+  margin-top: var(--space-2);
 }
 .sec--dark {
   color: var(--kw-white);
 }
 
-/* ===== ① ヒーロー ===== */
+/* ===== ① ヒーロー =====
+   高さ：スマホは、ページを開いた時点でヒーロー全体（写真・コピー・上下の波）が画面に収まる大きさ
+        （画面の高さ − 上部バー − 余裕48px − 波2本 − 余白）。パソコンは 560px までに切り詰める */
 .hero {
+  --hero-h: clamp(280px, calc(100svh - var(--topbar-height) - 48px - 72px - 24px), 560px);
   background: var(--sec-bg);
-  padding: var(--space-4) var(--page-gutter) var(--space-2);
+  padding: var(--space-2) var(--space-5);
+}
+@media (min-width: 1024px) {
+  .hero {
+    --hero-h: 560px;
+  }
+}
+.hero__stage {
+  position: relative;
+  max-width: calc(var(--col-center) - var(--space-5) * 2);
+  margin-inline: auto;
 }
 .hero__frame {
   position: relative;
-  max-width: calc(var(--col-center) - var(--page-gutter) * 2);
-  margin-inline: auto;
+  height: var(--hero-h);
   border: 8px solid var(--kw-blue-light);
   border-radius: 28px;
   overflow: hidden;
@@ -2305,28 +2305,17 @@ a.menu-item:focus-visible {
 .hero__photo {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  height: 100%;
   object-fit: cover;
+  object-position: 42% 50%;          /* 手が中央に来るように */
 }
-/* 縦書きのコピー（仮。あとで SVG に差し替える）。読みやすいよう、白い帯の上に #1E4558 の文字 */
+/* 縦書きのコピー（SVG）：写真の右上に重ねる */
 .hero__copy {
   position: absolute;
   top: var(--space-4);
   right: var(--space-4);
-  display: flex;
-  gap: var(--space-2);
-  margin: 0;
-  writing-mode: vertical-rl;
-}
-.hero__copy span {
-  padding: var(--space-3) var(--space-2);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.15em;
-  color: var(--kw-text);
-  background: var(--kw-white);
-  border-radius: var(--radius-sm);
+  height: min(236px, 62%);
+  width: auto;
 }
 .hero__credit {
   position: absolute;
@@ -2339,6 +2328,18 @@ a.menu-item:focus-visible {
   background: var(--kw-white);
   border-radius: var(--radius-sm);
 }
+/* 写真の周りの飾り（モックと同じ位置） */
+.hero__deco {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+}
+.hero__deco--sq-tl { top: -10px;   left: -14px;  width: 34px; }
+.hero__deco--round { top: -26px;   right: -16px; width: 60px; }
+.hero__deco--sq-tr { top: 26px;    right: -22px; width: 26px; }
+.hero__deco--blob  { bottom: 22%;  left: -22px;  width: 36px; }
+.hero__deco--tri   { bottom: -22px; left: -16px; width: 66px; }
+.hero__deco--sq-bl { bottom: -20px; left: 46px;  width: 34px; }
 
 /* ===== カード（今日のイベント・おすすめスポット・近日開催） ===== */
 .ev-card {
@@ -2352,8 +2353,8 @@ a.menu-item:focus-visible {
   padding: var(--space-3);
   color: var(--kw-text);
   background: var(--kw-white);
-  border: 4px solid var(--kw-blue-light);
-  border-radius: 20px;
+  border: 5px solid var(--kw-blue-light);
+  border-radius: 24px;
   box-shadow: 6px 6px 0 var(--kw-blue-light);   /* 右下にずらして重ねた板 */
 }
 .slider__track {
@@ -2368,6 +2369,7 @@ a.menu-item:focus-visible {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
+  border: 3px solid var(--kw-blue-light);   /* モック：写真に薄い水色の枠 */
   border-radius: var(--radius-md);
 }
 .ev-card__img {
@@ -2402,16 +2404,17 @@ a.menu-item:focus-visible {
   font-weight: 700;
   line-height: 1.4;
 }
-/* 時間：#2C5B75 の地に白い文字 */
+/* 時間：#2C5B75 の地に白い文字。右に寄せる（モック） */
 .ev-card__time {
   display: flex;
   flex-wrap: wrap;
+  flex-direction: row-reverse;
+  justify-content: space-between;
   align-items: center;
   gap: var(--space-2);
   margin: 0;
 }
-.ev-card__time > span:first-child,
-.ev-card__when > span:last-child {
+.ev-card__time > span:first-child {
   padding: 0 var(--space-3);
   font-family: var(--font-num);
   font-weight: var(--fw-num);
@@ -2484,8 +2487,8 @@ a.menu-item:focus-visible {
   text-align: center;
   text-decoration: none;
   color: var(--kw-text);
-  background: var(--kw-blue-light);
-  border: 2px solid var(--kw-blue);
+  background: var(--kw-white);
+  border: 2px solid var(--kw-blue-light);
   border-radius: var(--radius-pill);
   cursor: pointer;
 }
@@ -2516,7 +2519,7 @@ a.menu-item:focus-visible {
   outline-offset: 2px;
 }
 .cta--sub {
-  background: var(--kw-white);
+  background: var(--kw-blue-pale);
 }
 
 /* 近日開催の横長カード：左上に施設名のタブ、左に写真、右に文字 */
@@ -2550,13 +2553,10 @@ a.menu-item:focus-visible {
   align-self: stretch;
 }
 .ev-card__when {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
   margin: 0;
-  font-size: var(--fs-sub);
-  font-weight: 700;
+  font-family: var(--font-num);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-num);
 }
 .ev-card__tab {
   position: absolute;
@@ -2592,16 +2592,19 @@ a.menu-item:focus-visible {
   border-top: 2px dotted var(--kw-blue-light);
 }
 .notice-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'label label' 'title go';
   align-items: center;
-  gap: var(--space-3);
-  min-height: 56px;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) 0;
   color: var(--kw-text);
   text-decoration: none;
 }
 .notice-row__label {
-  flex: none;
-  max-width: 40%;
+  grid-area: label;
+  justify-self: start;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2613,12 +2616,15 @@ a.menu-item:focus-visible {
   border-radius: var(--radius-pill);
 }
 .notice-row__title {
-  flex: 1;
+  grid-area: title;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;       /* 1行。超える場合は「…」 */
   font-weight: 700;
+}
+.notice-row .go-circle {
+  grid-area: go;
 }
 .go-circle {
   position: relative;
@@ -2730,16 +2736,47 @@ a.menu-item:focus-visible {
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;                   /* モックは縦長に近い大きな写真 */
   font-size: var(--fs-sub);
   font-weight: 500;
   background: var(--kw-blue-pale);
   border-radius: var(--radius-sm);
 }
-.center-card__address {
+.center-info {
+  display: grid;
+  gap: var(--space-1);
   margin: 0;
   font-size: var(--fs-sub);
+}
+.center-info > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+/* 「住所」「開所曜日」「開所時間」のチップ：#2C5B75 の地に白い文字 */
+.center-info dt {
+  flex: none;
+  padding: 0 var(--space-2);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--kw-white);
+  background: var(--kw-navy);
+  border-radius: var(--radius-pill);
+}
+.center-info dd {
+  margin: 0;
+  min-width: 0;
   line-height: 1.5;
+}
+.center-info dd:has(.days) {
+  flex: 1;
+}
+.center-card__photo-label {
+  align-self: flex-end;
+  margin: auto var(--space-2) var(--space-1) 0;
+  font-size: var(--fs-sub);
 }
 /* 開所曜日：月〜日のマス。休みの曜日は #2C5B75 の地に白い文字 */
 .days {
@@ -2747,17 +2784,18 @@ a.menu-item:focus-visible {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 2px;
 }
 .days__day {
   display: grid;
   place-items: center;
+  width: 100%;
   aspect-ratio: 1;
   font-size: var(--fs-sub);
   font-weight: 700;
   color: var(--kw-text);
-  background: var(--kw-blue-pale);
+  background: var(--kw-blue-light);
   border-radius: 4px;
 }
 .days__day.is-closed {
@@ -2765,7 +2803,6 @@ a.menu-item:focus-visible {
   background: var(--kw-navy);
 }
 .center-card__hours {
-  margin: 0;
   font-family: var(--font-num);
   font-weight: var(--fw-num);
 }
@@ -2855,26 +2892,38 @@ a.menu-item:focus-visible {
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));   /* スマホは2列 */
   gap: var(--space-3);
+}
+@media (min-width: 768px) {
+  .using-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3列の格子 */
+  }
 }
 .using-btn {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
-  min-height: var(--tap-min);
-  padding: var(--space-2) var(--space-4);
+  justify-content: center;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: 96px;
+  padding: var(--space-3) var(--space-2);
+  font-size: var(--fs-sub);
   font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
   color: var(--kw-white);
   text-decoration: none;
   border: 2px solid var(--kw-white);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
 }
 .using-btn__icon {
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   background: var(--kw-white);
   border-radius: 50%;
 }
@@ -2901,4 +2950,17 @@ a.menu-item:focus-visible {
   }
   .app--bleed .slider__btn--prev { left: calc(var(--space-2) * -1); }
   .app--bleed .slider__btn--next { right: calc(var(--space-2) * -1); }
+}
+
+/* ご利用セクションの右下のキャラ（飾り） */
+#sec-using {
+  position: relative;
+  overflow: hidden;
+}
+.using-chara {
+  display: block;
+  width: 56px;
+  height: auto;
+  margin: var(--space-3) 0 calc(var(--space-4) * -1) auto;
+  pointer-events: none;
 }

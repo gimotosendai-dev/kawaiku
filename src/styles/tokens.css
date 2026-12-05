@@ -15,7 +15,8 @@
   --kw-blue: #5f93a5;           /* 基本の青緑（枠線・飾り。文字は載せない） */
   --kw-blue-light: #93cbd1;     /* 薄い水色（点線・タグ・見出しラベルの地） */
   --kw-blue-pale: #e5f3f2;      /* ごく薄い水色 */
-  --kw-beige: #f4f0e8;          /* 中央と右の背景 */
+  --kw-beige: #f4f1e9;          /* 中央の背景（モックに合わせた色） */
+  --kw-offwhite: #fcfbf7;       /* 右のメニューの背景。ヒーローの地 */
   --kw-white: #ffffff;          /* カードの面 */
   --kw-sky: #a9d3d6;            /* 近日開催のセクションの背景 */
   --kw-left-bg: #b3d6d9;        /* 左の背景（薄い水色） */
@@ -111,7 +112,7 @@
 
   /* メニュー（右のカラム／スマホのモーダル） */
   --menu-backdrop: rgb(30 69 88 / 50%);     /* モーダルの後ろを暗くする色（#1E4558 の不透明度50%） */
-  --menu-panel-bg: var(--kw-beige);
+  --menu-panel-bg: var(--kw-offwhite);
   --menu-panel-radius: 24px;
   --menu-dotted: var(--kw-blue-light);      /* 項目の間の点線（#93CBD1） */
   --menu-btn-border: var(--kw-navy);        /* ログインボタンの枠線（#2C5B75） */

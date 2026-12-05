@@ -47,8 +47,7 @@ const group = (items) => `<ul class="menu-list">${items.map(renderItem).join('')
 function renderMenuBody() {
   return `
     <a class="menu-logo" href="#/" data-menu-link aria-label="KAWAIQU トップへ">
-      <!-- 縦並びのロゴのファイルが届くまでの仮置き（届いたら <img> に差し替える） -->
-      <span class="menu-logo__text">KAWAIQU</span>
+      <img class="menu-logo__img" src="/design/v5/logo-full.svg" alt="KAWAIQU カワイク" width="130" height="23" />
     </a>
     <div class="menu-login">
       <button type="button" class="menu-login__btn" data-coming-soon>ログイン</button>

@@ -1,31 +1,25 @@
 /*
   セクションの見出し
-  日本語（太字・#1E4558）の下に、英語の小見出し（大文字）。
-  見出しの横に、キャラとつぶやき（「ナニカアル？」など）を置く。キャラとつぶやきは飾りなので aria-hidden。
-  on が 'dark' のときは、濃い背景の上なので文字を白にする（背景が #5F93A5・#2C5B75 のセクション）。
+  見出しは文字ではなく、public/design/v5/heading-◯◯.svg（日本語＋英語の小見出しが入った画像）を中央に置く。
+  alt には、見出しの文章を入れる（読み上げ・画像が読めないとき用）。
+  キャラ（chara-◯◯.svg）は、つぶやきの文字がSVGにもう入っているので、SVGだけを置く（飾りなので aria-hidden）。
+  キャラの位置は side で決める：'right' なら見出しの右上、'left' なら左上（モックと同じ）。
 */
 import { esc } from '../utils/format.js';
 
 /**
- * @param ja    日本語の見出し
- * @param en    英語の小見出し（大文字で書く）
- * @param chara キャラの素材（v5 の chara-◯◯.svg の「◯◯」）。省略するとキャラなし
- * @param say   つぶやき（仮の文字）
- * @param on    'dark' なら白い文字
+ * @param heading 見出しSVGの名前（heading-◯◯.svg の「◯◯」）
+ * @param alt     見出しの文章（alt に入れる）
+ * @param chara   キャラの名前（chara-◯◯.svg の「◯◯」）。省略するとキャラなし
+ * @param side    キャラを置く側（'right' | 'left'）
  */
-export function renderSectionHead({ ja, en, chara = null, say = '', on = 'light' }) {
+export function renderSectionHead({ heading, alt, chara = null, side = 'right' }) {
   const deco = chara
-    ? `<div class="sec-head__deco" aria-hidden="true">
-         ${say ? `<span class="sec-head__say">${esc(say)}</span>` : ''}
-         <img src="/design/v5/chara-${esc(chara)}.svg" alt="" height="48" />
-       </div>`
+    ? `<img class="sec-head__chara sec-head__chara--${side === 'left' ? 'left' : 'right'}" src="/design/v5/chara-${esc(chara)}.svg" alt="" aria-hidden="true" />`
     : '';
   return `
-    <header class="sec-head${on === 'dark' ? ' sec-head--dark' : ''}">
-      <div>
-        <h2 class="sec-head__ja">${esc(ja)}</h2>
-        <p class="sec-head__en" lang="en">${esc(en)}</p>
-      </div>
+    <header class="sec-head">
+      <h2 class="sec-head__title"><img src="/design/v5/heading-${esc(heading)}.svg" alt="${esc(alt)}" /></h2>
       ${deco}
     </header>`;
 }
