@@ -13,19 +13,23 @@ let pendingTarget = null;
 // 項目：href は別のページへ、target はトップ画面のセクション（id）まで移動する。main は上の大きめの項目
 const MAIN_ITEMS = [
   { label: '今日のイベント', target: 'sec-today', main: true },
-  { label: 'イベントをさがす', href: '#/events', main: true },
+  { label: 'イベントをさがす', href: '#/events', main: true, icon: 'icon-search' },
   { label: 'インタビュー・おすすめ', target: 'sec-recommended', main: true },
 ];
 const SECTION_ITEMS = [
-  { label: '支援センター一覧', target: 'sec-facilities' },
-  { label: 'おたより', target: 'sec-newsletters' },
-  { label: 'お知らせ', target: 'sec-notices' },
+  { label: '支援センター一覧', target: 'sec-facilities', icon: 'icon-building' },
+  { label: 'おたより', target: 'sec-newsletters', icon: 'icon-mailbox' },
+  { label: 'お知らせ', target: 'sec-notices', icon: 'icon-megaphone' },
 ];
 /** footerLinks.js の項目を、href の名前（faq など）で取り出す */
 const footerLink = (key) => FOOTER_LINKS.find((l) => l.href === `#/${key}`);
-const INFO_ITEMS = ['faq', 'contact', 'terms', 'privacy', 'notes'].map(footerLink).filter(Boolean).map((l) => ({ ...l, small: true }));
+// 下のグループのアイコン（public/design/v5/ の SVG）
+const INFO_ICONS = { faq: 'icon-talk', contact: 'icon-chat', terms: 'icon-book', privacy: 'icon-support', notes: 'icon-alert' };
+const INFO_ITEMS = Object.keys(INFO_ICONS)
+  .map((k) => ({ ...footerLink(k), icon: INFO_ICONS[k], small: true }))
+  .filter((l) => l.href);
 
-/** 項目1行：左にキャラのアイコン（仮）、右に濃い青の丸＋白い ▶。行全体が押せる */
+/** 項目1行：左にアイコン（指定がなければ、仮の赤ちゃんの顔。あとで差し替える）、右に濃い青の丸＋白い ▶。行全体が押せる */
 function renderItem(item) {
   const attr = item.target
     ? `href="#/" data-menu-target="${item.target}"`
@@ -33,7 +37,7 @@ function renderItem(item) {
   return `
     <li>
       <a class="menu-item${item.small ? ' menu-item--small' : ''}" ${attr}>
-        <img class="menu-item__icon" src="/design/v5/icon-menu-item.svg" alt="" width="28" height="22" />
+        <img class="menu-item__icon" src="/design/v5/${item.icon ?? 'icon-menu-item'}.svg" alt="" width="28" height="28" />
         <span class="menu-item__label">${item.label}</span>
         <span class="menu-item__go" aria-hidden="true"></span>
       </a>

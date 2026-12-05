@@ -67,11 +67,11 @@ export function renderSpotCard(sponsor) {
 
 /**
  * フォルダの形のカードの「タブ」（おたより・支援センター一覧・近日開催で共通）
- * 左に小さな丸、右に施設名。形は CSS だけで作る（main.css の .folder）。
+ * 左に小さな丸、右に施設名（普通の文字）。枠の形は SVG の1本の線で描く（components/folder.js）。
  * nameHtml を渡すと、施設名の部分をその HTML（リンクなど）にする
  */
 export function renderFolderTab(name, nameHtml = null) {
-  return `<span class="folder__tab"><span class="folder__dot" aria-hidden="true"></span><span class="folder__name">${nameHtml ?? esc(name)}</span><span class="folder__curve" aria-hidden="true"></span></span>`;
+  return `<span class="folder__tab"><span class="folder__dot" aria-hidden="true"></span><span class="folder__name">${nameHtml ?? esc(name)}</span></span>`;
 }
 
 /** 横長カード（近日開催）：左上に施設名のタブ、左に写真、右にイベント名・日付と時間・説明・タグ・ボタン */

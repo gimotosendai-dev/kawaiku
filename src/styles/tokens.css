@@ -116,7 +116,7 @@
   --menu-panel-radius: 24px;
   --menu-dotted: var(--kw-blue-light);      /* 項目の間の点線（#93CBD1） */
   --menu-btn-border: var(--kw-navy);        /* ログインボタンの枠線（#2C5B75） */
-  --fs-menu: 16px;                          /* 上のグループ（今日のイベント〜お知らせ）の文字 */
+  --fs-menu: 17px;                          /* 上のグループ（今日のイベント〜お知らせ）の文字 */
   --fs-menu-info: 14px;                     /* 下のグループ（よくある質問〜ご利用上の注意）の文字 */
   --menu-item-height: 52px;
 

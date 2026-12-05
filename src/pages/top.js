@@ -12,6 +12,7 @@ import { formatOpenDays } from '../utils/date.js';
 import { safeUrl, externalLinkAttrs } from '../utils/sponsor.js';
 import { renderTodayCard, renderSpotCard, renderWideCard, renderFolderTab } from '../components/cards.js';
 import { setupMotion } from '../components/motion.js';
+import { setupFolders } from '../components/folder.js';
 import { renderSectionHead } from '../components/sectionHead.js';
 import { renderWave, setupWaves } from '../components/wave.js';
 import { renderSideLists } from '../components/sideLists.js';
@@ -78,6 +79,7 @@ export function setupTop() {
   document.querySelectorAll('[data-slider]').forEach(setupSlider);
   setupWaves();
   setupMotion();
+  setupFolders();
   document.querySelectorAll('[data-scroll-to]').forEach((link) => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
@@ -223,7 +225,7 @@ function renderUpcoming(events, facilityMap, today) {
   return sec(
     'sec-upcoming',
     BG_UPCOMING,
-    `${renderSectionHead({ heading: 'upcoming', alt: '近日開催のイベント UPCOMING EVENTS', chara: 'waa' })}${body}`,
+    `${renderSectionHead({ heading: 'upcoming', alt: '近日開催のイベント UPCOMING EVENTS', chara: 'waa', small: true })}${body}`,
   );
 }
 
@@ -270,8 +272,10 @@ function renderNewsletters(newsletters, facilityMap, today) {
         .map(
           (n, i) => `
           <a class="issue" href="#/newsletter/${encodeURIComponent(n.id)}">
-            <span class="issue__thumb">
-              ${n.thumbnail_url ? `<img src="${esc(n.thumbnail_url)}" alt="" loading="lazy" />` : `<span class="issue__month" aria-hidden="true">${esc(formatMonth(n.month))}</span>`}
+            <span class="issue__frame">
+              <span class="issue__thumb">
+                ${n.thumbnail_url ? `<img src="${esc(n.thumbnail_url)}" alt="" loading="lazy" />` : `<span class="issue__month" aria-hidden="true">${esc(formatMonth(n.month))}</span>`}
+              </span>
               ${i === 0 ? '<img class="new-tag" src="/design/v5/tag-new.svg" alt="NEW" />' : ''}
             </span>
             <span class="issue__name">${esc(formatMonth(n.month))}号</span>
@@ -350,7 +354,7 @@ function renderSupporters(sponsors) {
       if (web) links.push(ICON_BUTTON(web, externalLinkAttrs(s), `${s.name}のウェブサイト（外部サイトが開きます）`, '/icons/sns/website.svg'));
       return `
         <li class="supporter">
-          <span class="supporter__img"><img src="${esc(s.logo_url || s.main_image_url)}" alt="" loading="lazy" /></span>
+          <span class="supporter__img"><img src="${esc(s.main_image_url || s.logo_url)}" alt="" loading="lazy" /></span>
           <p class="supporter__name">${esc(s.name)}</p>
           ${links.length ? `<div class="supporter__links">${links.join('')}</div>` : ''}
         </li>`;
@@ -388,7 +392,7 @@ function renderUsing() {
     `${renderSectionHead({ heading: 'usage', alt: 'カワイクのご利用にあたって USING KAWAIQU' })}
      <ul class="using-list">${links}</ul>
      <p class="using-note">最新の情報については、それぞれの支援センターに確認してください。</p>
-     <img class="using-chara motion-chara" src="/design/v5/chara-tri-sleep.svg" alt="" aria-hidden="true" />`,
+     <img class="using-chara" src="/design/v5/chara-tri-sleep.svg" alt="" aria-hidden="true" />`,
     'sec--dark',
   );
 }

@@ -2030,8 +2030,9 @@ a.menu-item:focus-visible {
 }
 .menu-item__icon {
   flex: none;
-  width: 28px;
-  height: auto;
+  width: 28px;                       /* アイコンは28pxでそろえる。色は SVG のまま */
+  height: 28px;
+  object-fit: contain;
 }
 .menu-item__label {
   flex: 1;
@@ -2238,7 +2239,7 @@ a.menu-item:focus-visible {
   --chara-h: 68px;                                    /* スマホ 64〜72px／パソコン 80〜96px */
   position: relative;
   padding-top: calc(var(--chara-h) * 0.55);           /* キャラの下の端が、見出しの文字の上に来るよう場所をあける */
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-6);                      /* 見出しと、下の枠・カードの間は32px（タブがある枠は、タブの上から測って32px） */
   text-align: center;
 }
 @media (min-width: 768px) {
@@ -2262,6 +2263,10 @@ a.menu-item:focus-visible {
   width: auto;
   height: var(--chara-h);
   pointer-events: none;
+}
+.sec-head__chara--small {
+  height: calc(var(--chara-h) * 0.6);               /* 子どものキャラ（わー！わー！）は約60% */
+  top: calc(var(--chara-h) * -0.2);
 }
 .sec-head__chara--right { right: calc(var(--space-3) * -1); }
 .sec-head__chara--left  { left: calc(var(--space-3) * -1); }
@@ -2529,7 +2534,6 @@ a.menu-item:focus-visible {
 .wide-list {
   display: grid;
   gap: var(--space-6);
-  margin-top: var(--space-6);
   padding-right: 8px;
 }
 .ev-card__main {
@@ -2620,11 +2624,11 @@ a.menu-item:focus-visible {
 /* ===== ⑦ おたより・⑧ 支援センター：2列のカード ===== */
 .two-col {
   list-style: none;
-  margin: var(--space-6) 0 0;          /* タブの分の場所をあける */
+  margin: 0;
   padding: 0 8px 0 0;                  /* 右下の影が切れないように */
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6) var(--space-4);
+  gap: var(--space-6) var(--space-5);   /* 縦32px・横24px */
 }
 .center-card .folder__body {
   display: flex;
@@ -2666,12 +2670,18 @@ a.menu-item:focus-visible {
 .issue__date {
   font-weight: 500;
 }
-.new-tag {                         /* 「NEW」の札（tag-new.svg。くすみコーラル。黄色は使わない） */
+.issue__frame {
+  position: relative;
+  display: block;
+}
+.new-tag {                         /* 「NEW」の札（tag-new.svg。くすみコーラル。黄色は使わない）。サムネイルの左上の角に、少しはみ出して重ねる */
   position: absolute;
-  top: -4px;
-  left: -4px;
-  width: 36px;
+  top: -12px;
+  left: -14px;
+  width: 52px;
   height: auto;
+  transform: rotate(-12deg);
+  pointer-events: none;
 }
 .issue:focus-visible {
   outline: 3px solid var(--kw-text);
@@ -2895,80 +2905,56 @@ a.menu-item:focus-visible {
 }
 
 /* ===================================================================
-   ⑨ フォルダの形のカード（おたより・支援センター一覧・近日開催のイベント）
-   画像は使わず CSS だけで作る。3種類のカードで同じクラス（.folder）を使う。
-   ・本体（.folder__body）：白い地・4px の #93CBD1 の枠。角は左上だけ丸めず、ほかは18px
-   ・タブ（.folder__tab）：本体の左上に重ねる。#93CBD1 の地で、上の角だけ18px。幅は施設名の長さで変わる
-       ::before … 白い内側。枠の太さ（4px）だけ内側に置き、下に4pxはみ出して、本体の上辺の枠線を隠す
-       ::after  … タブの右下の外側の、内側にへこんだ青緑のカーブ（12px の四角）
-       .folder__curve … 同じ場所に重ねる白いカーブ（16px の四角）。中心を青緑のカーブとそろえて、枠の太さを一定にする
-   ・影（8px 8px 0）は filter: drop-shadow を .folder に付ける（box-shadow だとタブに影が付かないため）
+   フォルダの形のカード（おたより・支援センター一覧・近日開催のイベント）
+   枠は SVG の1本の線で描く（src/components/folder.js が、大きさとタブの幅に合わせて描き直す）。
+   ・.folder__bg：カード全体を覆う SVG の入れ物。内容の後ろ・押せない。
+       線は #93CBD1・太さ4px・中は白。影は filter: drop-shadow(8px 8px 0 #93CBD1)（タブを含む全体に付く）
+   ・.folder__tab：タブの中身（左に小さな丸＋施設名）。普通の文字で、SVG の上に置く。幅は施設名の長さで決まる
+   ・.folder__body：カードの内容（タブの下から始まる）
    =================================================================== */
 .folder {
   --folder-line: var(--kw-blue-light);
   --folder-tab-h: 32px;
-  --folder-border: 4px;
   position: relative;
   min-width: 0;
   list-style: none;
+  padding-top: var(--folder-tab-h);    /* カードの上辺は、タブの下 */
+}
+.folder__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   filter: drop-shadow(8px 8px 0 var(--folder-line));
 }
-.folder__body {
-  position: relative;
-  padding: var(--space-3);
-  color: var(--kw-text);
-  background: var(--kw-white);
-  border: var(--folder-border) solid var(--folder-line);
-  border-radius: 0 18px 18px 18px;
+.folder__bg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.folder__bg path {
+  fill: var(--kw-white);
+  stroke: var(--folder-line);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .folder__tab {
   position: absolute;
+  top: 0;
   left: 0;
-  bottom: 100%;                        /* 本体の上辺の上に、重ねる */
-  max-width: calc(100% - 28px);
+  z-index: 1;
+  max-width: calc(100% - 40px);
   height: var(--folder-tab-h);
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-3) 0 var(--space-4);
-  background: var(--folder-line);
-  border-radius: 18px 18px 0 0;
+  padding: 0 var(--space-4);
   color: var(--kw-navy);
   font-size: var(--fs-sub);
   font-weight: 700;
   line-height: 1;
-}
-.folder__tab::before {                 /* 白い内側：枠の太さだけ内側。下に4pxはみ出して、本体の上辺の枠線を隠す */
-  content: '';
-  position: absolute;
-  top: var(--folder-border);
-  left: var(--folder-border);
-  right: var(--folder-border);
-  bottom: calc(var(--folder-border) * -1);
-  background: var(--kw-white);
-  border-radius: 14px 14px 0 0;
-}
-.folder__tab::after {                  /* 青緑のカーブ：タブの右下の外側、本体の上辺の上 */
-  content: '';
-  position: absolute;
-  left: 100%;
-  bottom: 0;
-  width: 12px;
-  height: 12px;
-  background: radial-gradient(circle at 100% 0, transparent 11.5px, var(--folder-line) 12px);
-}
-.folder__curve {                       /* 白いカーブ：左に4pxずらし、下に4pxはみ出す */
-  position: absolute;
-  left: calc(100% - var(--folder-border));
-  bottom: calc(var(--folder-border) * -1);
-  width: 16px;
-  height: 16px;
-  background: radial-gradient(circle at 100% 0, transparent 15.5px, var(--kw-white) 16px);
-}
-.folder__dot,
-.folder__name {
-  position: relative;                  /* ::before の白い内側より前に出す */
-  z-index: 1;
+  white-space: nowrap;
 }
 .folder__dot {
   flex: none;
@@ -2976,6 +2962,7 @@ a.menu-item:focus-visible {
   height: 10px;
   border-radius: 50%;
   background: var(--kw-beige);
+  box-shadow: 0 0 0 1px var(--kw-blue-light);
 }
 .folder__name {
   min-width: 0;
@@ -2988,6 +2975,17 @@ a.menu-item:focus-visible {
 .folder__name a {
   color: var(--kw-navy);
   text-decoration: none;
+}
+.folder__body {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-4) var(--space-4) var(--space-5);   /* カードの中の余白（広め。幅375pxの2列でも収まる大きさ） */
+  color: var(--kw-text);
+}
+@media (min-width: 480px) {
+  .folder__body {
+    padding-inline: var(--space-5);
+  }
 }
 /* 近日開催の横長：左に写真、右に文字 */
 .folder--wide .folder__body {

@@ -12,10 +12,11 @@ import { esc } from '../utils/format.js';
  * @param alt     見出しの文章（alt に入れる）
  * @param chara   キャラの名前（chara-◯◯.svg の「◯◯」）。省略するとキャラなし
  * @param side    キャラを置く側（'right' | 'left'）
+ * @param small   true なら、キャラを約60%の大きさにする（子どものキャラ用）
  */
-export function renderSectionHead({ heading, alt, chara = null, side = 'right' }) {
+export function renderSectionHead({ heading, alt, chara = null, side = 'right', small = false }) {
   const deco = chara
-    ? `<img class="sec-head__chara motion-chara sec-head__chara--${side === 'left' ? 'left' : 'right'}" src="/design/v5/chara-${esc(chara)}.svg" alt="" aria-hidden="true" />`
+    ? `<img class="sec-head__chara motion-chara sec-head__chara--${side === 'left' ? 'left' : 'right'}${small ? ' sec-head__chara--small' : ''}" src="/design/v5/chara-${esc(chara)}.svg" alt="" aria-hidden="true" />`
     : '';
   return `
     <header class="sec-head">
