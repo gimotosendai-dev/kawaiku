@@ -139,7 +139,7 @@ function renderTopNotice(closures, facilityMap, today) {
   const items = closures.filter((c) => c.date >= today && c.date <= until).sort((a, b) => (a.date < b.date ? -1 : 1));
   const band = items.length
     ? `<section class="closure-band" aria-label="臨時休所のお知らせ">
-         <p class="closure-band__title">臨時休所</p>
+         <p class="closure-band__title"><img src="/design/v5/icon-alert.svg" alt="" width="20" height="20" />臨時休所</p>
          <ul>${items
            .map((c) => {
              const name = facilityMap[c.facility_id]?.name ?? '';
@@ -150,7 +150,7 @@ function renderTopNotice(closures, facilityMap, today) {
        </section>`
     : '';
   if (!demo && !band) return '';
-  // 余白なしで、上部バーとヒーローの間にぴったりはさむ。お知らせがあるときは黄色い地（--alert）
+  // 余白なしで、上部バーとヒーローの間にぴったりはさむ。お知らせがあるときは薄い青緑の地（黄色はPR専用なので使わない）
   return `<div class="top-notice${band ? ' top-notice--alert' : ''}">${demo}${band}</div>`;
 }
 

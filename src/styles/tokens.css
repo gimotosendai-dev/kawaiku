@@ -51,6 +51,7 @@
   --color-decor: var(--kw-blue);          /* 飾り・フォーカスの枠 */
   --color-alert-bg: #fff1c9;              /* 臨時休所の帯（注意の色。PRではないので黄色は使わず、薄いクリーム） */
   --color-alert-text: var(--kw-text);
+  --closure-bg: var(--kw-blue-pale);      /* 臨時休所のお知らせの地（#E5F3F2）。黄色はPR専用 */
   --color-section-line: var(--kw-blue);
 
   /* 見出しのラベル：薄い水色の地に #1E4558 の文字 */

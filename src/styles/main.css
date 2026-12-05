@@ -183,7 +183,7 @@ p {
 .closure-band {
   font-size: var(--fs-sub);
   font-weight: var(--fw-sub);
-  background: var(--color-alert-bg);
+  background: var(--closure-bg);
   color: var(--color-alert-text);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
@@ -191,8 +191,17 @@ p {
 }
 
 .closure-band__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--fs-tag);
-  font-weight: var(--fw-tag);
+  font-weight: 700;
+  color: var(--kw-navy);                 /* 見出し「臨時休所」は、紺（#2C5B75）の太字 */
+}
+.closure-band__title img {
+  flex: none;
+  width: 20px;
+  height: 20px;
 }
 
 .closure-band ul {
@@ -2494,7 +2503,7 @@ a.menu-item:focus-visible {
   background: none;                      /* 確認用の日付だけのときは、色の帯を出さない（ページの地のまま） */
 }
 .top-notice--alert {
-  background: var(--color-alert-bg);     /* お知らせがあるときは、帯ぜんたいが黄色い地 */
+  background: var(--closure-bg);         /* お知らせがあるときは、帯ぜんたいが薄い青緑の地 */
 }
 .top-notice .demo-date {
   margin: var(--space-2) 0;
