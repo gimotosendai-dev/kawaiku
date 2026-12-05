@@ -25,6 +25,7 @@ import { renderSideLists } from './components/sideLists.js';
 import { setupDetailCards } from './components/detailModal.js';
 import { setupWaves } from './components/wave.js';
 import { setupSideMarquee } from './components/sideMarquee.js';
+import { setupListModal } from './components/listModal.js';
 
 // 画面を描く場所（index.html の <main id="app">）
 const app = document.getElementById('app');
@@ -100,6 +101,7 @@ async function router() {
 mountMenu();
 // 左のカラム（インタビューとPR）。データを読み込んでから入れる。失敗しても画面は動かす
 setupDetailCards();
+setupListModal();
 renderSideLists()
   .then((html) => {
     document.getElementById('side-left').innerHTML = html;

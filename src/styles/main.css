@@ -1720,13 +1720,14 @@ body.is-modal-open {
   padding: var(--space-4);
   padding-top: var(--space-3);
 }
-/* 上の「PR・協賛」と名前の行は、右上の閉じるボタンに重ならないよう、右をあける */
-.detail-modal__pr,
+/* 名前の行：PRのときは、名前の横に tag-pr.svg を置く */
 .detail-modal__head {
-  padding-right: calc(var(--tap-icon) + var(--space-1));
+  margin-top: var(--space-3);
 }
-.detail-modal__pr {
-  margin: 0 0 var(--space-2);
+.detail-modal__prtag {
+  flex: none;
+  width: 44px;
+  height: auto;
 }
 .pr-label {
   display: inline-block;
@@ -1742,7 +1743,6 @@ body.is-modal-open {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--tap-icon);
 }
 .detail-modal__logo {
   flex: none;
@@ -1757,6 +1757,34 @@ body.is-modal-open {
 .detail-modal__sub {
   margin: var(--space-1) 0 0;
   font-size: var(--fs-sub);
+}
+.detail-modal__sub + .detail-modal__rule,
+.detail-modal__head + .detail-modal__rule {
+  margin-top: var(--space-3);
+}
+/* 一覧の上に重なって開いたときの「戻る」：左上に固定（押せる高さ44px以上） */
+.detail-modal__back {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  font-family: inherit;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  color: var(--kw-white);
+  background: var(--kw-navy);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.detail-modal__back:focus-visible {
+  outline: 3px solid var(--kw-text);
+  outline-offset: 2px;
 }
 .detail-modal__rule {
   margin: var(--space-3) 0;
@@ -1808,6 +1836,95 @@ body.is-modal-open {
   color: var(--kw-text);
   font-weight: 700;
   text-decoration: none;
+}
+.detail-modal__main {
+  margin-top: 0;
+}
+
+/* ===== 一覧モーダル（src/components/listModal.js）：詳細モーダルと同じ枠。幅だけ広い ===== */
+.list-modal {
+  width: min(760px, calc(100% - var(--space-5)));
+}
+.list-modal .detail-modal__inner {
+  padding-top: var(--space-5);
+}
+.list-modal__title {
+  margin: 0 var(--tap-icon) var(--space-3) 0;
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-heading);
+}
+.list-modal__tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.list-modal__tab {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-5);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--kw-text);
+  background: var(--kw-blue-pale);
+  border: var(--border-item) solid var(--kw-blue-light);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.list-modal__tab[aria-selected="true"] {
+  color: var(--kw-white);
+  background: var(--kw-navy);
+  border-color: var(--kw-navy);
+}
+.list-modal__tab:focus-visible {
+  outline: 3px solid var(--kw-text);
+  outline-offset: 2px;
+}
+.list-modal__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+@media (min-width: 600px) {
+  .list-modal__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.list-modal__empty {
+  margin: var(--space-4) 0;
+}
+/* 一覧の中のカード：左のカラムと同じカード。背景が白なので、薄い枠線を付ける */
+.list-modal .side-card {
+  border-color: var(--kw-blue-light);
+}
+/* 「インタビュー・PR」の見出し（押すと一覧モーダルが開く）と「すべて見る」 */
+.side-block__title-btn {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.side-block__title-btn:focus-visible,
+.side-all:focus-visible {
+  outline: 3px solid var(--kw-text);
+  outline-offset: 2px;
+}
+.side-all {
+  min-height: var(--tap-min);
+  margin-left: auto;
+  padding: 0 var(--space-4);
+  font-family: inherit;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  color: var(--kw-text);
+  background: var(--kw-white);
+  border: var(--border-item) solid var(--kw-navy);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.side-block__head {
+  flex-wrap: wrap;
 }
 .tag--pr {
   background: var(--pr-badge-bg);
@@ -1897,7 +2014,7 @@ body.is-modal-open {
   top: 0;
   right: 0;
   bottom: 0;
-  left: 0;                             /* 画面全体を覆う */
+  left: 0;                             /* スマホ（767px以下）は、画面全体を覆う */
   background: var(--menu-panel-bg);
   opacity: 0;
   transform: translateY(-16px);
@@ -1907,6 +2024,14 @@ body.is-modal-open {
 .menu.is-open .menu-panel {
   opacity: 1;
   transform: none;
+}
+@media (min-width: 768px) {
+  .menu-panel {
+    left: auto;
+    width: max(33.333%, 340px);        /* 右から1/3幅（狭くなりすぎないよう、最小は340px） */
+    border-radius: var(--menu-panel-radius) 0 0 var(--menu-panel-radius);
+    transform: translateX(40px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-panel {
