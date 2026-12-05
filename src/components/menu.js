@@ -6,6 +6,7 @@
   画面が切り替わっても消えないよう、main.js から最初に1回だけ mountMenu() を呼ぶ。
 */
 import { FOOTER_LINKS } from './footerLinks.js';
+import { renderWave } from './wave.js';
 
 // 移動先のセクションが、画面を描き終わるまで覚えておく（別の画面からメニューを押したとき用）
 let pendingTarget = null;
@@ -72,10 +73,11 @@ function renderMobileParts() {
   return `
     <header class="top-bar" id="top-bar">
       <a class="top-bar__logo" href="#/">
-        <img src="/design/v5/logo-horizontal.svg" alt="KAWAIQU カワイク" width="104" height="15" />
+        <img src="/design/v5/logo-white.svg" alt="KAWAIQU カワイク" width="104" height="15" />
       </a>
       <button type="button" class="menu-toggle" id="menu-toggle"
-              aria-label="メニューを開く" aria-controls="site-menu" aria-expanded="false"><img src="/design/v3/icon-menu-on-light.svg" alt="" width="48" height="48" /></button>
+              aria-label="メニューを開く" aria-controls="site-menu" aria-expanded="false"><img src="/design/v5/btn-menu.svg" alt="" width="36" height="36" /></button>
+      ${renderWave(null, null, 'wave--topbar')}
     </header>
     <div class="menu" id="site-menu" role="dialog" aria-modal="true" aria-label="メニュー">
       <div class="menu__backdrop" id="menu-backdrop"></div>

@@ -1810,13 +1810,26 @@ body.is-modal-open {
   top: 0;
   z-index: 20;
   height: var(--topbar-height);
+  margin-bottom: var(--wave-h);          /* 下の縁の波の分の場所 */
   display: flex;
   align-items: center;
   justify-content: space-between;
   /* ロゴの左端を、本文（中央の480px）の左端にそろえる */
   padding-inline: max(var(--page-gutter), calc((100% - var(--col-center)) / 2 + var(--page-gutter)));
-  background: var(--color-bg-page);
-  border-bottom: 2px dotted var(--menu-dotted);
+  background: var(--kw-header);          /* 薄い水色 #B1D2D5 */
+}
+/* 帯の下の縁：帯と同じ色の上に、下の色の波。上下にゆらぐ（動きは wave.js）。ページの背景は、トップだけヒーローの地 */
+.top-bar .wave {
+  --wave-above: var(--kw-header);
+  --wave-below: var(--color-bg-page);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 1px);
+  pointer-events: none;
+}
+body.is-top .top-bar .wave {
+  --wave-below: var(--kw-offwhite);
 }
 .top-bar__logo {
   display: block;
@@ -1824,12 +1837,12 @@ body.is-modal-open {
 }
 .top-bar__logo img {
   display: block;
-  height: 20px;
+  height: 22px;                          /* 白いロゴ（logo-white.svg） */
   width: auto;
 }
 .menu-toggle {
-  width: var(--tap-icon);
-  height: var(--tap-icon);
+  width: 40px;                           /* ロゴより目立たない大きさ */
+  height: 40px;
   padding: 0;
   display: inline-grid;
   place-items: center;
@@ -2206,9 +2219,8 @@ a.menu-item:focus-visible {
   font-weight: var(--fw-card-title);
 }
 .top-notice {
-  max-width: var(--col-center);
-  margin-inline: auto;
-  padding: var(--space-3) var(--page-gutter) 0;
+  background: var(--kw-offwhite);        /* 上部バーの波の下は、ヒーローの地の色 */
+  padding: var(--space-3) max(var(--page-gutter), calc((100% - var(--col-center)) / 2 + var(--page-gutter))) 0;
 }
 .top-notice .closure-band {
   margin-bottom: var(--space-3);
@@ -2220,10 +2232,19 @@ a.menu-item:focus-visible {
 /* ===== ② 波の区切り：上のセクションの色の上に、下のセクションの色の波。端にすき間を出さない ===== */
 .wave {
   display: block;
-  height: 36px;
+  height: var(--wave-h);         /* 波の部分だけ（24〜32px）。下にベタ塗りを足さない */
   background: var(--wave-above);
   line-height: 0;
   margin-block: -1px;            /* セクションとの境目に、細い線が出ないように */
+}
+/* 波のすぐ下のセクションは、上の余白を詰める（波の前のセクションは、下の余白を詰める）。どの区切りも同じルール */
+.wave + .sec,
+.wave + .hero {
+  padding-top: 0;
+}
+.sec:has(+ .wave),
+.hero:has(+ .wave) {
+  padding-bottom: var(--space-4);
 }
 .wave svg {
   display: block;
@@ -2296,9 +2317,9 @@ a.menu-item:focus-visible {
    高さ：スマホは、ページを開いた時点でヒーロー全体（写真・コピー・上下の波）が画面に収まる大きさ
         （画面の高さ − 上部バー − 余裕48px − 波2本 − 余白）。パソコンは 560px までに切り詰める */
 .hero {
-  --hero-h: clamp(280px, calc(100svh - var(--topbar-height) - 48px - 72px - 24px), 560px);
+  --hero-h: clamp(280px, calc(100svh - var(--topbar-height) - var(--wave-h) * 2 - 48px - 24px), 560px);
   background: var(--sec-bg);
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-2) var(--space-5) 0;
 }
 @media (min-width: 1024px) {
   .hero {
@@ -2533,7 +2554,7 @@ a.menu-item:focus-visible {
 
 .wide-list {
   display: grid;
-  gap: var(--space-6);
+  gap: 22px;                            /* カードどうしの間（約7割） */
   padding-right: 8px;
 }
 .ev-card__main {
@@ -2630,10 +2651,18 @@ a.menu-item:focus-visible {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-6) var(--space-5);   /* 縦32px・横24px */
 }
+.one-col {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 0 0;                  /* 右下の影が切れないように */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7) 0;               /* 1列（パソコンもスマホも）。ゆとりをもたせる */
+}
 .center-card .folder__body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 .letter-card__issues {
   display: grid;
@@ -2693,7 +2722,7 @@ a.menu-item:focus-visible {
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  aspect-ratio: 1;                   /* モックは縦長に近い大きな写真 */
+  aspect-ratio: 4 / 3;               /* 1列なので、写真は横長（4:3） */
   font-size: var(--fs-sub);
   font-weight: 500;
   background: var(--kw-beige);       /* 写真がないときは、ベージュの面だけ */
@@ -2741,7 +2770,7 @@ a.menu-item:focus-visible {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));   /* 2段：上段 月〜木、下段 金〜日 */
+  grid-template-columns: repeat(7, minmax(0, 1fr));   /* 1段：月〜日 */
   gap: 3px;
 }
 .days__day {
@@ -2987,11 +3016,15 @@ a.menu-item:focus-visible {
     padding-inline: var(--space-5);
   }
 }
-/* 近日開催の横長：左に写真、右に文字 */
+/* 近日開催の横長：左に写真、右に文字。間隔・余白は約7割（文字の大きさは変えない） */
 .folder--wide .folder__body {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+}
+.folder--wide .ev-card__main {
+  gap: var(--space-1);
 }
 .folder--wide .ev-card__media {
   flex: none;
@@ -3041,7 +3074,7 @@ a.menu-item:focus-visible {
   width: var(--tap-min);
   height: var(--tap-min);
   padding: 0;
-  border: 2px solid var(--kw-blue-light);
+  border: 2px solid var(--kw-navy);         /* 枠は、矢印と同じ #2C5B75 */
   border-radius: var(--radius-pill);
   background: var(--kw-white);
   cursor: pointer;
@@ -3056,6 +3089,7 @@ a.menu-item:focus-visible {
 .slider__nav .slider__btn--next::after {
   clip-path: polygon(42% 28%, 42% 72%, 72% 50%);   /* → */
 }
+/* 進めないとき：全体を同じだけ薄くするので、枠と矢印の色はそろったまま */
 .slider__nav .slider__btn:disabled {
   opacity: 0.4;
   cursor: default;
@@ -3129,4 +3163,22 @@ a.menu-item:focus-visible {
 /* 中央のカラムは狭いので、パソコンでもスライドの左右に矢印の場所をとらない（矢印はカードの下） */
 .app--bleed .slider {
   padding-inline: 0;
+}
+
+/* ご利用セクションの右下のキャラ（飾り。動きは付けない）
+   キャラの下の平らな辺を、ページの一番下にぴったり付ける。文章やボタンと重ならないよう、下の余白をキャラの高さぶんあける */
+#sec-using {
+  --using-chara-w: 180px;                          /* 幅160〜200px */
+  position: relative;
+  overflow: hidden;
+  padding-bottom: calc(var(--using-chara-w) * 0.72 + var(--space-4));   /* chara-tri-sleep の高さ＝幅の約0.72倍 */
+}
+.using-chara {
+  position: absolute;
+  right: var(--space-4);
+  bottom: 0;
+  display: block;
+  width: var(--using-chara-w);
+  height: auto;
+  pointer-events: none;
 }

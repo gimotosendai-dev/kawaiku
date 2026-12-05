@@ -19,6 +19,7 @@
   --kw-offwhite: #fcfbf7;       /* 右のメニューの背景。ヒーローの地 */
   --kw-white: #ffffff;          /* カードの面 */
   --kw-sky: #a9d3d6;            /* 近日開催のセクションの背景 */
+  --kw-header: #b1d2d5;         /* 上部の帯（ロゴとメニューボタン）の背景 */
   --kw-left-bg: #b3d6d9;        /* 左の背景（薄い水色） */
   --kw-left-grid: #c9e2e4;      /* 左の方眼の線（白っぽい） */
   --kw-yellow: #e3b663;         /* 「PR」の表示だけ */
@@ -29,7 +30,8 @@
   --col-center: 480px;          /* 中央（コンテンツ）の幅 */
   --col-right: 300px;           /* 右（メニュー）の幅 */
   --grid-size: 24px;            /* 左の方眼の間隔 */
-  --topbar-height: 64px;        /* 1023px以下の上部バーの高さ */
+  --topbar-height: 64px;        /* 上部の帯の高さ */
+  --wave-h: 28px;               /* 波の高さ（波の部分だけ。wave.js の WAVE_H と同じ値） */
 
   /* ===== 役割の名前 ===== */
   --color-bg-page: var(--kw-beige);       /* ページ全体（中央・右） */

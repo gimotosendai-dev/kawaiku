@@ -14,7 +14,7 @@ import { renderTodayCard, renderSpotCard, renderWideCard, renderFolderTab } from
 import { setupMotion } from '../components/motion.js';
 import { setupFolders } from '../components/folder.js';
 import { renderSectionHead } from '../components/sectionHead.js';
-import { renderWave, setupWaves } from '../components/wave.js';
+import { renderWave } from '../components/wave.js';
 import { renderSideLists } from '../components/sideLists.js';
 import { addDetails, sponsorDetail } from '../components/detailModal.js';
 
@@ -53,7 +53,6 @@ export async function renderTop() {
 
   return `
     ${renderTopNotice(closures, facilityMap, today)}
-    ${renderWave(BG_PAGE, BG_HERO)}
     ${renderHero()}
     ${renderWave(BG_HERO, BG_PAGE)}
     ${renderToday(events, facilityMap, today)}
@@ -77,7 +76,6 @@ export async function renderTop() {
 /** 画面を描いたあとに動かす処理 */
 export function setupTop() {
   document.querySelectorAll('[data-slider]').forEach(setupSlider);
-  setupWaves();
   setupMotion();
   setupFolders();
   document.querySelectorAll('[data-scroll-to]').forEach((link) => {
@@ -335,7 +333,7 @@ function renderCenters(facilities) {
     'sec-facilities',
     BG_PAGE,
     `${renderSectionHead({ heading: 'centers', alt: '支援センター一覧 PARENTING SUPPORT CENTERS', chara: 'ittemitai', side: 'left' })}
-     <ul class="two-col">${cards}</ul>`,
+     <ul class="one-col">${cards}</ul>`,
   );
 }
 

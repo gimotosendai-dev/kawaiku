@@ -1,66 +1,87 @@
 /*
-  波の区切り（セクションとセクションの間に置く共通の部品）
+  波の区切り（セクションとセクションの間・上部バーの下の縁に置く共通の部品）
   SVG の波の形を、requestAnimationFrame で毎回、正弦波（sin）から計算して描き直す。
+  形は public/design/v5/README.md の「波」の数字に合わせる：
+    1周期 約76px（中央の列の幅に関係なく、いつも76px）／上下の幅 約12〜13px／高さ 28px（波の部分だけ。下にベタ塗りを足さない）
   ・動くのは「上下」だけ。横には流れない（山と谷の位置は動かず、高さだけがゆっくり変わる）
-  ・上下の幅は 8〜12px（AMP）、1往復は約 4.5 秒
   ・波の色は、下のセクションの背景色（below）。上の色（above）は、波の後ろの色
-  ・横幅いっぱい（preserveAspectRatio="none"）で、左右の端にすき間を出さない
+  ・横幅いっぱい。実際の幅を測って描くので、左右の端にすき間は出ない（画面の幅が変わったら測り直す）
   ・画面に見えていない波は、計算を止める（IntersectionObserver）
   ・「視差効果を減らす」設定の人には、動かさず、静止した波を1回だけ描く
 */
 
-const W = 480;          // 波の座標の横幅（SVG の中の数字。実際の幅は画面に合わせて伸びる）
-const H = 36;           // 波の高さ（px）
-const BASE = H / 2;     // 波の中心の高さ
-const AMP = 10;         // 上下に動く幅（px）。8〜12 の範囲
-const STATIC_AMP = 5;   // 動かないときの山の高さ（px）
-const WAVES = 4;        // 画面の幅に入る山の数（波の幅は、前の半分くらい）
-const STEP = 8;         // 点を打つ間隔（細かいほど、なめらか）
-const PERIOD = 4500;    // 1往復の時間（ミリ秒）。前の約2倍の速さ
+export const WAVE_H = 28;       // 波の高さ（px）。24〜32 の範囲。main.css の --wave-h と同じ値
+const BASE = WAVE_H / 2;        // 波の中心の高さ
+const PERIOD_PX = 76;           // 1周期の長さ（px）
+const FIXED = 4;                // 固定の山の高さ（px）
+const SWING = 5.5;              // 上下に揺れる幅（px）。最大の山は約6.8px＝上下で約13px
+const STATIC_AMP = 6.25;        // 静止した波の山の高さ（px）＝上下で約12.5px
+const STEP = 6;                 // 点を打つ間隔（細かいほど、なめらか）
+const PERIOD_MS = 4500;         // 1往復の時間（ミリ秒）
 
-/** 波1本のHTML（above：上のセクションの色、below：下のセクションの色。どちらも CSS の変数名か色） */
-export function renderWave(above, below) {
+let width = 480;                // いまの波の横幅（px）
+
+/** 波1本のHTML。above：上の色、below：下の色（どちらも CSS の値。省略すると CSS 側で決める） */
+export function renderWave(above = null, below = null, extraClass = '') {
+  const vars = [above && `--wave-above:${above}`, below && `--wave-below:${below}`].filter(Boolean).join(';');
   return `
-    <div class="wave" aria-hidden="true" style="--wave-above:${above};--wave-below:${below}">
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" focusable="false"><path d=""/></svg>
+    <div class="wave ${extraClass}" aria-hidden="true"${vars ? ` style="${vars}"` : ''}>
+      <svg viewBox="0 0 ${width} ${WAVE_H}" preserveAspectRatio="none" focusable="false"><path d=""/></svg>
     </div>`;
 }
 
-/** 揺れ swing（-1〜1）のときの波の path を作る。
+/** 揺れ swing（-1〜1）のときの波の path を作る。swing が null なら、静止した形。
     形：固定の山（sin）に、「cos の山 × 揺れ」を足す。山と谷の位置は動かない（横に流れない） */
 function buildPath(swing) {
-  const k = (Math.PI * 2 * WAVES) / W;
-  const fixed = STATIC_AMP * 0.4;
+  const k = (Math.PI * 2) / PERIOD_PX;
   let d = '';
-  for (let x = -STEP; x <= W + STEP; x += STEP) {
-    const y = BASE + fixed * Math.sin(k * x) + AMP * 0.9 * swing * Math.cos(k * x);
+  for (let x = -STEP; x <= width + STEP; x += STEP) {
+    const y =
+      swing === null
+        ? BASE + STATIC_AMP * Math.sin(k * x)
+        : BASE + FIXED * Math.sin(k * x) + SWING * swing * Math.cos(k * x);
     d += `${d ? 'L' : 'M'}${x},${y.toFixed(2)}`;
   }
-  return `${d}L${W + STEP},${H}L${-STEP},${H}Z`;   // 下の端まで閉じる（下のセクションの色で塗る）
+  return `${d}L${width + STEP},${WAVE_H}L${-STEP},${WAVE_H}Z`;   // 下の端まで閉じる（下の色で塗る。高さは波の部分だけ）
 }
 
-let observer = null;   // 前の画面の波を見ていた observer（画面が変わるたびに作り直す）
+let observer = null;      // 前の画面の波を見ていた observer
+let onResize = null;      // 画面の幅が変わったときの測り直し
 
 /** 画面の中の波に動きをつける（画面を描いたあとに毎回呼ぶ） */
 export function setupWaves() {
   observer?.disconnect();
+  if (onResize) window.removeEventListener('resize', onResize);
   const waves = [...document.querySelectorAll('.wave')];
   if (waves.length === 0) return;
   const pathOf = (wave) => wave.querySelector('path');
 
-  // 静止した波：揺れが 0 のときの形を1回だけ描く（「視差効果を減らす」設定の人用）
+  // 実際の横幅を測って、波の座標をその幅に合わせる（1周期をいつも76pxにするため）
+  const measure = () => {
+    width = Math.round(waves[0].clientWidth) || width;
+    waves.forEach((w) => w.querySelector('svg').setAttribute('viewBox', `0 0 ${width} ${WAVE_H}`));
+  };
+  measure();
+
+  // 静止した波：1回だけ描く（「視差効果を減らす」設定の人用）
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const d = buildPath(0);
-    waves.forEach((w) => pathOf(w).setAttribute('d', d));
+    const drawStatic = () => {
+      measure();
+      const d = buildPath(null);
+      waves.forEach((w) => pathOf(w).setAttribute('d', d));
+    };
+    drawStatic();
+    onResize = drawStatic;
+    window.addEventListener('resize', onResize);
     return;
   }
 
   const visible = new Set();   // いま画面に見えている波
   let raf = 0;
   const tick = (now) => {
-    const d = buildPath(Math.sin((now / PERIOD) * Math.PI * 2));   // 計算は1回。見えている波すべてで使い回す
+    const d = buildPath(Math.sin((now / PERIOD_MS) * Math.PI * 2));   // 計算は1回。見えている波すべてで使い回す
     visible.forEach((w) => pathOf(w).setAttribute('d', d));
-    raf = visible.size ? requestAnimationFrame(tick) : 0;          // 見えている波がなければ止める
+    raf = visible.size ? requestAnimationFrame(tick) : 0;             // 見えている波がなければ止める
   };
 
   const first = buildPath(0);
@@ -70,4 +91,6 @@ export function setupWaves() {
     if (visible.size && !raf) raf = requestAnimationFrame(tick);
   });
   waves.forEach((w) => observer.observe(w));
+  onResize = measure;
+  window.addEventListener('resize', onResize);
 }
