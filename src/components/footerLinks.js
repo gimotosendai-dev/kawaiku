@@ -4,11 +4,11 @@
   画面ができたら、その項目の ready を true にする。
 */
 export const FOOTER_LINKS = [
-  { label: '利用規約', href: '#/terms', ready: false },
-  { label: 'プライバシーポリシー', href: '#/privacy', ready: false },
-  { label: 'よくある質問', href: '#/faq', ready: false },
-  { label: 'お問い合わせ', href: '#/contact', ready: false },
-  { label: 'ご利用上の注意', href: '#/caution', ready: false },
+  { label: '利用規約', href: '#/terms', ready: true },
+  { label: 'プライバシーポリシー', href: '#/privacy', ready: true },
+  { label: 'よくある質問', href: '#/faq', ready: true },
+  { label: 'お問い合わせ', href: '#/contact', ready: true },
+  { label: 'ご利用上の注意', href: '#/notes', ready: true },
 ];
 
 export const SITE_NOTE =

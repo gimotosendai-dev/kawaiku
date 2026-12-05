@@ -18,6 +18,7 @@ const TOP_ITEM = { label: 'トップ', href: '#/', size: 'sm', top: true };
 const MAIN_ITEMS = [
   { label: '今日のイベント', target: 'sec-today', size: 'lg', icon: 'menu_event.svg' },
   { label: 'イベントをさがす', href: '#/events', size: 'lg', icon: 'menu_search.svg' },
+  { label: 'あそびの地図', href: '#/map', size: 'lg', icon: 'menu_introduce.svg' },
 ];
 const SECTION_ITEMS = [
   { label: '支援センター一覧', target: 'sec-facilities', size: 'md' },
@@ -31,7 +32,7 @@ function footerLink(key, size) {
   return link ? { ...link, size } : null;
 }
 const INFO_ITEMS = ['faq', 'contact', 'terms', 'privacy'].map((k) => footerLink(k, 'sm')).filter(Boolean);
-const CAUTION_ITEM = footerLink('caution', 'xs');
+const CAUTION_ITEM = footerLink('notes', 'xs');
 
 /**
  * 項目1行。行全体が押せる（高さ48px以上）。右端に、濃い青の丸に白い ▶。
@@ -63,9 +64,12 @@ const list = (items) => `<ul class="menu-list">${items.map(renderItem).join('')}
 function renderMenu() {
   return `
     <header class="top-bar" id="top-bar">
-      <a class="top-bar__logo" href="#/"><img src="/design/v4/logo-kawaiku-on-dark.svg" alt="カワイク 川のまちの子育て案内" width="95" height="40" /></a>
+      <a class="top-bar__logo" href="#/">
+        <img class="logo-on-dark" src="/design/v4/logo-kawaiku-on-dark.svg" alt="カワイク 川のまちの子育て案内" width="95" height="40" />
+        <img class="logo-on-light" src="/design/v4/logo-kawaiku-on-light.svg" alt="" width="95" height="40" />
+      </a>
       <button type="button" class="menu-toggle" id="menu-toggle"
-              aria-label="メニューを開く" aria-controls="site-menu" aria-expanded="false"><img src="/design/v3/icon-menu.svg" alt="" width="48" height="48" /></button>
+              aria-label="メニューを開く" aria-controls="site-menu" aria-expanded="false"><img class="icon-on-dark" src="/design/v3/icon-menu.svg" alt="" width="48" height="48" /><img class="icon-on-light" src="/design/v3/icon-menu-on-light.svg" alt="" width="48" height="48" /></button>
     </header>
     <div class="menu" id="site-menu" role="dialog" aria-modal="true" aria-label="メニュー">
       <div class="menu__backdrop" id="menu-backdrop"></div>

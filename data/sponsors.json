@@ -1,0 +1,311 @@
+{
+  "_note": "ダミーデータ。名前はすべて架空。placements は footer / pr_area / map。掲載期間（start_date〜end_date）の外は、どこにも表示しない",
+  "sponsors": [
+    {
+      "id": "sp001",
+      "name": "○○ベーカリー（ダミー）",
+      "kind": "company",
+      "logo_url": "/dummy/sponsors/s1-logo.svg",
+      "summary": "焼きたてパンのお店（ダミー）。やさしい味のパンを毎日焼いています。ベビーカーでも入りやすい店内です。",
+      "description": "これはダミーの紹介文です。実在のお店・人とは関係ありません。\n毎朝、焼きたてのパンを並べています。ベビーカーでも入りやすい広さです。",
+      "main_image_url": "/dummy/sponsors/s1-main.svg",
+      "sub_image_urls": [
+        "/dummy/sponsors/sub-1.svg"
+      ],
+      "links": {
+        "instagram": "https://example.com/instagram/dummy-bakery",
+        "website": "https://example.com/dummy-bakery"
+      },
+      "is_pr": true,
+      "placements": [
+        "footer",
+        "pr_area",
+        "map"
+      ],
+      "start_date": "2026-11-01",
+      "end_date": "2027-03-31",
+      "posts": [
+        {
+          "id": "sp001-p1",
+          "title": "親子で食べられる、やわらかパンフェア",
+          "image_url": "/dummy/sponsors/s1-post.svg",
+          "tags": [
+            "パン",
+            "親子"
+          ],
+          "start_date": "2026-12-01",
+          "end_date": "2026-12-20"
+        },
+        {
+          "id": "sp001-p2",
+          "title": "クリスマスの予約を受付中",
+          "image_url": "/dummy/sponsors/s1-post.svg",
+          "tags": [
+            "予約"
+          ],
+          "date": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "sp002",
+      "name": "○○ママカフェ（ダミー）",
+      "kind": "company",
+      "logo_url": "/dummy/sponsors/s2-logo.svg",
+      "summary": "子連れで過ごせるカフェ（ダミー）。キッズスペースと授乳室があります。",
+      "description": "これはダミーの紹介文です。実在のお店・人とは関係ありません。\nキッズスペースと授乳室があります。",
+      "main_image_url": "/dummy/sponsors/s2-main.svg",
+      "sub_image_urls": [
+        "/dummy/sponsors/sub-1.svg",
+        "/dummy/sponsors/sub-2.svg"
+      ],
+      "links": {
+        "x": "https://example.com/x/dummy-cafe",
+        "facebook": "https://example.com/facebook/dummy-cafe"
+      },
+      "is_pr": true,
+      "placements": [
+        "footer",
+        "pr_area"
+      ],
+      "start_date": "2026-11-01",
+      "end_date": "2027-03-31",
+      "posts": [
+        {
+          "id": "sp002-p1",
+          "title": "平日ランチにキッズプレートが登場",
+          "image_url": "/dummy/sponsors/s2-post.svg",
+          "tags": [
+            "ランチ"
+          ],
+          "start_date": "2026-11-20",
+          "end_date": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "id": "sp003",
+      "name": "○○写真館（ダミー）",
+      "kind": "company",
+      "logo_url": null,
+      "summary": "家族写真のスタジオ（ダミー）。七五三やお誕生日の撮影を承ります。",
+      "description": "これはダミーの紹介文です。実在のお店・人とは関係ありません。",
+      "main_image_url": "/dummy/sponsors/s3-main.svg",
+      "sub_image_urls": [
+        "/dummy/sponsors/sub-1.svg",
+        "/dummy/sponsors/sub-2.svg",
+        "/dummy/sponsors/sub-3.svg"
+      ],
+      "links": {
+        "website": "https://example.com/dummy-photo"
+      },
+      "is_pr": false,
+      "placements": [
+        "footer",
+        "pr_area"
+      ],
+      "start_date": "2026-11-01",
+      "end_date": "2027-03-31",
+      "posts": [
+        {
+          "id": "sp003-p1",
+          "title": "ハーフバースデー撮影会",
+          "image_url": "/dummy/sponsors/s3-post.svg",
+          "tags": [
+            "撮影会",
+            "0歳"
+          ],
+          "date": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "sp004",
+      "name": "○○さんの似顔絵（ダミー）",
+      "kind": "individual",
+      "logo_url": null,
+      "summary": "似顔絵を描いています（ダミー）。イベント出店も承ります。",
+      "description": "これはダミーの紹介文です。実在のお店・人とは関係ありません。",
+      "main_image_url": "/dummy/sponsors/s4-main.svg",
+      "sub_image_urls": [
+        "/dummy/sponsors/sub-1.svg",
+        "/dummy/sponsors/sub-2.svg",
+        "/dummy/sponsors/sub-3.svg",
+        "/dummy/sponsors/sub-4.svg"
+      ],
+      "links": {
+        "instagram": "https://example.com/instagram/dummy-portrait"
+      },
+      "is_pr": false,
+      "placements": [
+        "footer",
+        "map"
+      ],
+      "start_date": "2026-11-01",
+      "end_date": "2027-03-31",
+      "posts": []
+    },
+    {
+      "id": "sp005",
+      "name": "○○花店（ダミー）",
+      "kind": "company",
+      "logo_url": null,
+      "summary": "季節のお花屋さん（ダミー）。※掲載期間が終わっているので、どこにも出ないはずのダミー。",
+      "description": "これはダミーの紹介文です。実在のお店・人とは関係ありません。",
+      "main_image_url": "/dummy/sponsors/s5-main.svg",
+      "sub_image_urls": [
+        "/dummy/sponsors/sub-1.svg"
+      ],
+      "links": {
+        "instagram": "https://example.com/instagram/dummy-flower"
+      },
+      "is_pr": true,
+      "placements": [
+        "footer",
+        "pr_area",
+        "map"
+      ],
+      "start_date": "2026-10-01",
+      "end_date": "2026-11-15",
+      "posts": [
+        {
+          "id": "sp005-p1",
+          "title": "秋のミニブーケ",
+          "image_url": "/dummy/sponsors/s5-post.svg",
+          "tags": [
+            "花"
+          ],
+          "date": "2026-11-10"
+        }
+      ]
+    },
+    {
+      "id": "sp006",
+      "name": "○○絵本店（ダミー）",
+      "kind": "company",
+      "logo_url": null,
+      "summary": "絵本の専門店（ダミー）。※掲載の開始前なので、まだ出ないはずのダミー。",
+      "description": "これはダミーの紹介文です。実在のお店・人とは関係ありません。",
+      "main_image_url": "/dummy/sponsors/s6-main.svg",
+      "sub_image_urls": [],
+      "links": {
+        "website": "https://example.com/dummy-books"
+      },
+      "is_pr": true,
+      "placements": [
+        "footer",
+        "pr_area",
+        "map"
+      ],
+      "start_date": "2027-01-01",
+      "end_date": "2027-03-31",
+      "posts": [
+        {
+          "id": "sp006-p1",
+          "title": "冬の絵本フェア",
+          "image_url": "/dummy/sponsors/s6-post.svg",
+          "tags": [
+            "絵本"
+          ],
+          "start_date": "2027-01-05",
+          "end_date": "2027-01-31"
+        }
+      ]
+    },
+    {
+      "id": "sp007",
+      "name": "○○ヨガスタジオ（ダミー）",
+      "kind": "company",
+      "logo_url": "/dummy/sponsors/s7-logo.svg",
+      "summary": "ママと赤ちゃんのためのヨガ教室（ダミー）。のんびり体を動かせます。",
+      "description": "ママと赤ちゃんのためのヨガ教室です。これはダミーの紹介文です。実在のお店・人とは関係ありません。\n赤ちゃん連れでも、ゆったり参加できます。",
+      "main_image_url": "/dummy/sponsors/s7-main.svg",
+      "sub_image_urls": [
+        "/dummy/sponsors/sub-1.svg",
+        "/dummy/sponsors/sub-2.svg",
+        "/dummy/sponsors/sub-3.svg",
+        "/dummy/sponsors/sub-4.svg"
+      ],
+      "links": {
+        "instagram": "https://example.com/instagram/dummy-yoga",
+        "website": "https://example.com/dummy-yoga"
+      },
+      "is_pr": true,
+      "placements": [
+        "map"
+      ],
+      "start_date": "2026-11-01",
+      "end_date": "2027-03-31",
+      "posts": []
+    },
+    {
+      "id": "sp008",
+      "name": "○○おもちゃ店（ダミー）",
+      "kind": "company",
+      "logo_url": "/dummy/sponsors/s8-logo.svg",
+      "summary": "木のおもちゃが並ぶお店（ダミー）。手にとって選べます。",
+      "description": "木のおもちゃが並ぶお店です。これはダミーの紹介文です。実在のお店・人とは関係ありません。",
+      "main_image_url": "/dummy/sponsors/s8-main.svg",
+      "sub_image_urls": [
+        "/dummy/sponsors/sub-1.svg",
+        "/dummy/sponsors/sub-2.svg"
+      ],
+      "links": {
+        "instagram": "https://example.com/instagram/dummy-toys",
+        "x": "https://example.com/x/dummy-toys"
+      },
+      "is_pr": false,
+      "placements": [
+        "map"
+      ],
+      "start_date": "2026-11-01",
+      "end_date": "2027-03-31",
+      "posts": []
+    },
+    {
+      "id": "sp009",
+      "name": "○○ハンドメイド工房（ダミー）",
+      "kind": "individual",
+      "logo_url": null,
+      "summary": "布小物をつくっています（ダミー）。名前入りの小物も承ります。",
+      "description": "布小物をつくっています。これはダミーの紹介文です。実在のお店・人とは関係ありません。",
+      "main_image_url": "/dummy/sponsors/s9-main.svg",
+      "sub_image_urls": [
+        "/dummy/sponsors/sub-1.svg",
+        "/dummy/sponsors/sub-2.svg",
+        "/dummy/sponsors/sub-3.svg"
+      ],
+      "links": {
+        "website": "https://example.com/dummy-handmade"
+      },
+      "is_pr": false,
+      "placements": [
+        "map"
+      ],
+      "start_date": "2026-11-01",
+      "end_date": "2027-03-31",
+      "posts": []
+    },
+    {
+      "id": "sp010",
+      "name": "○○リトミック教室（ダミー）",
+      "kind": "company",
+      "logo_url": "/dummy/sponsors/s10-logo.svg",
+      "summary": "親子で楽しむリトミック教室（ダミー）。体験会を開いています。",
+      "description": "親子で楽しむリトミック教室です。これはダミーの紹介文です。実在のお店・人とは関係ありません。\n体験会は随時開催しています。",
+      "main_image_url": "/dummy/sponsors/s10-main.svg",
+      "sub_image_urls": [],
+      "links": {
+        "instagram": "https://example.com/instagram/dummy-rhythm",
+        "facebook": "https://example.com/facebook/dummy-rhythm"
+      },
+      "is_pr": true,
+      "placements": [
+        "map"
+      ],
+      "start_date": "2026-11-01",
+      "end_date": "2027-03-31",
+      "posts": []
+    }
+  ]
+}

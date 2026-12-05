@@ -410,7 +410,8 @@ details:not([open]) .box__toggle::after {
   background: var(--card-label-bg);
   border-color: transparent;
   color: var(--tag-text);
-  font-size: var(--fs-card-label);
+  font-size: var(--fs-card-meta);
+  font-weight: var(--fw-card-meta);
   white-space: normal;
   line-height: 1.5;
 }
@@ -544,13 +545,14 @@ details:not([open]) .box__toggle::after {
   padding: var(--space-3) var(--space-3) var(--space-4);
 }
 .slide-card__title {
+  color: var(--card-text-color);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  font-size: var(--fs-slide-title);
-  font-weight: var(--fw-card-title);
+  font-size: var(--fs-card-heading);
+  font-weight: var(--fw-card-heading);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -559,8 +561,8 @@ details:not([open]) .box__toggle::after {
   padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
   background: var(--slide-tag-bg);
-  font-size: var(--fs-card-label);
-  font-weight: var(--fw-tag);
+  font-size: var(--fs-card-meta);
+  font-weight: var(--fw-card-meta);
   line-height: 1.6;
 }
 
@@ -1806,4 +1808,824 @@ a.menu-item:focus-visible {
   font-size: var(--fs-body);
   font-weight: var(--fw-card-title);
   color: var(--kw-text);              /* #1E4558。薄い水色の背景の上 */
+}
+
+/* ===== 背景を単色にする画面（固定ページ：body に is-plain がついている間だけ） =====
+   四隅の絵・川・キャラの固定背景（.bg-layer）は出さない（display: none なので、動きも止まる）。
+   濃い背景の上の「白い文字」だけ、#1E4558 に切り替える。メニューのパネルは白い面なので、そのまま（.app と .top-bar の中だけ切り替える） */
+body.is-plain {
+  background: var(--color-bg-plain);
+}
+body.is-plain .bg-layer {
+  display: none;
+}
+body.is-plain .app,
+body.is-plain .top-bar {
+  --color-on-bg: var(--kw-text);
+}
+/* ロゴとメニューボタンは、通常は濃い背景用。単色の画面では、薄い背景用に入れ替える */
+/* 優先順位が .top-bar__logo img / .menu-toggle img（display: block）に負けないよう、親のクラスも付けて書く */
+.top-bar__logo .logo-on-light,
+.menu-toggle .icon-on-light {
+  display: none;
+}
+body.is-plain .top-bar__logo .logo-on-dark,
+body.is-plain .menu-toggle .icon-on-dark {
+  display: none;
+}
+body.is-plain .top-bar__logo .logo-on-light,
+body.is-plain .menu-toggle .icon-on-light {
+  display: block;
+}
+/* キーボードで選んだときの枠：薄い背景の上でも見える濃い色 */
+body.is-plain .menu-toggle:focus-visible {
+  outline: 3px solid var(--kw-text);
+  outline-offset: 2px;
+  border-radius: var(--radius-pill);
+}
+
+/* ===== 固定ページ（src/components/pageFrame.js の枠） ===== */
+/* 白い角丸の板に、太い青の枠。四隅の飾りは position: absolute で角に置くので、板は overflow を隠さない */
+.page-board {
+  --deco-w: var(--page-deco-size);
+  --deco-out: var(--page-deco-out);
+  /* 飾りが板の内側に入り込む長さ（縦は絵の縦横比：上は約1.03倍、下は約1.13倍）＋すき間 */
+  --deco-in-x: calc(var(--deco-w) - var(--deco-out) + var(--page-deco-gap));
+  --deco-in-top: calc(var(--deco-w) * 1.03 - var(--deco-out) + var(--page-deco-gap));
+  --deco-in-bottom: calc(var(--deco-w) * 1.13 - var(--deco-out) + var(--page-deco-gap));
+  position: relative;
+  max-width: min(760px, calc(100% - 12px));   /* 左右：角にはみ出す飾りが、画面の外に切れない分だけ狭くする */
+  margin: calc(var(--topbar-height) + var(--deco-out) + var(--page-board-border) - var(--space-4)) auto var(--space-6);   /* 上は固定の上部バーと、はみ出す飾りの分をあける */
+  padding: 0 var(--page-gutter) var(--deco-in-bottom);
+  background: var(--color-surface);
+  border: var(--page-board-border) solid var(--kw-blue);
+  border-radius: var(--radius-lg);
+  color: var(--kw-text);
+}
+
+/* 四隅の飾り：幅は決め、高さは絵の比率どおり。角から外へ --deco-out だけはみ出す。押せない */
+.page-deco {
+  position: absolute;
+  width: var(--deco-w);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.page-deco--tl { top: calc(var(--deco-out) * -1 - var(--page-board-border)); left: calc(var(--deco-out) * -1 - var(--page-board-border)); }
+.page-deco--tr { top: calc(var(--deco-out) * -1 - var(--page-board-border)); right: calc(var(--deco-out) * -1 - var(--page-board-border)); }
+.page-deco--bl { bottom: calc(var(--deco-out) * -1 - var(--page-board-border)); left: calc(var(--deco-out) * -1 - var(--page-board-border)); }
+.page-deco--br { bottom: calc(var(--deco-out) * -1 - var(--page-board-border)); right: calc(var(--deco-out) * -1 - var(--page-board-border)); }
+
+/* ゆっくりふよふよ（「視差効果を減らす」設定の人には動かさない）。動かすのは transform だけ */
+@media (prefers-reduced-motion: no-preference) {
+  .page-deco {
+    animation: kw-page-float var(--dur, 6s) ease-in-out var(--delay, 0s) infinite alternate;
+    will-change: transform;
+  }
+  .page-deco--tl { --dur: 6s;   --delay: 0s; }
+  .page-deco--tr { --dur: 7s;   --delay: -2s; }
+  .page-deco--bl { --dur: 6.5s; --delay: -4s; }
+  .page-deco--br { --dur: 7.5s; --delay: -1s; }
+}
+@keyframes kw-page-float {
+  from { transform: translateY(-5px) rotate(-2deg); }
+  to   { transform: translateY(5px) rotate(2deg); }
+}
+
+/* 見出し：中央・#1E4558 の太字。左右に飾りの分の余白をとり、高さも飾りの分（上の飾りと重ならない） */
+.page-board__head {
+  min-height: var(--deco-in-top);
+  padding: var(--space-4) var(--deco-in-x) var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.page-board__title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--kw-text);
+  text-wrap: balance;
+}
+
+/* 本文：16px・行間1.8・#1E4558 */
+.prose {
+  font-size: var(--fs-page-body);
+  font-weight: var(--fw-body);
+  line-height: var(--lh-page-body);
+  color: var(--kw-text);
+  overflow-wrap: anywhere;
+}
+.prose > :first-child { margin-top: 0; }
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 var(--space-4);
+}
+.prose ul,
+.prose ol {
+  padding-left: var(--space-5);
+}
+.prose li + li {
+  margin-top: var(--space-1);
+}
+.prose h2 {
+  margin: var(--space-6) 0 var(--space-3);
+  padding-bottom: var(--space-1);
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  line-height: 1.5;
+  border-bottom: 3px solid var(--kw-blue-light);
+  scroll-margin-top: calc(var(--topbar-height) + var(--space-3));   /* 目次から移動したとき、上部バーに隠れない */
+}
+.prose h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+}
+.prose a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 目次（利用規約・プライバシーポリシー） */
+.page-toc {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--kw-blue-pale);
+  border-radius: var(--radius-md);
+}
+.page-toc__label {
+  margin: 0;
+  font-weight: 700;
+}
+.prose .page-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.page-toc a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-min);   /* 押せる高さ44px以上 */
+}
+
+/* よくある質問：質問（summary）を押すと答えが開く */
+.faq-item {
+  margin: 0 0 var(--space-2);
+  background: var(--kw-blue-pale);
+  border-radius: var(--radius-md);
+}
+.faq-item__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-4);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.faq-item__q::-webkit-details-marker {
+  display: none;
+}
+.faq-item__q::after {
+  content: '∨';
+  flex: none;
+}
+.faq-item[open] > .faq-item__q::after {
+  content: '∧';
+}
+.faq-item__q:focus-visible {
+  outline: 3px solid var(--kw-blue-strong);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+.faq-item__a {
+  padding: 0 var(--space-4) var(--space-3);
+}
+.faq-item__a > :last-child {
+  margin-bottom: 0;
+}
+
+/* ===== おすすめ（PR枠）：今日のカード（.slide-card）の協力者版 ===== */
+/* ボタンとして作ったので、ボタンの見た目を消して、<a> のカードと同じ形にする */
+button.slide-card {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.slide-card:focus-visible {
+  outline: 3px solid var(--color-decor);
+  outline-offset: 2px;
+}
+/* 日付タブは左上（右上は「PR」の丸のため）。右下の角を丸くして写真に食い込む形 */
+.slide-card--sponsor .slide-card__tab {
+  right: auto;
+  left: calc(var(--slide-card-pad) * -1);
+  align-items: flex-start;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: var(--slide-tab-radius);
+  text-align: left;
+}
+.slide-card--sponsor .slide-card__img {
+  background: var(--event-photo-empty-bg);
+}
+/* 広告のしるし：写真の右上に、黄色の丸（#F1C05D）と #1E4558 の「PR」 */
+.pr-badge {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: var(--pr-badge-size);
+  height: var(--pr-badge-size);
+  border-radius: 50%;
+  background: var(--pr-badge-bg);
+  color: var(--pr-badge-text);
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ===== フッターの協賛の一覧：控えめに（本文より小さく、規約ボタンと同じくらいの存在感） ===== */
+.footer-sponsors {
+  flex: 0 0 100%;
+  margin-bottom: var(--space-2);
+}
+.footer-sponsors__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-footer-sponsor);
+  font-weight: 500;
+  color: var(--color-on-bg);
+}
+.footer-sponsors__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-sponsors__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);          /* 押せる高さ44px以上 */
+  font-size: var(--fs-footer-sponsor);
+  color: var(--color-on-bg);
+  text-decoration: none;
+}
+a.footer-sponsors__item {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer-sponsors__logo {
+  display: block;
+  height: var(--footer-sponsor-logo-h);
+  width: auto;
+  border-radius: var(--radius-sm);
+}
+
+/* ===== 詳細モーダル（協力者・取材レポート共通。src/components/detailModal.js） ===== */
+body.is-modal-open {
+  overflow: hidden;                    /* 開いている間は、後ろの画面をスクロールさせない */
+}
+.detail-modal {
+  width: min(var(--sponsor-modal-max), calc(100% - var(--space-5)));
+  max-height: calc(100dvh - var(--space-5));
+  padding: 0;
+  border: var(--border-section) solid var(--kw-blue);
+  border-radius: var(--sponsor-modal-radius);
+  background: var(--color-surface);
+  color: var(--kw-text);
+  overflow: hidden;
+}
+.detail-modal::backdrop {
+  background: var(--menu-backdrop);
+}
+.detail-modal[open] {
+  display: flex;
+}
+.detail-modal__scroll {
+  width: 100%;
+  max-height: calc(100dvh - var(--space-5) - var(--border-section) * 2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* 閉じるボタン（icon-close.svg）：右上に固定。押せる大きさは48px */
+.detail-modal__close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1;
+  width: var(--tap-icon);
+  height: var(--tap-icon);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.detail-modal__close img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.detail-modal__close:focus-visible {
+  outline: 3px solid var(--kw-blue-strong);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+.detail-modal__inner {
+  padding: var(--space-4);
+  padding-top: var(--space-3);
+}
+/* 上の「PR・協賛」と名前の行は、右上の閉じるボタンに重ならないよう、右をあける */
+.detail-modal__pr,
+.detail-modal__head {
+  padding-right: calc(var(--tap-icon) + var(--space-1));
+}
+.detail-modal__pr {
+  margin: 0 0 var(--space-2);
+}
+.pr-label {
+  display: inline-block;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--pr-badge-bg);
+  color: var(--pr-badge-text);
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  line-height: 1.8;
+}
+.detail-modal__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-icon);
+}
+.detail-modal__logo {
+  flex: none;
+  border-radius: var(--radius-sm);
+}
+.detail-modal__name {
+  margin: 0;
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.detail-modal__sub {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-sub);
+}
+.detail-modal__rule {
+  margin: var(--space-3) 0;
+  border: 0;
+  border-top: 2px dotted var(--map-dotted);   /* 水色の点線 */
+}
+.detail-modal__main {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+.detail-modal__subs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);   /* 2列×2段 */
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.detail-modal__subs img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+.detail-modal__text {
+  margin: var(--space-4) 0;
+  font-size: var(--fs-page-body);
+  line-height: var(--lh-page-body);
+  white-space: pre-line;
+}
+.detail-modal__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.detail-modal__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: var(--border-item) solid var(--kw-blue);
+  border-radius: var(--radius-pill);
+  background: var(--kw-blue-pale);
+  color: var(--kw-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.tag--pr {
+  background: var(--pr-badge-bg);
+  color: var(--pr-badge-text);
+}
+
+/* ===== あそびの地図（src/pages/map.js） ===== */
+/* 地図の中では、ページ全体をスクロールさせない */
+body.is-map {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body.is-map .bg-layer {
+  display: none;                       /* 固定背景は出さない（キャンバスが、自分の背景をもつ） */
+}
+.map-view {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--color-bg-page);    /* #2B5B75 */
+  touch-action: none;                  /* 指の動きは、ページのスクロールでなく地図の移動に使う */
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.map-view img {
+  -webkit-user-drag: none;             /* 画像をつかんでも、ブラウザの「画像のドラッグ」にならない */
+}
+.map-view.is-dragging {
+  cursor: grabbing;
+}
+.map-view:focus-visible {
+  outline: 3px solid var(--color-on-bg);
+  outline-offset: -6px;
+}
+.map-canvas {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  transform-origin: 0 0;               /* 拡大・縮小（scale）は、左上を基準に。位置は JS が計算する */
+  will-change: transform;
+}
+.map-canvas.is-anim {
+  transition: transform 0.25s ease;    /* ＋ − ボタンのときだけ、なめらかに */
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-canvas.is-anim {
+    transition: none;
+  }
+}
+
+/* 背景：川を斜めに流し、飾りとキャラを散らす */
+.map-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.map-river {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  height: 40%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+}
+.map-deco,
+.map-chara {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: auto;
+  transform: translate(-50%, -50%) rotate(var(--deg));
+}
+/* キャラはふよふよ動く（「視差効果を減らす」設定の人には止める） */
+@media (prefers-reduced-motion: no-preference) {
+  .map-chara {
+    animation: kw-map-float 5.5s ease-in-out var(--delay) infinite alternate;
+    will-change: transform;
+  }
+}
+@keyframes kw-map-float {
+  from { transform: translate(-50%, calc(-50% - 8px)) rotate(calc(var(--deg) - 4deg)); }
+  to   { transform: translate(-50%, calc(-50% + 8px)) rotate(calc(var(--deg) + 4deg)); }
+}
+
+/* カード共通：位置は --x / --y（id から決まる）、高さは --h（mapLayout.js と同じ値）
+   文字の大きさ・太さ・色は、tokens.css の --fs-card-◯◯ など（トップの今日のイベント・おすすめと共通） */
+.map-card {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--card-w);
+  height: var(--h);
+  color: var(--card-text-color);
+  font-size: var(--fs-card-meta);
+}
+.map-card__open {
+  position: relative;                  /* 左上のキャラの基準 */
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: inherit;
+}
+.map-card__open:focus-visible,
+.map-card__insta:focus-visible {
+  outline: 3px solid var(--color-decor);
+  outline-offset: 2px;
+}
+/* 写真：白い太い枠。四隅とも角丸 */
+.map-card__photo {
+  display: block;
+  border: var(--card-frame-width) solid var(--map-card-frame);
+  border-radius: var(--card-photo-radius);
+  background: var(--map-card-frame);
+  overflow: hidden;
+}
+.map-card__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: calc(var(--card-photo-radius) - var(--card-frame-width) / 2);   /* 枠の内側の角も丸く（四角い角を残さない） */
+}
+
+/* 取材レポートのカード */
+.map-card--report .map-card__open {
+  gap: var(--card-gap);
+}
+.map-card__chara {
+  position: absolute;
+  top: -26px;
+  left: -10px;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+.map-card__chara img {
+  display: block;
+  height: auto;
+}
+/* 「みてね！」の吹き出し（左のキャラに向けて、しっぽ） */
+.map-card__bubble {
+  position: relative;
+  margin-bottom: var(--space-3);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--kw-white);
+  font-size: var(--fs-card-meta);
+  font-weight: var(--fw-card-meta);
+  line-height: 1.7;
+  white-space: nowrap;
+}
+.map-card__bubble::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  bottom: 6px;
+  border: 6px solid transparent;
+  border-right-color: var(--kw-white);
+  border-left: 0;
+}
+/* タイトルの白い帯：写真の枠とは別のかたまり（間に10px）。四隅とも角丸 */
+.map-card__band {
+  margin-top: calc(var(--card-photo-gap) - var(--card-gap));   /* 上の gap(8px) と合わせて、写真との間が10px */
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--card-photo-radius);
+  background: var(--map-card-frame);
+  font-size: var(--fs-card-heading);
+  font-weight: var(--fw-card-heading);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.map-card__facility {
+  align-self: flex-start;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--card-label-bg);
+  font-size: var(--fs-card-meta);
+  font-weight: var(--fw-card-meta);
+  line-height: 1.7;
+}
+.map-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  max-height: 26px;                    /* 1行だけ。入りきらないものは隠す */
+  overflow: hidden;
+}
+.map-card__tags .tag {
+  background: var(--tag-age-bg);
+  border-color: transparent;
+  color: var(--tag-text);
+  font-size: var(--fs-card-meta);
+  font-weight: var(--fw-card-meta);
+}
+
+/* 協力者のカード：白い角丸の板に、太い #4C94A7 の枠 */
+.map-card--sponsor {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: var(--map-card-border-width) solid var(--map-card-border);
+  border-radius: var(--map-card-radius);
+}
+.map-card--sponsor .map-card__open {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  gap: 0;
+  overflow: hidden;
+}
+.map-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+}
+.map-card__logo {
+  flex: none;
+  border-radius: var(--radius-sm);
+}
+.map-card__name {
+  font-size: var(--fs-card-heading);
+  font-weight: var(--fw-card-heading);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.map-card__rule {
+  display: block;
+  margin: var(--card-gap) 0;
+  border-top: 2px dotted var(--map-dotted);   /* 水色の点線 */
+}
+.map-card__photo--plain {
+  border: 0;
+  border-radius: var(--radius-md);
+}
+.map-card__photo--plain img {
+  border-radius: var(--radius-md);
+}
+.map-card__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;                     /* 3行まで */
+  line-clamp: 3;
+  overflow: hidden;
+  margin-top: var(--card-gap);
+  font-size: var(--fs-card-desc);
+  font-weight: var(--fw-card-desc);
+  line-height: var(--lh-card-desc);
+}
+.map-card__insta {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  color: var(--color-primary);
+  font-size: var(--fs-card-meta);
+  font-weight: var(--fw-card-meta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* 広告のしるし「PR」：カードの右上の角に、少し外にはみ出して置く（名前にかぶらない） */
+.map-card--sponsor .pr-badge {
+  z-index: 1;
+  top: -14px;
+  right: -10px;
+}
+
+/* 「一覧で見る」ボタン：画面の下に固定（片手で押しやすい）。白い丸いボタン、文字は #1E4558 */
+.map-toggle {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  transform: translateX(-50%);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-5);
+  border: var(--border-item) solid var(--kw-blue);
+  border-radius: var(--radius-pill);
+  background: var(--kw-white);
+  color: var(--kw-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.map-toggle:focus-visible {
+  outline: 3px solid var(--color-decor);
+  outline-offset: 2px;
+}
+
+/* 拡大・縮小のボタン：画面の右下。白い丸、#1E4558 のアイコン。押せる大きさは44px以上 */
+.map-controls {
+  position: fixed;
+  right: var(--space-3);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.map-controls button {
+  display: grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border: var(--border-item) solid var(--kw-blue);
+  border-radius: 50%;
+  background: var(--kw-white);
+  color: var(--kw-text);
+  cursor: pointer;
+}
+.map-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.map-controls button:focus-visible {
+  outline: 3px solid var(--color-decor);
+  outline-offset: 2px;
+}
+.map-controls svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 一覧表示：同じカードを縦に並べる（地図の背景・飾りは出さない）。この中は、縦にスクロールできる */
+.map-view.is-list {
+  overflow-y: auto;
+  touch-action: pan-y;
+  cursor: auto;
+  overscroll-behavior: contain;
+}
+.map-view.is-list .map-canvas {
+  width: auto;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: calc(var(--topbar-height) + var(--space-5)) var(--page-gutter) calc(var(--tap-min) + var(--space-8));
+  transform: none !important;
+}
+.map-view.is-list .map-bg {
+  display: none;
+}
+.map-view.is-list .map-card {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: min(100%, 320px);
+  height: auto;                        /* 幅が広いので、高さは中身に合わせる */
+  flex: none;
+}
+.map-view.is-list .map-card__open {
+  height: auto;
+}
+.map-view.is-list .map-card--sponsor .map-card__open {
+  flex: none;
+}
+.map-view.is-list .map-controls {
+  display: none;
+}
+.map-view.is-list .map-card__tags {
+  max-height: none;
 }

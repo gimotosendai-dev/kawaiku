@@ -12,6 +12,8 @@
 
 // JSONファイルを読み込む（Vite が JSON をそのまま JavaScript のデータにしてくれる）
 import facilitiesJson from '../../data/facilities.json';
+import sponsorsJson from '../../data/sponsors.json';
+import reportsJson from '../../data/reports.json';
 
 // 月ごとのファイルをまとめて読み込む。
 // data/ に events_2027-01.json や notices_2027-01.json を追加するだけで、
@@ -83,4 +85,23 @@ export async function getNewsletters() {
 /** おたよりを1つ取り出す（見つからなければ null） */
 export async function getNewsletterById(id) {
   return allNewsletters.find((n) => n.id === id) ?? null;
+}
+
+/**
+ * 協力者（協賛）の一覧
+ * today（「2026-12-03」の形）が掲載期間（start_date〜end_date）に入っているものだけ返す。
+ * 期間の外のものは、どこにも表示しない。placement を渡すと、その掲載場所（footer / pr_area / map）のものだけに絞る。
+ */
+export async function getSponsors(today, placement = null) {
+  return sponsorsJson.sponsors.filter(
+    (s) =>
+      (!s.start_date || s.start_date <= today) &&
+      (!s.end_date || today <= s.end_date) &&
+      (!placement || s.placements.includes(placement)),
+  );
+}
+
+/** 取材レポートの一覧（あそびの地図で使う） */
+export async function getReports() {
+  return reportsJson.reports;
 }

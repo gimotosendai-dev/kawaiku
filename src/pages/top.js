@@ -9,6 +9,7 @@ import {
   getNotices,
   getClosures,
   getNewsletters,
+  getSponsors,
 } from '../data/index.js';
 import {
   getToday,
@@ -22,7 +23,9 @@ import {
 import { esc, telHref } from '../utils/format.js';
 import { renderEventCard, renderSlideCard } from '../components/eventCard.js';
 import { renderSection } from '../components/section.js';
-import { FOOTER_LINKS, SITE_NOTE } from '../components/footerLinks.js';
+import { renderFooter } from '../components/footer.js';
+import { renderPostCard } from '../components/sponsorCard.js';
+import { setDetails, sponsorDetail, setupDetailCards } from '../components/detailModal.js';
 
 // ===== 表示の決まり（数字を変えれば表示が変わる） =====
 // 「近日」とする日数（明日から何日先まで）
@@ -36,13 +39,16 @@ export async function renderTop() {
   const today = getToday();
 
   // データをまとめて読み込む（Promise.all は「全部そろうまで待つ」）
-  const [events, facilities, notices, closures, newsletters] = await Promise.all([
+  const [events, facilities, notices, closures, newsletters, prSponsors] = await Promise.all([
     getEvents(),
     getFacilities(),
     getNotices(),
     getClosures(),
     getNewsletters(),
+    getSponsors(today, 'pr_area'), // 掲載期間内で、PR枠に出す協力者
   ]);
+  setDetails(prSponsors.map(sponsorDetail)); // カードを押したときの詳細（モーダル）で使う
+  const footer = await renderFooter();
 
   // 施設IDから施設を探しやすくする対応表（{ sukusuku: {...}, ... }）
   const facilityMap = Object.fromEntries(facilities.map((f) => [f.id, f]));
@@ -52,11 +58,12 @@ export async function renderTop() {
     ${renderHeader(today)}
     ${renderClosureBand(closures, facilityMap, today)}
     ${renderTodayEvents(events, facilityMap, today)}
+    ${renderRecommended(prSponsors)}
     ${renderUpcomingEvents(events, facilityMap, today)}
     ${renderNotices(notices, facilityMap, today)}
     ${renderNewsletters(newsletters, facilityMap, today)}
     ${renderFacilityList(facilities)}
-    ${renderFooter()}
+    ${footer}
   `;
 }
 
@@ -66,6 +73,7 @@ export async function renderTop() {
  */
 export function setupTop() {
   document.querySelectorAll('[data-slider]').forEach(setupSlider);
+  setupDetailCards(); // 「おすすめ」のカードを押したら、協力者の詳細を開く
 
   // 「近日のイベントを見る →」のようなリンク：同じ画面の中の該当セクションまでスクロールする
   document.querySelectorAll('[data-scroll-to]').forEach((link) => {
@@ -161,10 +169,15 @@ function renderCardGrid(events, facilityMap, id = '') {
  */
 function renderSlider(events, facilityMap) {
   const cards = events.map((e) => renderSlideCard(e, facilityMap[e.facility_id])).join('');
+  return renderSliderHtml(cards, '今日のイベント');
+}
+
+/** 横スライドの枠（今日のイベントと、おすすめで共通）。cards はカードのHTML */
+function renderSliderHtml(cards, label) {
   return `
     <div class="slider" data-slider>
       <button type="button" class="slider__btn slider__btn--prev" data-slider-prev aria-label="前へ"></button>
-      <div class="slider__track" tabindex="0" role="region" aria-label="今日のイベント（横にスライドできます）">${cards}</div>
+      <div class="slider__track" tabindex="0" role="region" aria-label="${label}（横にスライドできます）">${cards}</div>
       <button type="button" class="slider__btn slider__btn--next" data-slider-next aria-label="次へ"></button>
     </div>`;
 }
@@ -193,6 +206,22 @@ function renderTodayEvents(events, facilityMap, today) {
     body,
   });
   return section + (list.length === 0 ? '' : renderSeeAll('#/events?date=today'));
+}
+
+// ③' おすすめ（PR枠）：今日のイベントの下。協力者の記事を、同じ形の横スライドで並べる。
+// 広告は1画面に1か所まで。トップの広告枠はここだけ
+function renderRecommended(sponsors) {
+  const cards = sponsors.flatMap((s) => (s.posts ?? []).map((p) => renderPostCard(p, s))).join('');
+  if (!cards) return ''; // 記事がなければ、見出しごと出さない
+  return renderSection({
+    id: 'sec-recommended',
+    color: 'recommend',
+    icon: 'menu_introduce.svg',
+    title: 'おすすめ',
+    collapsible: false,
+    framed: false,
+    body: renderSliderHtml(cards, 'おすすめ'),
+  });
 }
 
 // ④ 近日のイベント（2列のカード）
@@ -342,13 +371,3 @@ function renderFacilityList(facilities) {
   });
 }
 
-// ⑧ フッター（各ページはステップ4以降で作る）
-function renderFooter() {
-  const links = FOOTER_LINKS.map((l) => `<a href="${l.href}">${l.label}</a>`).join('');
-  return `
-    <footer class="site-footer">
-      ${links}
-      <p class="note">${SITE_NOTE}</p>
-    </footer>
-  `;
-}

@@ -19,6 +19,15 @@
   --kw-closed: #4a4f57;         /* 休みの曜日 */
   --kw-white: #ffffff;          /* 箱の中 */
 
+  /* 固定ページ（よくある質問など）：背景は単色、板は白い角丸に太い青の枠、四隅に飾り */
+  --color-bg-plain: var(--kw-blue-pale);   /* 固定ページだけの背景（#E5F3F2 の単色）。濃い背景の上の「白い文字」は、ここでは --kw-text（#1E4558）に切り替える */
+  --page-board-border: 8px;                /* 板の太い枠（色は --kw-blue = #4C94A7） */
+  --page-deco-size: 90px;                  /* 四隅の飾りの幅（スマホ）。パソコンは下で 160px */
+  --page-deco-out: 14px;                   /* 飾りを、板の角から外へはみ出させる量（角に少し重ねる） */
+  --page-deco-gap: 12px;                   /* 飾りと文字のあいだの、最低限のすき間 */
+  --fs-page-body: 16px;                    /* 固定ページの本文 */
+  --lh-page-body: 1.8;                     /* 固定ページの行間 */
+
   /* 基本の色（上の --kw-◯◯ を、役割の名前でつけ直したもの） */
   --color-bg-page: var(--kw-navy);        /* ページ全体の固定の背景（濃い青 #2B5B75）。川と四隅の絵の下地 */
   --heading-bg: var(--kw-white);          /* セクション見出しのラベルの背景。濃い背景の上では白（白い板の中では main.css の .box で薄い水色に切り替える） */
@@ -72,9 +81,34 @@
   --slide-tab-radius: 18px;                 /* タブの左下の角（写真に食い込む形） */
   --slide-tag-bg: var(--kw-blue-pale);      /* 施設名のラベル・ふつうのタグの地（#E5F3F2） */
   --slide-card-width: 80%;                  /* スマホ：次のカードが少し見える幅 */
-  --fs-slide-title: 18px;                   /* イベント名（パソコン。スマホは下で 14px） */
+  --fs-slide-title: var(--fs-card-heading); /* イベント名・協力者の名前：地図のカードと同じ設定 */
   --fs-slide-date: 14px;                    /* タブの日付 */
   --fs-slide-time: 24px;                    /* タブの時間（日付より大きく。スマホは下で 20px） */
+
+  /* 協力者（協賛）：PRの丸バッジ・フッターの一覧・詳細モーダル */
+  --pr-badge-bg: var(--kw-orange);          /* 「PR」の黄色い丸（#F1C05D） */
+  --pr-badge-text: var(--kw-text);          /* その文字（#1E4558） */
+  --pr-badge-size: 40px;
+  --fs-footer-sponsor: 14px;                /* フッターの協賛の名前・見出し */
+  --footer-sponsor-logo-h: 32px;            /* フッターのロゴの高さ（32〜40px） */
+  --sponsor-modal-radius: 24px;
+  --sponsor-modal-max: 520px;
+
+  /* カードの文字（あそびの地図・トップの今日のイベント・おすすめで共通。同じ役割の文字は、同じ設定にする） */
+  --fs-card-heading: 18px;      --fw-card-heading: 700;   /* タイトル（イベント名・協力者の名前）。スマホは下で 16px */
+  --fs-card-desc: 15px;         --fw-card-desc: 500;      /* 紹介文。スマホは下で 14px */
+  --lh-card-desc: 1.6;
+  --fs-card-meta: 14px;         --fw-card-meta: 700;      /* 施設名・タグ・「みてね！」・Instagram のリンク */
+  --card-text-color: var(--kw-text);                      /* カードの文字の色（#1E4558） */
+  --card-gap: 8px;              /* タイトル・施設名・タグの間 */
+  --card-photo-gap: 10px;       /* 写真の白い枠と、タイトルの白い帯の間 */
+
+  /* あそびの地図 */
+  --map-card-radius: 20px;
+  --map-card-frame: var(--kw-white);        /* レポートカードの写真の枠・帯 */
+  --map-dotted: var(--kw-blue-light);       /* 点線（水色） */
+  --map-card-border: var(--kw-blue);        /* 協力者カードの太い枠（#4C94A7） */
+  --map-card-border-width: 6px;
 
   /* メニュー（右側に出るパネル） */
   --menu-backdrop: rgb(43 91 117 / 60%);    /* 後ろを暗くする色（#2B5B75 の不透明度60%） */
@@ -153,6 +187,8 @@
   :root {
     --page-gutter: var(--space-5);
     --slide-card-width: 320px;   /* パソコンのスライドのカードの幅 */
+    --page-deco-size: 160px;     /* 固定ページの四隅の飾り */
+    --page-deco-out: 24px;
     --menu-panel-width: clamp(360px, 33.333vw, 480px);   /* メニューのパネル：右側1/3（360〜480px） */
   }
 }
@@ -163,7 +199,8 @@
     --fs-title: 22px;     /* ページの見出し */
     --fs-heading: 19px;   /* セクションの見出し */
     --fs-card-name: 14px; /* イベント名（太さは700のまま） */
-    --fs-slide-title: 14px; /* 今日のイベントのカードの、イベント名 */
+    --fs-card-heading: 16px; /* カードのタイトル（地図・今日のイベント・おすすめ） */
+    --fs-card-desc: 14px;    /* カードの紹介文 */
     --fs-slide-time: 20px;  /* 今日のイベントのカードの、時間 */
     --fs-card-label: 14px; /* カードのラベルとタグ */
     --card-frame-width: 4px; /* 写真を囲む白い枠（パソコンは6px） */

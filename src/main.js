@@ -7,6 +7,8 @@
     #/facility/sukusuku → 支援センター詳細
     #/newsletter/nl001  → おたより
     #/notice/nt001      → お知らせ詳細
+    #/map          → あそびの地図
+    #/faq #/contact #/terms #/privacy #/notes → 固定ページ（背景は単色）
   「#」より後ろが変わってもページの再読み込みは起きないので、切り替えが速い。
 */
 import { renderTop, setupTop } from './pages/top.js';
@@ -15,6 +17,8 @@ import { renderEvents, setupEvents } from './pages/events.js';
 import { renderFacility } from './pages/facility.js';
 import { renderNewsletter } from './pages/newsletter.js';
 import { renderNotice } from './pages/notice.js';
+import { renderMap, setupMap } from './pages/map.js';
+import { staticPage, setupStaticPage } from './pages/staticPage.js';
 import { renderNotFound } from './pages/not-found.js';
 import { mountMenu, scrollToPendingTarget } from './components/menu.js';
 import { setupUpdateBanner } from './components/updateBanner.js';
@@ -33,6 +37,14 @@ const routes = [
   { path: '/facility/:id', render: renderFacility },
   { path: '/newsletter/:id', render: renderNewsletter },
   { path: '/notice/:id', render: renderNotice },
+  // あそびの地図（map: true は、ページ全体をスクロールさせない画面）
+  { path: '/map', render: renderMap, setup: setupMap, map: true },
+  // 固定ページ（plain: true は、背景を単色にする画面）
+  { path: '/faq', render: staticPage('faq'), setup: setupStaticPage, plain: true },
+  { path: '/contact', render: staticPage('contact'), setup: setupStaticPage, plain: true },
+  { path: '/terms', render: staticPage('terms'), setup: setupStaticPage, plain: true },
+  { path: '/privacy', render: staticPage('privacy'), setup: setupStaticPage, plain: true },
+  { path: '/notes', render: staticPage('notes'), setup: setupStaticPage, plain: true },
 ];
 
 /**
@@ -56,6 +68,15 @@ function matchRoute(routePath, currentPath) {
   return params;
 }
 
+/** 画面の種類に合わせて、body に目印をつけ外しする。ブラウザの上部の色も合わせる
+    is-plain：背景を単色にする固定ページ／is-map：ページ全体をスクロールさせないあそびの地図 */
+function setMode(route) {
+  const plain = !!route?.plain;
+  document.body.classList.toggle('is-plain', plain);
+  document.body.classList.toggle('is-map', !!route?.map);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', plain ? '#E5F3F2' : '#2B5B75');
+}
+
 /** 今のURLに合わせて画面を描き直す */
 async function router() {
   // 「#/event/ev001」→「/event/ev001」。「#」がなければトップ扱い
@@ -67,6 +88,7 @@ async function router() {
   for (const route of routes) {
     const params = matchRoute(route.path, path);
     if (params) {
+      setMode(route);
       app.innerHTML = await route.render(params, query);
       route.setup?.(params, query); // setup がある画面だけ実行する
       window.scrollTo(0, 0); // 画面が変わったら一番上から表示
@@ -74,6 +96,7 @@ async function router() {
       return;
     }
   }
+  setMode(null);
   app.innerHTML = renderNotFound();
 }
 
