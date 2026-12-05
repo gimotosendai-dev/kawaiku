@@ -82,8 +82,10 @@ function renderMobileParts() {
     <div class="menu" id="site-menu" role="dialog" aria-modal="true" aria-label="メニュー">
       <div class="menu__backdrop" id="menu-backdrop"></div>
       <div class="menu-panel" id="menu-panel" tabindex="-1">
-        <button type="button" class="menu__close" id="menu-close" aria-label="メニューを閉じる"></button>
-        <div class="menu-panel__scroll">${renderMenuBody()}</div>
+        <div class="menu-panel__scroll">
+          ${renderMenuBody()}
+          <button type="button" class="menu__close" id="menu-close" aria-label="メニューを閉じる"></button>
+        </div>
       </div>
     </div>`;
 }

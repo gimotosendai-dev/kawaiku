@@ -1897,11 +1897,10 @@ body.is-modal-open {
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(88%, 360px);
+  left: 0;                             /* 画面全体を覆う */
   background: var(--menu-panel-bg);
-  border-radius: var(--menu-panel-radius) 0 0 var(--menu-panel-radius);
   opacity: 0;
-  transform: translateX(40px);
+  transform: translateY(-16px);
   transition: transform 0.25s ease, opacity 0.25s ease;
   outline: none;
 }
@@ -1918,15 +1917,17 @@ body.is-modal-open {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  max-width: 480px;                    /* 広い画面でも、中身は中央に寄せて読みやすく */
+  margin-inline: auto;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-/* 閉じるボタン：パネルの左上の外に、#2C5B75 の丸と白い ×（48px） */
+/* 閉じるボタン：メニューの一番下に、#2C5B75 の丸と白い ×（48px）を中央に置く */
 .menu__close {
-  position: absolute;
-  top: var(--space-3);
-  left: calc(var(--tap-icon) * -1 - var(--space-2));
+  position: relative;
+  flex: none;
+  margin: auto auto 0;                 /* 中身が短いときも、いちばん下に寄せる */
   width: var(--tap-icon);
   height: var(--tap-icon);
   padding: 0;
@@ -1951,6 +1952,20 @@ body.is-modal-open {
 .menu__close:focus-visible {
   outline: 3px solid var(--kw-text);
   outline-offset: 2px;
+}
+/* モーダルの中は、全体を少し詰める */
+.menu-panel .menu-item {
+  min-height: 44px;
+  padding: var(--space-1);
+}
+.menu-panel .menu-divider {
+  margin: var(--space-2) 0;
+}
+.menu-panel .menu-login {
+  margin-bottom: var(--space-3);
+}
+.menu-panel .menu-nav {
+  margin-bottom: var(--space-2);
 }
 body.is-menu-open {
   overflow: hidden;
