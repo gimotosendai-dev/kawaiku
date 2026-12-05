@@ -57,8 +57,24 @@ body {
     top: 0;
     height: 100vh;
     overflow-y: auto;
-    padding: var(--space-5) var(--space-3);
+    padding: var(--space-4) var(--space-3);
     background: var(--kw-offwhite);          /* 中央（ベージュ）との区切りは、背景の色の違いで表す */
+    scrollbar-width: thin;                   /* 画面が低くて全部は入らないとき、下にもあることが分かるよう、細いスクロールバーを見せる */
+    scrollbar-color: var(--kw-blue-light) transparent;
+  }
+  /* 右のメニューは、スマホのモーダルと同じく詰めて、できるだけ1画面に収める（押せる高さは44px以上） */
+  .side-right .menu-item {
+    min-height: 44px;
+    padding: var(--space-1);
+  }
+  .side-right .menu-divider {
+    margin: var(--space-2) 0;
+  }
+  .side-right .menu-logo {
+    margin-bottom: var(--space-3);
+  }
+  .side-right .menu-login {
+    margin-bottom: var(--space-3);
   }
   .menu-toggle {
     display: none;                       /* 右にメニューが出ているので、中央上部のメニューボタンは出さない */
@@ -2905,7 +2921,8 @@ a.menu-item:focus-visible {
 }
 /* 関連サービスのカード（フォルダ型の枠に合わせる）。黄色は使わない */
 .related-title {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-6);                 /* 見出しから最初のカードまで32px（ほかのセクションと同じ） */
+  text-align: center;
   font-size: var(--fs-card-title);
   font-weight: 700;
   color: var(--kw-text);

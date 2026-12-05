@@ -68,9 +68,10 @@ export async function renderTop() {
     ${renderNewsletters(newsletters, facilityMap, today)}
     ${renderDivider()}
     ${renderCenters(facilities)}
+    ${renderRelated(services)}
     ${renderWave(BG_PAGE, BG_SUPPORTERS)}
     ${renderSupporters(supporters)}
-    ${renderRelated(services)}
+    ${renderWave(BG_SUPPORTERS, BG_USING)}
     ${renderUsing()}
   `;
 }
@@ -370,9 +371,9 @@ function renderSupporters(sponsors) {
   );
 }
 
-// 関連サービス（保育ナビなど）：「ご利用にあたって」の上。url が空のサービスは、data/index.js で除かれる
+// 関連サービス（保育ナビなど）：支援センター一覧の最後のカードの下（協賛の帯の上）。ほかのベージュのセクションと同じく、点線で区切る。url が空のサービスは、data/index.js で除かれる
 function renderRelated(services) {
-  if (!services.length) return renderWave(BG_SUPPORTERS, BG_USING);
+  if (!services.length) return '';
   const cards = services
     .map((s) => {
       const label = `${s.name}（外部サイト・新しいタブで開きます）`;
@@ -391,13 +392,13 @@ function renderRelated(services) {
         </li>`;
     })
     .join('');
-  return `${renderWave(BG_SUPPORTERS, BG_PAGE)}${sec(
+  return `${renderDivider()}${sec(
     'sec-related',
     BG_PAGE,
     `<h2 class="related-title">関連サービス</h2>
      <ul class="one-col">${cards}</ul>
      <p class="related-note">外部サイトに移動します。保育ナビの内容は、保育ナビの運営ページをご確認ください。</p>`,
-  )}${renderWave(BG_PAGE, BG_USING)}`;
+  )}`;
 }
 
 // ⑩ カワイクのご利用にあたって：背景は #2C5B75。規約などのボタン（白い枠線・アイコン付き）
