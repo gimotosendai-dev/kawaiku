@@ -2420,6 +2420,22 @@ a.menu-item:focus-visible {
   height: calc(var(--hero-h) - 16px - var(--space-5) * 2);   /* 写真（枠の内側）の高さから、上下24pxずつ引く */
   width: auto;
 }
+/* 読み込まれたら、少し上から、すっと落ちてくるようにフェードイン（動きを減らす設定のときは、そのまま表示） */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__copy {
+    animation: hero-copy-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+  }
+}
+@keyframes hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);   /* 今の位置より24px上から */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 /* 写真の周りの飾り（モックと同じ位置） */
 .hero__deco {
   position: absolute;
