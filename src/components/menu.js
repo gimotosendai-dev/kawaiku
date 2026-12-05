@@ -15,7 +15,7 @@ let pendingTarget = null;
 const MAIN_ITEMS = [
   { label: '今日のイベント', target: 'sec-today', main: true },
   { label: 'イベントをさがす', href: '#/events', main: true, icon: 'icon-search' },
-  { label: 'インタビュー・おすすめ', target: 'sec-recommended', main: true },
+  { label: 'インタビュー・おすすめ', target: 'sec-recommended', main: true, icon: 'icon-star' },
 ];
 const SECTION_ITEMS = [
   { label: '支援センター一覧', target: 'sec-facilities', icon: 'icon-building' },
