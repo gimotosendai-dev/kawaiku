@@ -7,7 +7,7 @@
     #/facility/sukusuku → 支援センター詳細
     #/newsletter/nl001  → おたより
     #/notice/nt001      → お知らせ詳細
-    #/map          → あそびの地図
+    #/map          → なくなった画面。トップへ移す
     #/faq #/contact #/terms #/privacy #/notes → 固定ページ（背景は単色）
   「#」より後ろが変わってもページの再読み込みは起きないので、切り替えが速い。
 */
@@ -17,12 +17,12 @@ import { renderEvents, setupEvents } from './pages/events.js';
 import { renderFacility } from './pages/facility.js';
 import { renderNewsletter } from './pages/newsletter.js';
 import { renderNotice } from './pages/notice.js';
-import { renderMap, setupMap } from './pages/map.js';
 import { staticPage, setupStaticPage } from './pages/staticPage.js';
 import { renderNotFound } from './pages/not-found.js';
 import { mountMenu, scrollToPendingTarget } from './components/menu.js';
 import { setupUpdateBanner } from './components/updateBanner.js';
-import { mountBackground } from './components/background.js';
+import { renderSideLists } from './components/sideLists.js';
+import { setupDetailCards } from './components/detailModal.js';
 
 // 画面を描く場所（index.html の <main id="app">）
 const app = document.getElementById('app');
@@ -37,14 +37,12 @@ const routes = [
   { path: '/facility/:id', render: renderFacility },
   { path: '/newsletter/:id', render: renderNewsletter },
   { path: '/notice/:id', render: renderNotice },
-  // あそびの地図（map: true は、ページ全体をスクロールさせない画面）
-  { path: '/map', render: renderMap, setup: setupMap, map: true },
-  // 固定ページ（plain: true は、背景を単色にする画面）
-  { path: '/faq', render: staticPage('faq'), setup: setupStaticPage, plain: true },
-  { path: '/contact', render: staticPage('contact'), setup: setupStaticPage, plain: true },
-  { path: '/terms', render: staticPage('terms'), setup: setupStaticPage, plain: true },
-  { path: '/privacy', render: staticPage('privacy'), setup: setupStaticPage, plain: true },
-  { path: '/notes', render: staticPage('notes'), setup: setupStaticPage, plain: true },
+  // 固定ページ
+  { path: '/faq', render: staticPage('faq'), setup: setupStaticPage },
+  { path: '/contact', render: staticPage('contact'), setup: setupStaticPage },
+  { path: '/terms', render: staticPage('terms'), setup: setupStaticPage },
+  { path: '/privacy', render: staticPage('privacy'), setup: setupStaticPage },
+  { path: '/notes', render: staticPage('notes'), setup: setupStaticPage },
 ];
 
 /**
@@ -68,27 +66,22 @@ function matchRoute(routePath, currentPath) {
   return params;
 }
 
-/** 画面の種類に合わせて、body に目印をつけ外しする。ブラウザの上部の色も合わせる
-    is-plain：背景を単色にする固定ページ／is-map：ページ全体をスクロールさせないあそびの地図 */
-function setMode(route) {
-  const plain = !!route?.plain;
-  document.body.classList.toggle('is-plain', plain);
-  document.body.classList.toggle('is-map', !!route?.map);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', plain ? '#E5F3F2' : '#2B5B75');
-}
-
 /** 今のURLに合わせて画面を描き直す */
 async function router() {
   // 「#/event/ev001」→「/event/ev001」。「#」がなければトップ扱い
   // 「?」より前が画面の場所、「?」より後ろは絞り込みなどの条件（#/events?age=8 など）
   const hash = location.hash.slice(1) || '/';
+  // あそびの地図はなくなったので、#/map に来た人はトップへ移す（履歴には残さない）
+  if (hash === '/map' || hash.startsWith('/map?')) {
+    location.replace('#/');
+    return;
+  }
   const [path, queryString = ''] = hash.split('?');
   const query = new URLSearchParams(queryString);
 
   for (const route of routes) {
     const params = matchRoute(route.path, path);
     if (params) {
-      setMode(route);
       app.innerHTML = await route.render(params, query);
       route.setup?.(params, query); // setup がある画面だけ実行する
       window.scrollTo(0, 0); // 画面が変わったら一番上から表示
@@ -96,13 +89,18 @@ async function router() {
       return;
     }
   }
-  setMode(null);
   app.innerHTML = renderNotFound();
 }
 
-// 背景の飾り（川・飾り・キャラ）とメニュー（全画面共通）を、最初に1回だけ入れる
-mountBackground();
+// メニュー（右のカラム・スマホのモーダル）を、最初に1回だけ入れる
 mountMenu();
+// 左のカラム（インタビューとPR）。データを読み込んでから入れる。失敗しても画面は動かす
+setupDetailCards();
+renderSideLists()
+  .then((html) => {
+    document.getElementById('side-left').innerHTML = html;
+  })
+  .catch((err) => console.error('左のカラムを描けませんでした', err));
 
 // 通信を預かる仕組み（Service Worker）を登録し、新しい版が出たときのお知らせを用意する
 setupUpdateBanner();

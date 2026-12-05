@@ -64,6 +64,11 @@ export function setDetails(list) {
   detailMap = Object.fromEntries(list.map((d) => [d.id, d]));
 }
 
+/** 詳細のデータを追加する（左のカラムなど、画面とは別に読み込む分。すでにあるものは上書き） */
+export function addDetails(list) {
+  Object.assign(detailMap, Object.fromEntries(list.map((d) => [d.id, d])));
+}
+
 /** モーダルの中身 */
 function renderContent(d) {
   const logo = d.logo_url ? `<img class="detail-modal__logo" src="${esc(d.logo_url)}" alt="" width="48" height="48" />` : '';
@@ -124,12 +129,19 @@ export function openDetailModal(d) {
   });
 }
 
-/** 画面の中の [data-detail-open] のカードに、モーダルを開く動きをつける */
+/**
+ * [data-detail-open] のカードを押したら、モーダルを開く。
+ * 画面が切り替わっても、左のカラムのように残るカードがあるので、
+ * 「ページ全体で押されたものを見る」方式（イベント委譲）にして、最初の1回だけ登録する。
+ */
+let delegated = false;
 export function setupDetailCards() {
-  document.querySelectorAll('[data-detail-open]').forEach((card) => {
-    card.addEventListener('click', () => {
-      const d = detailMap[card.dataset.detailOpen];
-      if (d) openDetailModal(d);
-    });
+  if (delegated) return;
+  delegated = true;
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest?.('[data-detail-open]');
+    if (!card) return;
+    const d = detailMap[card.dataset.detailOpen];
+    if (d) openDetailModal(d);
   });
 }

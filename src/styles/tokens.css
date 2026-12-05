@@ -1,151 +1,151 @@
 /*
-  デザインの変数（色・文字サイズ・角丸・余白）
+  デザインの変数（色・文字サイズ・角丸・余白）  ― 3分割デザイン版 ―
   デザインを変えるときは、このファイルだけを直す。
   他のCSSでは var(--color-text) のように変数を使い、色コードを直接書かない。
-  中身は docs/04_デザインルール.md の初期値。
+
+  色のルール
+  - 色の地（水色・青緑・ベージュ・黄）の上の文字は、すべて --kw-text（#1E4558）
+  - 白い文字は、--kw-navy（#2C5B75）以上に濃い面の上だけ
+  - 黄色（--kw-yellow）は「PR」の表示だけに使う。ほかのラベル・タグ・ボタンには使わない
 */
 :root {
-  /* ===== 川内川版の色（新パレット：public/design/v3/README.md） =====
-     変数の名前は前のままにして、色だけ入れ替えている（他のCSSは変えなくてよい） */
-  --kw-blue: #4c94a7;           /* 枠線・波・形・飾り（文字を載せない場所。白文字とは3.4で足りない） */
-  --kw-blue-strong: #367587;    /* 白い文字を載せる面（ボタン・ラベル・上部バー）。白文字とのコントラスト比 5.2 */
-  --kw-navy: #2b5b75;           /* 濃いアクセント。白文字とのコントラスト比 7.4 */
-  --kw-blue-light: #93cbd1;     /* 薄い面・タグの背景・波（明るい方）。上の文字は --kw-text（5.7） */
-  --kw-blue-pale: #e5f3f2;      /* ごく薄い背景 */
-  --kw-orange: #f1c05d;         /* アクセント・PR（名前は前のまま。色は黄色） */
-  --kw-green: #88bc66;          /* アクセント（少しだけ）。上の文字は --kw-text（4.6） */
+  /* ===== 基本のパレット ===== */
+  --kw-text: #1e4558;           /* 文字 */
+  --kw-navy: #2c5b75;           /* 濃い色（ボタン・丸・白い文字を載せる面） */
+  --kw-blue: #5f93a5;           /* 基本の青緑（枠線・飾り。文字は載せない） */
+  --kw-blue-light: #93cbd1;     /* 薄い水色（点線・タグ・見出しラベルの地） */
+  --kw-blue-pale: #e5f3f2;      /* ごく薄い水色 */
+  --kw-beige: #f4f0e8;          /* 中央と右の背景 */
+  --kw-white: #ffffff;          /* カードの面 */
+  --kw-left-bg: #b3d6d9;        /* 左の背景（薄い水色） */
+  --kw-left-grid: #c9e2e4;      /* 左の方眼の線（白っぽい） */
+  --kw-yellow: #e3b663;         /* 「PR」の表示だけ */
   --kw-pink-light: #f2b8c0;     /* 対象月齢のタグ */
-  --kw-text: #1e4558;           /* 薄い色（水色5.7・黄6.1・ピンク6.1・緑4.6）の上の文字すべて */
   --kw-closed: #4a4f57;         /* 休みの曜日 */
-  --kw-white: #ffffff;          /* 箱の中 */
 
-  /* 固定ページ（よくある質問など）：背景は単色、板は白い角丸に太い青の枠、四隅に飾り */
-  --color-bg-plain: var(--kw-blue-pale);   /* 固定ページだけの背景（#E5F3F2 の単色）。濃い背景の上の「白い文字」は、ここでは --kw-text（#1E4558）に切り替える */
-  --page-board-border: 8px;                /* 板の太い枠（色は --kw-blue = #4C94A7） */
-  --page-deco-size: 90px;                  /* 四隅の飾りの幅（スマホ）。パソコンは下で 160px */
-  --page-deco-out: 14px;                   /* 飾りを、板の角から外へはみ出させる量（角に少し重ねる） */
-  --page-deco-gap: 12px;                   /* 飾りと文字のあいだの、最低限のすき間 */
-  --fs-page-body: 16px;                    /* 固定ページの本文 */
-  --lh-page-body: 1.8;                     /* 固定ページの行間 */
+  /* ===== 3分割レイアウト ===== */
+  --col-center: 480px;          /* 中央（コンテンツ）の幅 */
+  --col-right: 300px;           /* 右（メニュー）の幅 */
+  --grid-size: 24px;            /* 左の方眼の間隔 */
+  --topbar-height: 64px;        /* 1023px以下の上部バーの高さ */
 
-  /* 基本の色（上の --kw-◯◯ を、役割の名前でつけ直したもの） */
-  --color-bg-page: var(--kw-navy);        /* ページ全体の固定の背景（濃い青 #2B5B75）。川と四隅の絵の下地 */
-  --heading-bg: var(--kw-white);          /* セクション見出しのラベルの背景。濃い背景の上では白（白い板の中では main.css の .box で薄い水色に切り替える） */
-  --heading-bg-on-board: var(--kw-blue-pale); /* 白い板の中のラベルの背景（#E5F3F2。板と同化しない） */
-  --color-on-bg: var(--kw-white);         /* 濃い背景の上に直接置く文字（見出し・パンくず・フッター）と、その枠線 */
-  --color-bg: var(--kw-blue-pale);        /* 薄い面の背景：メニューのモーダル・読み込み中の画面（濃い背景では読めないため別にしている） */
-  --color-surface: var(--kw-white);       /* カード・箱の中 */
-  --color-text: var(--kw-text);           /* 本文 */
-  --color-text-sub: var(--kw-text);       /* 補足文字（水色の帯の上でも4.5以上にするため、本文と同じ色） */
-  --color-text-meta: var(--kw-text);      /* 時間・日付 */
+  /* ===== 役割の名前 ===== */
+  --color-bg-page: var(--kw-beige);       /* ページ全体（中央・右） */
+  --color-bg-left: var(--kw-left-bg);     /* 左の背景 */
+  --color-bg: var(--kw-blue-pale);        /* 読み込み中の画面など、薄い面 */
+  --color-bg-plain: var(--kw-beige);      /* 固定ページの背景（中央と同じ） */
+  --color-surface: var(--kw-white);       /* カード・板の面 */
+  --color-text: var(--kw-text);
+  --color-text-sub: var(--kw-text);
+  --color-text-meta: var(--kw-text);
+  --color-on-bg: var(--kw-text);          /* ベージュの上に直接置く文字 */
   --color-border: var(--kw-blue-light);   /* 区切り線・薄い枠 */
   --color-line: var(--kw-blue-light);
-  --color-primary: var(--kw-blue-strong); /* メインのボタンの面・リンク文字 */
+  --color-primary: var(--kw-navy);        /* ボタンの面・リンク文字（白い文字が載る濃さ） */
   --color-primary-text: var(--kw-white);
-  --color-accent: var(--kw-orange);
-  --color-alert-bg: #fff1c9;              /* 臨時休所の帯（注意の色は青にしない） */
-  --color-alert-text: #7a5a00;
-
-  /* 枠線の色（青）。文字の色には使わない（白との比が3.4で足りないため。文字は --kw-blue-strong） */
+  --color-decor: var(--kw-blue);          /* 飾り・フォーカスの枠 */
+  --color-alert-bg: #fff1c9;              /* 臨時休所の帯（注意の色。PRではないので黄色は使わず、薄いクリーム） */
+  --color-alert-text: var(--kw-text);
   --color-section-line: var(--kw-blue);
 
-  /* 線の太さ（ぼかしのない影は使わない） */
-  --border-section: 6px;        /* 白い板（.board / .box）の太い枠 */
-  --board-border-color: var(--kw-white);  /* 白い板の枠の色（白。板が少し大きく見えるだけの見た目）。ほかの枠（カード写真・ボタンなど）は --color-section-line の青のまま */
-  --border-item: 2px;           /* カード・ボタン・タグの枠 */
+  /* 見出しのラベル：薄い水色の地に #1E4558 の文字 */
+  --heading-bg: var(--kw-blue-light);
+  --heading-bg-on-board: var(--kw-blue-pale);
+
+  /* 線の太さ・影（ぼかしのない影は使わない） */
+  --border-section: 2px;
+  --board-border-color: var(--kw-blue-light);
+  --border-item: 2px;
   --shadow-card: none;
 
-  /* 飾り */
-  --color-decor: var(--kw-orange);          /* 飾り用のオレンジ（文字には使わない） */
-
-  /* イベントカード（小さめ。濃い背景の上に直接並べる。写真と名前の帯は白い枠に一体） */
-  --card-frame: var(--kw-white);            /* 写真の太い枠と、名前の帯の色（白い板の中では青に切り替わる） */
-  --card-frame-width: 6px;
-  --card-radius: 18px;                      /* 枠の角丸 */
-  --card-photo-radius: 12px;                /* 写真の角丸 */
-  --card-label-bg: rgb(255 255 255 / 80%);  /* 半透明の白（不透明度80%）：日付・施設名のラベルと、ふつうのタグの地 */
-  --card-text: var(--kw-text);              /* カードの文字はすべて #1E4558 */
-  --event-photo-empty-bg: var(--kw-blue-pale); /* 写真がないときの地 */
-  --fs-card-name: 16px;                     /* 帯の中のイベント名 */
-  --fw-card-name: 700;                      /* イベント名の太さ */
-  --fs-card-label: 14px;                    /* ラベル（日付・施設名）とタグ */
-  --tag-age-bg: var(--kw-pink-light);       /* 対象月齢のタグ（#F2B8C0） */
-  --tag-reserve-bg: var(--kw-orange);       /* 要予約のタグ（#F1C05D） */
-  --tag-text: var(--kw-text);               /* タグの文字（#1E4558） */
+  /* ===== イベントカード（小さめ） ===== */
+  --card-frame: var(--kw-white);
+  --card-frame-width: 4px;
+  --card-radius: 18px;
+  --card-photo-radius: 12px;
+  --card-label-bg: var(--kw-blue-pale);
+  --card-text: var(--kw-text);
+  --event-photo-empty-bg: var(--kw-blue-pale);
+  --fs-card-name: 14px;
+  --fw-card-name: 700;
+  --fs-card-label: 14px;
+  --tag-age-bg: var(--kw-pink-light);
+  --tag-reserve-bg: var(--kw-blue-light);   /* 要予約：薄い水色（黄色はPR専用） */
+  --tag-text: var(--kw-text);
 
   /* 今日のイベント（横スライド）の白いカード */
   --slide-card-bg: var(--kw-white);
-  --slide-card-radius: 28px;
-  --slide-card-pad: 6px;                    /* 写真の外側の余白 */
-  --slide-photo-radius: 22px;
-  --slide-tab-radius: 18px;                 /* タブの左下の角（写真に食い込む形） */
-  --slide-tag-bg: var(--kw-blue-pale);      /* 施設名のラベル・ふつうのタグの地（#E5F3F2） */
-  --slide-card-width: 80%;                  /* スマホ：次のカードが少し見える幅 */
-  --fs-slide-title: var(--fs-card-heading); /* イベント名・協力者の名前：地図のカードと同じ設定 */
-  --fs-slide-date: 14px;                    /* タブの日付 */
-  --fs-slide-time: 24px;                    /* タブの時間（日付より大きく。スマホは下で 20px） */
+  --slide-card-radius: 24px;
+  --slide-card-pad: 6px;
+  --slide-photo-radius: 18px;
+  --slide-tab-radius: 18px;
+  --slide-tag-bg: var(--kw-blue-pale);
+  --slide-card-width: 78%;
+  --fs-slide-title: var(--fs-card-heading);
+  --fs-slide-date: 14px;
+  --fs-slide-time: 20px;
 
   /* 協力者（協賛）：PRの丸バッジ・フッターの一覧・詳細モーダル */
-  --pr-badge-bg: var(--kw-orange);          /* 「PR」の黄色い丸（#F1C05D） */
-  --pr-badge-text: var(--kw-text);          /* その文字（#1E4558） */
+  --pr-badge-bg: var(--kw-yellow);          /* 黄色はここ（PR）だけ */
+  --pr-badge-text: var(--kw-text);
   --pr-badge-size: 40px;
-  --fs-footer-sponsor: 14px;                /* フッターの協賛の名前・見出し */
-  --footer-sponsor-logo-h: 32px;            /* フッターのロゴの高さ（32〜40px） */
+  --fs-footer-sponsor: 14px;
+  --footer-sponsor-logo-h: 32px;
   --sponsor-modal-radius: 24px;
   --sponsor-modal-max: 520px;
 
-  /* カードの文字（あそびの地図・トップの今日のイベント・おすすめで共通。同じ役割の文字は、同じ設定にする） */
-  --fs-card-heading: 18px;      --fw-card-heading: 700;   /* タイトル（イベント名・協力者の名前）。スマホは下で 16px */
-  --fs-card-desc: 15px;         --fw-card-desc: 500;      /* 紹介文。スマホは下で 14px */
+  /* カードの文字 */
+  --fs-card-heading: 16px;      --fw-card-heading: 700;
+  --fs-card-desc: 14px;         --fw-card-desc: 500;
   --lh-card-desc: 1.6;
-  --fs-card-meta: 14px;         --fw-card-meta: 700;      /* 施設名・タグ・「みてね！」・Instagram のリンク */
-  --card-text-color: var(--kw-text);                      /* カードの文字の色（#1E4558） */
-  --card-gap: 8px;              /* タイトル・施設名・タグの間 */
-  --card-photo-gap: 10px;       /* 写真の白い枠と、タイトルの白い帯の間 */
+  --fs-card-meta: 14px;         --fw-card-meta: 700;
+  --card-text-color: var(--kw-text);
+  --card-gap: 8px;
+  --card-photo-gap: 10px;
 
-  /* あそびの地図 */
-  --map-card-radius: 20px;
-  --map-card-frame: var(--kw-white);        /* レポートカードの写真の枠・帯 */
-  --map-dotted: var(--kw-blue-light);       /* 点線（水色） */
-  --map-card-border: var(--kw-blue);        /* 協力者カードの太い枠（#4C94A7） */
-  --map-card-border-width: 6px;
+  /* 左のカラム（インタビュー・PR） */
+  --side-card-radius: 16px;
+  --side-card-bg: var(--kw-white);
+  --side-card-border: var(--kw-white);
 
-  /* メニュー（右側に出るパネル） */
-  --menu-backdrop: rgb(43 91 117 / 60%);    /* 後ろを暗くする色（#2B5B75 の不透明度60%） */
-  --menu-panel-bg: var(--kw-white);         /* パネルの背景（あとでフレーム SVG に差し替える部分） */
-  --menu-panel-radius: 32px;
-  --menu-gap: 24px;                         /* 画面の上下・右端から、パネルまでの距離 */
-  --menu-panel-width: 90%;                  /* スマホ・タブレット。パソコンは下で 1/3 */
-  --fs-menu-lg: 22px;                       /* 項目：大きめ */
-  --fs-menu-md: 18px;                       /* 項目：中くらい */
-  --fs-menu-sm: 16px;                       /* 項目：小さめ */
-  --fs-menu-xs: 14px;                       /* 項目：いちばん小さい */
+  /* メニュー（右のカラム／スマホのモーダル） */
+  --menu-backdrop: rgb(30 69 88 / 50%);     /* モーダルの後ろを暗くする色（#1E4558 の不透明度50%） */
+  --menu-panel-bg: var(--kw-beige);
+  --menu-panel-radius: 24px;
+  --menu-dotted: var(--kw-blue-light);      /* 項目の間の点線（#93CBD1） */
+  --menu-btn-border: var(--kw-navy);        /* ログインボタンの枠線（#2C5B75） */
+  --fs-menu: 16px;                          /* 上のグループ（今日のイベント〜お知らせ）の文字 */
+  --fs-menu-info: 14px;                     /* 下のグループ（よくある質問〜ご利用上の注意）の文字 */
+  --menu-item-height: 52px;
 
-  /* イベント詳細：読みやすい大きさ */
-  --fs-detail: 18px;
-  --fs-detail-title: 28px;
+  /* イベント詳細 */
+  --fs-detail: 16px;
+  --fs-detail-title: 24px;
 
-  /* 背景の素材は public/design/v4/。大きさと動きは main.css の「背景」の部分 */
   --tap-icon: 48px;             /* メニューを開く・閉じるボタンの大きさ */
 
-  /* ボタン（docs/design/button.png）：水色の面・青い枠・右に丸い矢印 */
+  /* ボタン：水色の面・青緑の枠・右に丸い矢印 */
   --btn-bg: var(--kw-blue-light);
   --btn-text: var(--kw-text);
   --btn-border: var(--kw-blue);
-  --btn-arrow-bg: var(--kw-blue-strong);
+  --btn-arrow-bg: var(--kw-navy);
   --btn-arrow-fg: var(--kw-white);
   --btn-arrow-size: 32px;
 
+  /* 固定ページ（よくある質問など）：ベージュの上に白い板 */
+  --page-board-border: 2px;
+  --fs-page-body: 15px;
+  --lh-page-body: 1.8;
+
   /* 文字 */
-  /* 数字用：Fredoka（日本語の文字は、下の --font-family に自動で切り替わる） */
   --font-num: "Fredoka", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
   --fw-num: 600;
   --font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
-  /* 文字の段階（全画面で共通。サイズ＝--fs-◯◯、太さ＝--fw-◯◯） */
-  --fs-title: 26px;      --fw-title: 700;      /* ページタイトル */
-  --fs-heading: 22px;    --fw-heading: 700;    /* セクション見出し */
-  --fs-card-title: 18px; --fw-card-title: 700; /* カード見出し */
-  --fs-body: 16px;       --fw-body: 500;       /* 本文（住所・電話・時間を含む） */
+  /* 文字の段階（本文の最小は14px） */
+  --fs-title: 24px;      --fw-title: 700;      /* ページタイトル */
+  --fs-heading: 19px;    --fw-heading: 700;    /* セクション見出し */
+  --fs-card-title: 16px; --fw-card-title: 700; /* カード見出し */
+  --fs-body: 16px;       --fw-body: 500;       /* 本文（入力欄が16px未満だとiPhoneで拡大されるため16px） */
   --fs-sub: 14px;        --fw-sub: 500;        /* 補足 */
   --fs-tag: 14px;        --fw-tag: 700;        /* タグ */
 
@@ -154,7 +154,6 @@
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-pill: 999px;
-  /* カードの基本：角丸20px・2pxの枠線 */
   --radius-card: 20px;
   --border-card: 2px solid var(--color-border);
 
@@ -168,41 +167,18 @@
   --space-7: 40px;
   --space-8: 48px;
 
-  /* スマホの上部バーの高さ */
-  --topbar-height: 56px;
-
-  /* 本文の最大幅。画面が広いとき、余った分を左右に半分ずつ余白にして、白い板を中央に置く */
-  --content-max: 960px;
-  --pad-x: max(var(--page-gutter), calc((100vw - var(--content-max)) / 2));
-
-  /* 本文の左右の余白の最小値（板の内側の余白にも使う） */
+  /* 本文の左右の余白 */
   --page-gutter: var(--space-4);
 
   /* 押せる場所の最小の高さ */
   --tap-min: 44px;
 }
 
-/* パソコン幅では、本文の左右の余白を少し広げる */
-@media (min-width: 1024px) {
-  :root {
-    --page-gutter: var(--space-5);
-    --slide-card-width: 320px;   /* パソコンのスライドのカードの幅 */
-    --page-deco-size: 160px;     /* 固定ページの四隅の飾り */
-    --page-deco-out: 24px;
-    --menu-panel-width: clamp(360px, 33.333vw, 480px);   /* メニューのパネル：右側1/3（360〜480px） */
-  }
-}
-
-/* スマホ（幅767px以下）：文字の大きさの変数を上書きする。本文と入力欄（--fs-body 16px）は、iPhone で入力欄を押しても拡大されないよう、そのまま */
+/* スマホ（幅767px以下）：文字を少し小さくする（14px未満にはしない） */
 @media (max-width: 767px) {
   :root {
-    --fs-title: 22px;     /* ページの見出し */
-    --fs-heading: 19px;   /* セクションの見出し */
-    --fs-card-name: 14px; /* イベント名（太さは700のまま） */
-    --fs-card-heading: 16px; /* カードのタイトル（地図・今日のイベント・おすすめ） */
-    --fs-card-desc: 14px;    /* カードの紹介文 */
-    --fs-slide-time: 20px;  /* 今日のイベントのカードの、時間 */
-    --fs-card-label: 14px; /* カードのラベルとタグ */
-    --card-frame-width: 4px; /* 写真を囲む白い枠（パソコンは6px） */
+    --fs-title: 22px;
+    --fs-heading: 18px;
+    --fs-slide-time: 18px;
   }
 }
