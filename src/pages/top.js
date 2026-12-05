@@ -12,6 +12,7 @@ import { formatOpenDays } from '../utils/date.js';
 import { safeUrl, externalLinkAttrs } from '../utils/sponsor.js';
 import { renderTodayCard, renderSpotCard, renderWideCard, renderFolderTab } from '../components/cards.js';
 import { setupMotion } from '../components/motion.js';
+import { setupBackdrops } from '../components/backdrop.js';
 import { setupFolders } from '../components/folder.js';
 import { renderSectionHead } from '../components/sectionHead.js';
 import { renderWave } from '../components/wave.js';
@@ -76,6 +77,7 @@ export async function renderTop() {
 /** 画面を描いたあとに動かす処理 */
 export function setupTop() {
   document.querySelectorAll('[data-slider]').forEach(setupSlider);
+  setupBackdrops(setupMotion);   // 背景の飾りを置いてから、ゆらゆらの設定を付ける（置き直すたびに付け直す）
   setupMotion();
   setupFolders();
   document.querySelectorAll('[data-scroll-to]').forEach((link) => {
