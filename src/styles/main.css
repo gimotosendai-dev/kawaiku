@@ -93,7 +93,8 @@ body {
 
 /* 本文（中央のカラムの中身）。幅は中央のカラム（.center）が決める */
 .app {
-  padding: var(--space-4) var(--page-gutter) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  /* 上は、上部バーの波（高さ28px）が重なる分もあける */
+  padding: calc(var(--wave-h) + var(--space-4)) var(--page-gutter) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
 }
 
 /* 1023px以下は上部バーに隠れないよう、画面内のジャンプ（セクションへの移動）の位置をずらす */
