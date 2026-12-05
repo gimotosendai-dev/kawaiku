@@ -24,6 +24,7 @@ import { setupUpdateBanner } from './components/updateBanner.js';
 import { renderSideLists } from './components/sideLists.js';
 import { setupDetailCards } from './components/detailModal.js';
 import { setupWaves } from './components/wave.js';
+import { setupSideMarquee } from './components/sideMarquee.js';
 
 // 画面を描く場所（index.html の <main id="app">）
 const app = document.getElementById('app');
@@ -102,6 +103,7 @@ setupDetailCards();
 renderSideLists()
   .then((html) => {
     document.getElementById('side-left').innerHTML = html;
+    setupSideMarquee(); // 1280px以上で、列ごとにゆっくり流す
   })
   .catch((err) => console.error('左のカラムを描けませんでした', err));
 

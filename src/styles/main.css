@@ -2177,14 +2177,102 @@ a.menu-item:focus-visible {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-/* 左のカラム：1280px以上は2列、1800px以上は3列（1279px以下は左のカラムを出さない）。動かない一覧 */
-.side-left .side-block__list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* 左のカラム：1280px以上は2列、1800px以上は3列（1279px以下は左のカラムを出さない）。
+   sideMarquee.js が、カードを列に配る（--cols が列の数）。流れない条件のときは、列に分けただけの動かない一覧 */
+.side-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
-@media (min-width: 1800px) {
-  .side-left .side-block__list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.side-block__head .side-block__title {
+  margin: 0;
+}
+.side-cols {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+.side-col__track,
+.side-col__set {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* 一時停止ボタン（押せる高さ44px以上）。押すと aria-pressed が true になり、再生のマークになる */
+.side-pause {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  font-family: inherit;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  color: var(--kw-white);
+  background: var(--kw-navy);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.side-pause[hidden] {
+  display: none;
+}
+.side-pause:focus-visible {
+  outline: 3px solid var(--kw-text);
+  outline-offset: 2px;
+}
+.side-pause__icon {
+  width: 12px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(0 0, 33% 0, 33% 100%, 0 100%, 0 0, 66% 0, 100% 0, 100% 100%, 66% 100%, 66% 0);   /* 二本線（一時停止） */
+}
+.side-pause[aria-pressed="true"] .side-pause__icon {
+  clip-path: polygon(0 0, 100% 50%, 0 100%);   /* 右向きの三角（再生） */
+}
+/* 流れる動き：1280px以上で、動きを減らす設定ではないときだけ（コピーの組も、そのときだけ作られる） */
+.side-block.is-marquee .side-cols {
+  height: calc(100vh - var(--space-5) * 2 - var(--tap-min) - var(--space-3));   /* 見出しの行を引いた、画面いっぱいの高さ */
+  overflow: hidden;
+  /* 上下の端は、すっと消える */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+.side-block.is-marquee .side-col {
+  overflow: hidden;
+  height: 100%;
+}
+.side-block.is-marquee .side-col__set {
+  padding-bottom: var(--space-3);     /* 2組目とのすき間も同じ幅にして、つなぎ目をそろえる */
+}
+.side-block.is-marquee .side-col__track {
+  gap: 0;
+  animation: kw-side-up var(--dur, 60s) linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+.side-block.is-marquee .side-col--down .side-col__track {
+  animation-name: kw-side-down;
+}
+/* 見えている列だけ流す。マウスを乗せた列・キーボードで選んでいる列・一時停止中は止める */
+.side-block.is-marquee .side-col.is-visible .side-col__track {
+  animation-play-state: running;
+}
+.side-block.is-marquee .side-col:hover .side-col__track,
+.side-block.is-marquee .side-col:focus-within .side-col__track,
+.side-block.is-marquee.is-paused .side-col.is-visible .side-col__track {
+  animation-play-state: paused;
+}
+@keyframes kw-side-up {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-50%); }
+}
+@keyframes kw-side-down {
+  from { transform: translateY(-50%); }
+  to   { transform: translateY(0); }
 }
 /* 「PR」の表示：黄色はここだけ */
 .pr-tag {

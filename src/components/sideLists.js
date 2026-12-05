@@ -74,9 +74,14 @@ export async function renderSideLists({ interviewsOnly = false } = {}) {
   }
   const cards = mixCards(interviewCards, sponsors.map(renderPrCard));
   return cards.length
-    ? `<section class="side-block" aria-labelledby="side-mixed">
-         <h2 class="side-block__title" id="side-mixed">インタビュー・PR</h2>
-         <div class="side-block__list">${cards.join('')}</div>
+    ? `<section class="side-block side-block--mixed" aria-labelledby="side-mixed">
+         <div class="side-block__head">
+           <h2 class="side-block__title" id="side-mixed">インタビュー・PR</h2>
+           <button type="button" class="side-pause" id="side-pause" aria-pressed="false" aria-label="流れる動きを一時停止" hidden>
+             <span class="side-pause__icon" aria-hidden="true"></span><span>一時停止</span>
+           </button>
+         </div>
+         <div class="side-block__list" id="side-list">${cards.join('')}</div>
        </section>`
     : '';
 }
