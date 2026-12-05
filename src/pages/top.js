@@ -164,7 +164,6 @@ function renderHero() {
         <div class="hero__frame">
           <img class="hero__photo" src="/design/v5/hero-photo.jpg" alt="" width="967" height="1245" />
           <img class="hero__copy" src="/design/v5/hero-copy-vertical.svg" alt="" aria-hidden="true" />
-          <small class="hero__credit">写真はイメージです</small>
         </div>
         ${HERO_DECO('deco-squiggle-1', 'sq-tl')}
         ${HERO_DECO('chara-round', 'round', 'chara')}

@@ -2420,17 +2420,6 @@ a.menu-item:focus-visible {
   height: calc(var(--hero-h) - 16px - var(--space-5) * 2);   /* 写真（枠の内側）の高さから、上下24pxずつ引く */
   width: auto;
 }
-.hero__credit {
-  position: absolute;
-  right: var(--space-2);
-  bottom: var(--space-2);
-  padding: 0 var(--space-2);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--kw-text);
-  background: var(--kw-white);
-  border-radius: var(--radius-sm);
-}
 /* 写真の周りの飾り（モックと同じ位置） */
 .hero__deco {
   position: absolute;
