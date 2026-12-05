@@ -15,7 +15,7 @@ import { addDetails, sponsorDetail, reportDetail } from './detailModal.js';
 function renderInterviewCard(r, facility) {
   return `
     <button type="button" class="side-card" data-detail-open="${esc(r.id)}">
-      <img class="side-card__img" src="${esc(r.main_image_url)}" alt="" loading="lazy" />
+      <span class="side-card__media"><img class="side-card__img" src="${esc(r.main_image_url)}" alt="" loading="lazy" /></span>
       <span class="side-card__body">
         <span class="side-card__title">${esc(r.title)}</span>
         <span class="side-card__meta">${esc(facility?.name ?? '')}　${r.date ? esc(formatDate(r.date)) : ''}</span>
@@ -23,19 +23,35 @@ function renderInterviewCard(r, facility) {
     </button>`;
 }
 
-/** PR（協力者）1件：写真・名前・短い紹介。広告のものには、黄色い「PR」を付ける（黄色はPRだけ） */
+/** PR（協力者）1件：写真・名前・短い紹介。PRのカードには、必ず tag-pr.svg を付けて、インタビューと区別する */
 function renderPrCard(s) {
   return `
-    <button type="button" class="side-card" data-detail-open="${esc(s.id)}">
-      <img class="side-card__img" src="${esc(s.main_image_url)}" alt="" loading="lazy" />
+    <button type="button" class="side-card side-card--pr" data-detail-open="${esc(s.id)}">
+      <span class="side-card__media">
+        <img class="side-card__img" src="${esc(s.main_image_url)}" alt="" loading="lazy" />
+        <img class="side-card__pr" src="/design/v5/tag-pr.svg" alt="PR（広告）" />
+      </span>
       <span class="side-card__body">
-        <span class="side-card__title">${s.is_pr ? '<span class="pr-tag">PR</span>' : ''}${esc(s.name)}</span>
+        <span class="side-card__title">${esc(s.name)}</span>
         <span class="side-card__meta">${esc(s.summary)}</span>
       </span>
     </button>`;
 }
 
-/** 一覧のHTMLを作り、詳細モーダルで使うデータも登録する。何もなければ空の文字を返す */
+/** インタビュー2つ → PR1つ の順で、1つの一覧に混ぜる（足りなくなったほうは、残りだけ続ける） */
+function mixCards(interviewCards, prCards) {
+  const out = [];
+  let i = 0;
+  let p = 0;
+  while (i < interviewCards.length || p < prCards.length) {
+    for (let k = 0; k < 2 && i < interviewCards.length; k++) out.push(interviewCards[i++]);
+    if (p < prCards.length) out.push(prCards[p++]);
+  }
+  return out;
+}
+
+/** 一覧のHTMLを作り、詳細モーダルで使うデータも登録する。何もなければ空の文字を返す
+    interviewsOnly が true のときは、インタビューだけ（1279px以下で、中央に出す分） */
 export async function renderSideLists({ interviewsOnly = false } = {}) {
   const [reports, sponsors, facilities] = await Promise.all([
     getReports(),
@@ -46,17 +62,21 @@ export async function renderSideLists({ interviewsOnly = false } = {}) {
   addDetails([...sponsors.map(sponsorDetail), ...reports.map((r) => reportDetail(r, facilityMap[r.facility_id]))]);
 
   const sortedReports = [...reports].sort((a, b) => (a.date < b.date ? 1 : -1));
-  const interviews = sortedReports.length
-    ? `<section class="side-block" aria-labelledby="side-interview">
-         <h2 class="side-block__title" id="side-interview">インタビュー</h2>
-         <div class="side-block__list">${sortedReports.map((r) => renderInterviewCard(r, facilityMap[r.facility_id])).join('')}</div>
+  const interviewCards = sortedReports.map((r) => renderInterviewCard(r, facilityMap[r.facility_id]));
+
+  if (interviewsOnly) {
+    return interviewCards.length
+      ? `<section class="side-block" aria-labelledby="side-interview">
+           <h2 class="side-block__title" id="side-interview">インタビュー</h2>
+           <div class="side-block__list">${interviewCards.join('')}</div>
+         </section>`
+      : '';
+  }
+  const cards = mixCards(interviewCards, sponsors.map(renderPrCard));
+  return cards.length
+    ? `<section class="side-block" aria-labelledby="side-mixed">
+         <h2 class="side-block__title" id="side-mixed">インタビュー・PR</h2>
+         <div class="side-block__list">${cards.join('')}</div>
        </section>`
     : '';
-  const prs = sponsors.length && !interviewsOnly
-    ? `<section class="side-block" aria-labelledby="side-pr">
-         <h2 class="side-block__title" id="side-pr">おすすめ・PR</h2>
-         <div class="side-block__list">${sponsors.map(renderPrCard).join('')}</div>
-       </section>`
-    : '';
-  return interviews + prs;
 }

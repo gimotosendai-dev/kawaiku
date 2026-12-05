@@ -5,6 +5,7 @@
     1周期 105px（README の76pxでは狭すぎ、140pxでは広すぎたため、中間。中央の列の幅に関係なく、いつも同じ）／上下の幅 約12〜13px／高さ 28px（波の部分だけ。下にベタ塗りを足さない）
   ・動くのは「上下」だけ。横には流れない（山と谷の位置は動かず、高さだけがゆっくり変わる）
   ・波の色は、下のセクションの背景色（below）。上の色（above）は、波の後ろの色
+  ・上部バーの波だけは例外：波の線より上（バー側）だけをバーの色で塗り、下は透明（下の内容の上に重なる）
   ・横幅いっぱい。実際の幅を測って描くので、左右の端にすき間は出ない（画面の幅が変わったら測り直す）
   ・画面に見えていない波は、計算を止める（IntersectionObserver）
   ・「視差効果を減らす」設定の人には、動かさず、静止した波を1回だけ描く
@@ -33,7 +34,7 @@ export function renderWave(above = null, below = null, extraClass = '') {
 /** 揺れ swing（-1〜1）のときの、横幅 width の波の path を作る。swing が null なら、静止した形。
     全部の波で、この同じ関数・同じ数値を使う。
     形：固定の山（sin）に、「cos の山 × 揺れ」を足す。山と谷の位置は動かない（横に流れない） */
-function buildPath(width, swing) {
+function buildPath(width, swing, fillAbove = false) {
   const k = (Math.PI * 2) / PERIOD_PX;
   let d = '';
   for (let x = -STEP; x <= width + STEP; x += STEP) {
@@ -43,7 +44,8 @@ function buildPath(width, swing) {
         : BASE + FIXED * Math.sin(k * x) + SWING * swing * Math.cos(k * x);
     d += `${d ? 'L' : 'M'}${x},${y.toFixed(2)}`;
   }
-  return `${d}L${width + STEP},${WAVE_H}L${-STEP},${WAVE_H}Z`;   // 下の端まで閉じる（下の色で塗る。高さは波の部分だけ）
+  // 線の下を閉じる（下の色で塗る。高さは波の部分だけ）。上部バーの波は、線の上を閉じる（上だけ塗る）
+  return fillAbove ? `${d}L${width + STEP},0L${-STEP},0Z` : `${d}L${width + STEP},${WAVE_H}L${-STEP},${WAVE_H}Z`;
 }
 
 let observer = null;      // 前の画面の波を見ていた observer
@@ -71,8 +73,10 @@ export function setupWaves() {
     const cache = new Map();
     list.forEach((w) => {
       const width = widths.get(w);
-      if (!cache.has(width)) cache.set(width, buildPath(width, swing));
-      pathOf(w).setAttribute('d', cache.get(width));
+      const above = w.classList.contains('wave--topbar');   // 上部バーの波は、上側を塗る
+      const key = `${width}-${above}`;
+      if (!cache.has(key)) cache.set(key, buildPath(width, swing, above));
+      pathOf(w).setAttribute('d', cache.get(key));
     });
   };
   measure();

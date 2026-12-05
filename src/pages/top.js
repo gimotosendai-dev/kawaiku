@@ -26,7 +26,7 @@ const CLOSURE_DAYS = 7;    // 臨時休所の帯を、何日先の分まで出�
 
 // セクションの背景色（波の色もここから決まる）。色は tokens.css の変数
 const BG_PAGE = 'var(--kw-beige)';
-const BG_HERO = 'var(--kw-offwhite)';
+const BG_HERO = 'var(--kw-beige)';   // 上部バーの波の下に色の帯が出ないよう、ヒーローの地はページと同じ色
 const BG_UPCOMING = 'var(--kw-sky)';
 const BG_SUPPORTERS = 'var(--kw-blue)';
 const BG_USING = 'var(--kw-navy)';
@@ -54,7 +54,6 @@ export async function renderTop() {
   return `
     ${renderTopNotice(closures, facilityMap, today)}
     ${renderHero()}
-    ${renderWave(BG_HERO, BG_PAGE)}
     ${renderToday(events, facilityMap, today)}
     ${renderDivider('deco-squiggle-4')}
     ${renderSpots(prSponsors, interviews)}
@@ -309,7 +308,8 @@ function renderCenters(facilities) {
     .map((f) => {
       const days = DAY_KEYS.map((k, i) => {
         const open = (f.open_days ?? []).includes(k);
-        return `<li class="days__day${open ? '' : ' is-closed'}"><span aria-hidden="true">${DAY_LABELS[i]}</span><span class="sr-only">${DAY_LABELS[i]}曜日は${open ? '開所' : 'お休み'}</span></li>`;
+        // 読み上げ用に、各曜日に aria-label を付ける（例：「土曜 休み」「月曜 開所」）
+        return `<li class="days__day${open ? '' : ' is-closed'}" aria-label="${DAY_LABELS[i]}曜 ${open ? '開所' : '休み'}">${DAY_LABELS[i]}</li>`;
       }).join('');
       const url = safeUrl(f.reservation_url);
       const reserve =

@@ -1811,7 +1811,6 @@ body.is-modal-open {
   top: 0;
   z-index: 20;
   height: var(--topbar-height);
-  margin-bottom: var(--wave-h);          /* 下の縁の波の分の場所 */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1819,18 +1818,18 @@ body.is-modal-open {
   padding-inline: max(var(--page-gutter), calc((100% - var(--col-center)) / 2 + var(--page-gutter)));
   background: var(--kw-header);          /* 薄い水色 #B1D2D5 */
 }
-/* 帯の下の縁：帯と同じ色の上に、下の色の波。上下にゆらぐ（動きは wave.js）。ページの背景は、トップだけヒーローの地 */
+/* 帯の下の縁：波の線より上だけを、帯と同じ色で塗る（下は透明）。バーの下端に重ね（absolute）、下の内容を押し下げない。
+   上下にゆらぐ動きは、ほかの波と同じ関数・同じ数値（wave.js） */
 .top-bar .wave {
-  --wave-above: var(--kw-header);
-  --wave-below: var(--color-bg-page);
   position: absolute;
   left: 0;
   right: 0;
   top: calc(100% - 1px);
+  background: none;                    /* 透明 */
   pointer-events: none;
 }
-body.is-top .top-bar .wave {
-  --wave-below: var(--kw-offwhite);
+.top-bar .wave path {
+  fill: var(--kw-header);
 }
 .top-bar__logo {
   display: block;
@@ -2091,11 +2090,13 @@ a.menu-item:focus-visible {
   display: grid;
   gap: var(--space-3);
 }
-/* カード：白い面。左に写真、右にタイトルと補足。全体が押せる */
+/* カード：白い面。写真が上、タイトルと補足が下。全体が押せる */
 .side-card {
   display: flex;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-2);
   width: 100%;
+  min-width: 0;
   padding: var(--space-2);
   font-family: inherit;
   text-align: left;
@@ -2112,13 +2113,25 @@ a.menu-item:focus-visible {
   outline: 3px solid var(--kw-text);
   outline-offset: 2px;
 }
+.side-card__media {
+  position: relative;
+  display: block;
+}
 .side-card__img {
-  flex: none;
-  width: 88px;
-  height: 88px;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: var(--radius-sm);
   background: var(--event-photo-empty-bg);
+}
+/* PRのカードの札（tag-pr.svg）：写真の左上に、少しはみ出して重ねる */
+.side-card__pr {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 40px;
+  height: auto;
 }
 .side-card__body {
   min-width: 0;
@@ -2139,6 +2152,15 @@ a.menu-item:focus-visible {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+/* 左のカラム：1280px以上は2列、1800px以上は3列（1279px以下は左のカラムを出さない）。動かない一覧 */
+.side-left .side-block__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 1800px) {
+  .side-left .side-block__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 /* 「PR」の表示：黄色はここだけ */
 .pr-tag {
@@ -2222,8 +2244,8 @@ a.menu-item:focus-visible {
 /* 臨時休所のお知らせ：上部バーとヒーローの間に、余白なしでぴったりはさむ（ベージュの隙間を出さない） */
 .top-notice {
   margin: 0;
-  padding: 0 max(var(--page-gutter), calc((100% - var(--col-center)) / 2 + var(--page-gutter)));
-  background: var(--kw-offwhite);        /* 確認用の日付だけのときは、ヒーローと同じ地 */
+  padding: var(--wave-h) max(var(--page-gutter), calc((100% - var(--col-center)) / 2 + var(--page-gutter)));
+  background: none;                      /* 確認用の日付だけのときは、色の帯を出さない（ページの地のまま） */
 }
 .top-notice--alert {
   background: var(--color-alert-bg);     /* お知らせがあるときは、帯ぜんたいが黄色い地 */
@@ -2236,13 +2258,6 @@ a.menu-item:focus-visible {
   padding: var(--space-2) 0;
   background: none;
   border-radius: 0;
-}
-/* 上部バーの波の下の色：お知らせがあれば、その黄色い地にそろえる */
-body:has(.top-notice--alert) .top-bar .wave {
-  --wave-below: var(--color-alert-bg);
-}
-body:has(.top-notice:not(.top-notice--alert)) .top-bar .wave {
-  --wave-below: var(--kw-offwhite);
 }
 .app--bleed .empty {
   background: var(--color-surface);
@@ -2368,9 +2383,9 @@ body:has(.top-notice:not(.top-notice--alert)) .top-bar .wave {
    高さ：スマホは、ページを開いた時点でヒーロー全体（写真・コピー・上下の波）が画面に収まる大きさ
         （画面の高さ − 上部バー − 余裕48px − 波2本 − 余白）。パソコンは 560px までに切り詰める */
 .hero {
-  --hero-h: clamp(280px, calc(100svh - var(--topbar-height) - var(--wave-h) * 2 - 48px - 24px), 560px);
+  --hero-h: clamp(280px, calc(100svh - var(--topbar-height) - var(--wave-h) - 48px - 32px), 560px);
   background: var(--sec-bg);
-  padding: var(--space-2) var(--space-5) 0;
+  padding: var(--wave-h) var(--space-5) 0;       /* 上は、バーの波が重なる分をあける */
 }
 @media (min-width: 1024px) {
   .hero {
@@ -2838,7 +2853,7 @@ body:has(.top-notice:not(.top-notice--alert)) .top-bar .wave {
 }
 .days__day.is-closed {
   color: var(--kw-white);
-  background: var(--kw-navy);
+  background: var(--kw-closed);        /* 閉所日：グレー #6B6F73 に白い文字（開所日は薄い青緑に紺の文字） */
 }
 .center-card__hours {
   font-family: var(--font-num);
@@ -3033,14 +3048,6 @@ body:has(.top-notice:not(.top-notice--alert)) .top-bar .wave {
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-}
-.folder__dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--kw-beige);
-  box-shadow: 0 0 0 1px var(--kw-blue-light);
 }
 .folder__name {
   min-width: 0;

@@ -86,7 +86,6 @@ async function router() {
       app.classList.toggle('app--bleed', route.path === '/'); // トップだけ、セクションの背景を横いっぱいに敷く
       app.innerHTML = await route.render(params, query);
       route.setup?.(params, query); // setup がある画面だけ実行する
-      document.body.classList.toggle('is-top', route.path === '/'); // トップだけ、上部バーの波の下の色がヒーローの地になる
       setupWaves(); // 上部バーとセクションの波（画面を描くたびに、測り直して動かす）
       window.scrollTo(0, 0); // 画面が変わったら一番上から表示
       scrollToPendingTarget(); // メニューで選んだセクションがあれば、そこまで移動
