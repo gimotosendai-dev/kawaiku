@@ -64,7 +64,7 @@ body {
     display: none;                       /* 右にメニューが出ているので、中央上部のメニューボタンは出さない */
   }
   .center > .top-bar {
-    position: static;                    /* パソコンでは、ロゴはページと一緒に流れる */
+    position: relative;                  /* パソコンでは、ロゴはページと一緒に流れる（下の波の基準になるよう、relative にする） */
     border-bottom: 0;
   }
 }
@@ -2881,6 +2881,7 @@ body:has(.top-notice:not(.top-notice--alert)) .top-bar .wave {
   object-fit: cover;
 }
 .supporter__name {
+  min-height: calc(1.4em * 3);       /* 名前が何行でも、下のアイコンの高さをそろえる */
   margin: 0;
   font-size: var(--fs-sub);
   font-weight: 700;
@@ -2891,7 +2892,6 @@ body:has(.top-notice:not(.top-notice--alert)) .top-bar .wave {
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-1);
-  margin-top: auto;
 }
 /* アイコンのボタン：押せる大きさ 44px 以上 */
 .icon-btn {
