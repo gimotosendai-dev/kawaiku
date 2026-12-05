@@ -116,7 +116,7 @@ export function openDetailModal(d) {
     dialog.addEventListener('close', () => document.body.classList.remove('is-modal-open'));
   }
   dialog.innerHTML = `
-    <button type="button" class="detail-modal__close" aria-label="閉じる"><img src="/design/v3/icon-close.svg" alt="" width="48" height="48" /></button>
+    <button type="button" class="detail-modal__close" aria-label="閉じる"></button>
     <div class="detail-modal__scroll">${renderContent(d)}</div>
   `;
   dialog.querySelector('.detail-modal__close').addEventListener('click', () => dialog.close());
