@@ -56,7 +56,7 @@ export function renderSpotCard(sponsor) {
     <article class="ev-card">
       <div class="ev-card__media">
         <img class="ev-card__img" src="${esc(sponsor.main_image_url)}" alt="" loading="lazy" />
-        ${sponsor.is_pr ? '<span class="pr-flag">PR</span>' : ''}
+        ${sponsor.is_pr ? '<img class="pr-flag" src="/design/v5/tag-pr.svg" alt="PR（広告）" />' : ''}
       </div>
       <hr class="ev-card__rule" />
       <h3 class="ev-card__title">${esc(sponsor.name)}</h3>
@@ -65,20 +65,31 @@ export function renderSpotCard(sponsor) {
     </article>`;
 }
 
+/**
+ * フォルダの形のカードの「タブ」（おたより・支援センター一覧・近日開催で共通）
+ * 左に小さな丸、右に施設名。形は CSS だけで作る（main.css の .folder）。
+ * nameHtml を渡すと、施設名の部分をその HTML（リンクなど）にする
+ */
+export function renderFolderTab(name, nameHtml = null) {
+  return `<span class="folder__tab"><span class="folder__dot" aria-hidden="true"></span><span class="folder__name">${nameHtml ?? esc(name)}</span><span class="folder__curve" aria-hidden="true"></span></span>`;
+}
+
 /** 横長カード（近日開催）：左上に施設名のタブ、左に写真、右にイベント名・日付と時間・説明・タグ・ボタン */
 export function renderWideCard(event, facility) {
   const { md, dow } = getDateParts(event.date);
   const time = formatTimeRange(event.start_time, event.end_time);
   return `
-    <article class="ev-card ev-card--wide">
-      ${facility ? `<span class="ev-card__tab">${esc(facility.name)}</span>` : ''}
-      <div class="ev-card__media">${renderPhoto(event)}</div>
-      <div class="ev-card__main">
-        <h3 class="ev-card__title">${esc(event.title)}</h3>
-        <p class="ev-card__when"><span>${md}（${dow}）</span> <span>${esc(time)}</span></p>
-        ${event.description ? `<p class="ev-card__desc">${esc(event.description)}</p>` : ''}
-        ${renderTags(event)}
-        ${detailButton(`#/event/${encodeURIComponent(event.id)}`)}
+    <article class="folder folder--wide">
+      ${renderFolderTab(facility?.name ?? '')}
+      <div class="folder__body">
+        <div class="ev-card__media">${renderPhoto(event)}</div>
+        <div class="ev-card__main">
+          <h3 class="ev-card__title">${esc(event.title)}</h3>
+          <p class="ev-card__when"><span>${md}（${dow}）</span> <span>${esc(time)}</span></p>
+          ${event.description ? `<p class="ev-card__desc">${esc(event.description)}</p>` : ''}
+          ${renderTags(event)}
+          ${detailButton(`#/event/${encodeURIComponent(event.id)}`)}
+        </div>
       </div>
     </article>`;
 }

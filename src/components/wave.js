@@ -2,7 +2,7 @@
   波の区切り（セクションとセクションの間に置く共通の部品）
   SVG の波の形を、requestAnimationFrame で毎回、正弦波（sin）から計算して描き直す。
   ・動くのは「上下」だけ。横には流れない（山と谷の位置は動かず、高さだけがゆっくり変わる）
-  ・上下の幅は 8〜12px（AMP）、1往復は約 9 秒
+  ・上下の幅は 8〜12px（AMP）、1往復は約 4.5 秒
   ・波の色は、下のセクションの背景色（below）。上の色（above）は、波の後ろの色
   ・横幅いっぱい（preserveAspectRatio="none"）で、左右の端にすき間を出さない
   ・画面に見えていない波は、計算を止める（IntersectionObserver）
@@ -14,9 +14,9 @@ const H = 36;           // 波の高さ（px）
 const BASE = H / 2;     // 波の中心の高さ
 const AMP = 10;         // 上下に動く幅（px）。8〜12 の範囲
 const STATIC_AMP = 5;   // 動かないときの山の高さ（px）
-const WAVES = 2;        // 画面の幅に入る山の数
+const WAVES = 4;        // 画面の幅に入る山の数（波の幅は、前の半分くらい）
 const STEP = 8;         // 点を打つ間隔（細かいほど、なめらか）
-const PERIOD = 9000;    // 1往復の時間（ミリ秒）。ゆっくり
+const PERIOD = 4500;    // 1往復の時間（ミリ秒）。前の約2倍の速さ
 
 /** 波1本のHTML（above：上のセクションの色、below：下のセクションの色。どちらも CSS の変数名か色） */
 export function renderWave(above, below) {

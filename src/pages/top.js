@@ -10,7 +10,8 @@ import { getToday, isDemoDate, addDays, formatDate, formatMonth, formatMonthDay,
 import { esc, telHref } from '../utils/format.js';
 import { formatOpenDays } from '../utils/date.js';
 import { safeUrl, externalLinkAttrs } from '../utils/sponsor.js';
-import { renderTodayCard, renderSpotCard, renderWideCard } from '../components/cards.js';
+import { renderTodayCard, renderSpotCard, renderWideCard, renderFolderTab } from '../components/cards.js';
+import { setupMotion } from '../components/motion.js';
 import { renderSectionHead } from '../components/sectionHead.js';
 import { renderWave, setupWaves } from '../components/wave.js';
 import { renderSideLists } from '../components/sideLists.js';
@@ -76,6 +77,7 @@ export async function renderTop() {
 export function setupTop() {
   document.querySelectorAll('[data-slider]').forEach(setupSlider);
   setupWaves();
+  setupMotion();
   document.querySelectorAll('[data-scroll-to]').forEach((link) => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
@@ -84,11 +86,12 @@ export function setupTop() {
   });
 }
 
-/** 横スライドの「前へ」「次へ」ボタンの動き（パソコンで見えるボタン） */
+/** 横スライドの「前へ」「次へ」ボタンと、今何枚目かの点の動き */
 function setupSlider(slider) {
   const track = slider.querySelector('.slider__track');
   const prev = slider.querySelector('[data-slider-prev]');
   const next = slider.querySelector('[data-slider-next]');
+  const dots = [...slider.querySelectorAll('.slider__dots li')];
   if (!track || !prev || !next) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const step = () => {
@@ -101,22 +104,28 @@ function setupSlider(slider) {
   next.addEventListener('click', () => move(1));
   const update = () => {
     const max = track.scrollWidth - track.clientWidth;
-    slider.classList.toggle('is-static', max <= 1);
+    slider.classList.toggle('is-static', max <= 1);           // 全部が見えているときは、矢印と点を隠す
     prev.disabled = track.scrollLeft <= 1;
     next.disabled = track.scrollLeft >= max - 1;
+    // 今何枚目か（いちばん右まで来たら、最後の1枚）
+    const now = track.scrollLeft >= max - 1 ? dots.length - 1 : Math.round(track.scrollLeft / step());
+    dots.forEach((d, i) => d.classList.toggle('is-on', i === now));
   };
   track.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
   update();
 }
 
-/** 横スライドの枠。cards はカードのHTML。自動では動かない */
+/** 横スライドの枠。cards はカードのHTMLの配列。矢印と点は、カードの下に中央でそろえて並べる（← 点 →）。自動では動かない */
 function renderSlider(cards, label) {
   return `
     <div class="slider" data-slider>
-      <button type="button" class="slider__btn slider__btn--prev" data-slider-prev aria-label="前へ"></button>
-      <div class="slider__track" tabindex="0" role="region" aria-label="${esc(label)}（横にスライドできます）">${cards}</div>
-      <button type="button" class="slider__btn slider__btn--next" data-slider-next aria-label="次へ"></button>
+      <div class="slider__track" tabindex="0" role="region" aria-label="${esc(label)}（横にスライドできます）">${cards.join('')}</div>
+      <div class="slider__nav">
+        <button type="button" class="slider__btn slider__btn--prev" data-slider-prev aria-label="前へ"></button>
+        <ol class="slider__dots" aria-hidden="true">${cards.map(() => '<li></li>').join('')}</ol>
+        <button type="button" class="slider__btn slider__btn--next" data-slider-next aria-label="次へ"></button>
+      </div>
     </div>`;
 }
 
@@ -144,7 +153,7 @@ function renderTopNotice(closures, facilityMap, today) {
 
 // ① ヒーロー：写真（仮。あとで差し替える）に、縦書きのコピー（SVG）を重ねる。周りの飾りはモックと同じ位置
 // 同じ文章を、読み上げ用に見えない形（sr-only）の h1 でも持っておく（コピーのSVGは飾り扱い）
-const HERO_DECO = (name, cls) => `<img class="hero__deco hero__deco--${cls}" src="/design/v5/${name}.svg" alt="" aria-hidden="true" />`;
+const HERO_DECO = (name, cls, motion = 'deco') => `<img class="hero__deco hero__deco--${cls} motion-${motion}" src="/design/v5/${name}.svg" alt="" aria-hidden="true" />`;
 function renderHero() {
   return `
     <section class="hero" style="--sec-bg:${BG_HERO}">
@@ -156,10 +165,10 @@ function renderHero() {
           <small class="hero__credit">写真はイメージです</small>
         </div>
         ${HERO_DECO('deco-squiggle-1', 'sq-tl')}
-        ${HERO_DECO('chara-round', 'round')}
+        ${HERO_DECO('chara-round', 'round', 'chara')}
         ${HERO_DECO('deco-squiggle-2', 'sq-tr')}
-        ${HERO_DECO('chara-blob', 'blob')}
-        ${HERO_DECO('chara-tri-sleep', 'tri')}
+        ${HERO_DECO('chara-blob', 'blob', 'chara')}
+        ${HERO_DECO('chara-tri', 'tri', 'chara')}
         ${HERO_DECO('deco-squiggle-3', 'sq-bl')}
       </div>
     </section>`;
@@ -167,14 +176,14 @@ function renderHero() {
 
 /** セクションの間の点線（左右どちらかに、波線の飾りを付けられる） */
 function renderDivider(deco = null) {
-  return `<div class="sec-divider" aria-hidden="true">${deco ? `<img src="/design/v5/${deco}.svg" alt="" />` : ''}</div>`;
+  return `<div class="sec-divider" aria-hidden="true">${deco ? `<img class="motion-deco" src="/design/v5/${deco}.svg" alt="" />` : ''}</div>`;
 }
 
 // ③ 今日のイベント
 function renderToday(events, facilityMap, today) {
   const list = sortEvents(events.filter((e) => e.date === today));
   const body = list.length
-    ? renderSlider(list.map((e) => renderTodayCard(e, facilityMap[e.facility_id])).join(''), '今日のイベント')
+    ? renderSlider(list.map((e) => renderTodayCard(e, facilityMap[e.facility_id])), '今日のイベント')
     : `<p class="empty">今日はイベントがありません。<a href="#/" data-scroll-to="sec-upcoming">近日開催のイベントを見る →</a></p>`;
   return sec(
     'sec-today',
@@ -188,7 +197,7 @@ function renderToday(events, facilityMap, today) {
 function renderSpots(sponsors, interviews) {
   if (!sponsors.length && !interviews) return '';
   const spots = sponsors.length
-    ? renderSlider(sponsors.map(renderSpotCard).join(''), 'おすすめスポット')
+    ? renderSlider(sponsors.map(renderSpotCard), 'おすすめスポット')
     : '';
   return sec(
     'sec-recommended',
@@ -263,7 +272,7 @@ function renderNewsletters(newsletters, facilityMap, today) {
           <a class="issue" href="#/newsletter/${encodeURIComponent(n.id)}">
             <span class="issue__thumb">
               ${n.thumbnail_url ? `<img src="${esc(n.thumbnail_url)}" alt="" loading="lazy" />` : `<span class="issue__month" aria-hidden="true">${esc(formatMonth(n.month))}</span>`}
-              ${i === 0 ? '<span class="new-tag">NEW</span>' : ''}
+              ${i === 0 ? '<img class="new-tag" src="/design/v5/tag-new.svg" alt="NEW" />' : ''}
             </span>
             <span class="issue__name">${esc(formatMonth(n.month))}号</span>
             ${n.published_on ? `<span class="issue__date">${esc(formatMonthDay(n.published_on))}公開</span>` : ''}
@@ -271,9 +280,9 @@ function renderNewsletters(newsletters, facilityMap, today) {
         )
         .join('');
       return `
-        <li class="letter-card">
-          <p class="letter-card__name">${esc(facilityMap[id].name)}</p>
-          <div class="letter-card__issues">${thumbs}</div>
+        <li class="folder letter-card">
+          ${renderFolderTab(facilityMap[id].name)}
+          <div class="folder__body"><div class="letter-card__issues">${thumbs}</div></div>
         </li>`;
     })
     .join('');
@@ -303,9 +312,10 @@ function renderCenters(facilities) {
           ? `<a class="cta cta--sub" href="${esc(url)}" target="_blank" rel="noopener noreferrer">予約ページへ</a>`
           : '';
       return `
-        <li class="center-card">
-          <h3 class="center-card__name"><a href="#/facility/${encodeURIComponent(f.id)}">${esc(f.name)}</a></h3>
-          <div class="center-card__photo" aria-hidden="true"><img src="/design/v5/icon-building.svg" alt="" width="40" height="46" /><span class="center-card__photo-label">外観写真</span></div>
+        <li class="folder center-card">
+          ${renderFolderTab(f.name, `<a href="#/facility/${encodeURIComponent(f.id)}">${esc(f.name)}</a>`)}
+          <div class="folder__body">
+          <div class="center-card__photo" aria-hidden="true"><span class="center-card__photo-label">外観写真</span></div>
           <dl class="center-info">
             <div><dt>住所</dt><dd>${esc(f.address)}</dd></div>
             <div><dt>開所曜日</dt><dd><ul class="days" aria-label="開所曜日（${esc(formatOpenDays(f.open_days))}）">${days}</ul></dd></div>
@@ -313,6 +323,7 @@ function renderCenters(facilities) {
           </dl>
           <a class="cta" href="${esc(telHref(f.phone))}">でんわしてみる</a>
           ${reserve}
+          </div>
         </li>`;
     })
     .join('');
@@ -339,7 +350,7 @@ function renderSupporters(sponsors) {
       if (web) links.push(ICON_BUTTON(web, externalLinkAttrs(s), `${s.name}のウェブサイト（外部サイトが開きます）`, '/icons/sns/website.svg'));
       return `
         <li class="supporter">
-          <img class="supporter__img" src="${esc(s.logo_url || s.main_image_url)}" alt="" loading="lazy" />
+          <span class="supporter__img"><img src="${esc(s.logo_url || s.main_image_url)}" alt="" loading="lazy" /></span>
           <p class="supporter__name">${esc(s.name)}</p>
           ${links.length ? `<div class="supporter__links">${links.join('')}</div>` : ''}
         </li>`;
@@ -377,7 +388,7 @@ function renderUsing() {
     `${renderSectionHead({ heading: 'usage', alt: 'カワイクのご利用にあたって USING KAWAIQU' })}
      <ul class="using-list">${links}</ul>
      <p class="using-note">最新の情報については、それぞれの支援センターに確認してください。</p>
-     <img class="using-chara" src="/design/v5/chara-tri.svg" alt="" aria-hidden="true" />`,
+     <img class="using-chara motion-chara" src="/design/v5/chara-tri-sleep.svg" alt="" aria-hidden="true" />`,
     'sec--dark',
   );
 }

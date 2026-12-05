@@ -15,7 +15,7 @@ import { esc } from '../utils/format.js';
  */
 export function renderSectionHead({ heading, alt, chara = null, side = 'right' }) {
   const deco = chara
-    ? `<img class="sec-head__chara sec-head__chara--${side === 'left' ? 'left' : 'right'}" src="/design/v5/chara-${esc(chara)}.svg" alt="" aria-hidden="true" />`
+    ? `<img class="sec-head__chara motion-chara sec-head__chara--${side === 'left' ? 'left' : 'right'}" src="/design/v5/chara-${esc(chara)}.svg" alt="" aria-hidden="true" />`
     : '';
   return `
     <header class="sec-head">

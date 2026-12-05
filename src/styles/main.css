@@ -40,8 +40,7 @@ body {
   background: var(--color-bg-page);
 }
 /* 本文の幅は最大480px。広い画面では中央に置く */
-.center > .app,
-.center > .top-bar {
+.center > .app {
   max-width: var(--col-center);
   margin-inline: auto;
 }
@@ -60,8 +59,12 @@ body {
     padding: var(--space-5) var(--space-3);
     background: var(--kw-offwhite);          /* 中央（ベージュ）との区切りは、背景の色の違いで表す */
   }
+  .menu-toggle {
+    display: none;                       /* 右にメニューが出ているので、中央上部のメニューボタンは出さない */
+  }
   .center > .top-bar {
-    display: none;                       /* 右にメニューが出ているので、上部のメニューボタン（上部バー）は隠す */
+    position: static;                    /* パソコンでは、ロゴはページと一緒に流れる */
+    border-bottom: 0;
   }
 }
 @media (min-width: 1280px) {
@@ -1810,7 +1813,8 @@ body.is-modal-open {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--page-gutter);
+  /* ロゴの左端を、本文（中央の480px）の左端にそろえる */
+  padding-inline: max(var(--page-gutter), calc((100% - var(--col-center)) / 2 + var(--page-gutter)));
   background: var(--color-bg-page);
   border-bottom: 2px dotted var(--menu-dotted);
 }
@@ -2231,9 +2235,16 @@ a.menu-item:focus-visible {
 
 /* ===== セクションの見出し：SVG画像を中央に。キャラは見出しの右上（または左上） ===== */
 .sec-head {
+  --chara-h: 68px;                                    /* スマホ 64〜72px／パソコン 80〜96px */
   position: relative;
+  padding-top: calc(var(--chara-h) * 0.55);           /* キャラの下の端が、見出しの文字の上に来るよう場所をあける */
   margin-bottom: var(--space-4);
   text-align: center;
+}
+@media (min-width: 768px) {
+  .sec-head {
+    --chara-h: 88px;
+  }
 }
 .sec-head__title {
   margin: 0;
@@ -2247,13 +2258,13 @@ a.menu-item:focus-visible {
 }
 .sec-head__chara {
   position: absolute;
-  top: -12px;
+  top: calc(var(--chara-h) * -0.45);                  /* セクションの上に、少しはみ出す */
   width: auto;
-  height: 52px;
+  height: var(--chara-h);
   pointer-events: none;
 }
-.sec-head__chara--right { right: 0; }
-.sec-head__chara--left  { left: 0; }
+.sec-head__chara--right { right: calc(var(--space-3) * -1); }
+.sec-head__chara--left  { left: calc(var(--space-3) * -1); }
 /* 区切り：セクションの間の点線。波線の飾りを左に置ける */
 .sec-divider {
   position: relative;
@@ -2312,9 +2323,9 @@ a.menu-item:focus-visible {
 /* 縦書きのコピー（SVG）：写真の右上に重ねる */
 .hero__copy {
   position: absolute;
-  top: var(--space-4);
-  right: var(--space-4);
-  height: min(236px, 62%);
+  top: var(--space-5);
+  right: var(--space-5);
+  height: calc(var(--hero-h) - 16px - var(--space-5) * 2);   /* 写真（枠の内側）の高さから、上下24pxずつ引く */
   width: auto;
 }
 .hero__credit {
@@ -2458,20 +2469,13 @@ a.menu-item:focus-visible {
 .ev-card__main > .cta {
   margin-top: auto;
 }
-/* 左上の「PR」の札（黄色はここだけ） */
-.pr-flag {
+.pr-flag {                          /* 左上の「PR」の札（tag-pr.svg。黄色はここだけ） */
   position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  padding: 0 var(--space-3);
-  font-size: var(--fs-tag);
-  font-weight: 700;
-  line-height: 1.8;
-  color: var(--pr-badge-text);
-  background: var(--pr-badge-bg);
-  border-radius: var(--radius-pill);
+  top: calc(var(--space-2) * -1);
+  left: calc(var(--space-2) * -1);
+  width: 44px;
+  height: auto;
 }
-
 /* ボタン「くわしくみる？」：#93CBD1 の面・#1E4558 の文字・右端に濃い青の丸と白い ▶（丸は ::after、▶ は ::before） */
 .cta {
   position: relative;
@@ -2522,27 +2526,11 @@ a.menu-item:focus-visible {
   background: var(--kw-blue-pale);
 }
 
-/* 近日開催の横長カード：左上に施設名のタブ、左に写真、右に文字 */
 .wide-list {
   display: grid;
-  gap: var(--space-5);
-  padding-right: 6px;
-}
-.ev-card--wide {
-  flex: none;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-  padding-top: var(--space-5);
-}
-.ev-card--wide .ev-card__media {
-  flex: none;
-  width: 36%;
-}
-.ev-card--wide .ev-card__img,
-.ev-card--wide .ev-card__icon {
-  aspect-ratio: 1;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+  padding-right: 8px;
 }
 .ev-card__main {
   flex: 1;
@@ -2550,29 +2538,12 @@ a.menu-item:focus-visible {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  align-self: stretch;
 }
 .ev-card__when {
   margin: 0;
   font-family: var(--font-num);
   font-size: var(--fs-body);
   font-weight: var(--fw-num);
-}
-.ev-card__tab {
-  position: absolute;
-  top: -14px;
-  left: var(--space-3);
-  max-width: calc(100% - var(--space-5));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding: 0 var(--space-3);
-  font-size: var(--fs-sub);
-  font-weight: 700;
-  line-height: 1.9;
-  color: var(--kw-text);
-  background: var(--kw-blue-light);
-  border-radius: var(--radius-pill);
 }
 .app--bleed .more-button--outside {
   --btn-bg: var(--kw-white);
@@ -2649,33 +2620,16 @@ a.menu-item:focus-visible {
 /* ===== ⑦ おたより・⑧ 支援センター：2列のカード ===== */
 .two-col {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  margin: var(--space-6) 0 0;          /* タブの分の場所をあける */
+  padding: 0 8px 0 0;                  /* 右下の影が切れないように */
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-6) var(--space-4);
 }
-.letter-card,
-.center-card {
+.center-card .folder__body {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  min-width: 0;
-  padding: var(--space-3);
-  background: var(--kw-white);
-  border: 2px solid var(--kw-blue-light);
-  border-radius: var(--radius-md);
-}
-.letter-card__name,
-.center-card__name {
-  margin: 0;
-  font-size: var(--fs-card-heading);
-  font-weight: 700;
-  line-height: 1.4;
-}
-.center-card__name a {
-  color: var(--kw-text);
-  text-decoration: none;
 }
 .letter-card__issues {
   display: grid;
@@ -2712,19 +2666,12 @@ a.menu-item:focus-visible {
 .issue__date {
   font-weight: 500;
 }
-/* 「NEW」：#2C5B75 の地に白い文字（黄色は使わない） */
-.new-tag {
+.new-tag {                         /* 「NEW」の札（tag-new.svg。くすみコーラル。黄色は使わない） */
   position: absolute;
-  top: 4px;
-  left: 4px;
-  padding: 0 var(--space-2);
-  font-family: var(--font-num);
-  font-size: var(--fs-sub);
-  font-weight: var(--fw-num);
-  line-height: 1.6;
-  color: var(--kw-white);
-  background: var(--kw-navy);
-  border-radius: var(--radius-pill);
+  top: -4px;
+  left: -4px;
+  width: 36px;
+  height: auto;
 }
 .issue:focus-visible {
   outline: 3px solid var(--kw-text);
@@ -2739,7 +2686,7 @@ a.menu-item:focus-visible {
   aspect-ratio: 1;                   /* モックは縦長に近い大きな写真 */
   font-size: var(--fs-sub);
   font-weight: 500;
-  background: var(--kw-blue-pale);
+  background: var(--kw-beige);       /* 写真がないときは、ベージュの面だけ */
   border-radius: var(--radius-sm);
 }
 .center-info {
@@ -2784,15 +2731,15 @@ a.menu-item:focus-visible {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 2px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));   /* 2段：上段 月〜木、下段 金〜日 */
+  gap: 3px;
 }
 .days__day {
   display: grid;
   place-items: center;
   width: 100%;
-  aspect-ratio: 1;
-  font-size: var(--fs-sub);
+  min-height: 26px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--kw-text);
   background: var(--kw-blue-light);
@@ -2847,11 +2794,18 @@ a.menu-item:focus-visible {
   text-align: center;
 }
 .supporter__img {
+  display: block;
   width: 100%;
   aspect-ratio: 1;
-  object-fit: contain;
+  overflow: hidden;
   background: var(--kw-blue-pale);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-md);   /* 丸い画像も四角い画像も、角丸の正方形にそろえる */
+}
+.supporter__img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .supporter__name {
   margin: 0;
@@ -2940,27 +2894,241 @@ a.menu-item:focus-visible {
   line-height: 1.7;
 }
 
-/* スライドの「前へ」「次へ」（パソコン）：中央のカラムが狭いので、カードの上に重ねて置く */
-@media (min-width: 1024px) {
-  .app--bleed .slider {
-    padding-inline: 0;
-  }
-  .app--bleed .slider__btn {
-    border: 2px solid var(--kw-blue-light);
-  }
-  .app--bleed .slider__btn--prev { left: calc(var(--space-2) * -1); }
-  .app--bleed .slider__btn--next { right: calc(var(--space-2) * -1); }
+/* ===================================================================
+   ⑨ フォルダの形のカード（おたより・支援センター一覧・近日開催のイベント）
+   画像は使わず CSS だけで作る。3種類のカードで同じクラス（.folder）を使う。
+   ・本体（.folder__body）：白い地・4px の #93CBD1 の枠。角は左上だけ丸めず、ほかは18px
+   ・タブ（.folder__tab）：本体の左上に重ねる。#93CBD1 の地で、上の角だけ18px。幅は施設名の長さで変わる
+       ::before … 白い内側。枠の太さ（4px）だけ内側に置き、下に4pxはみ出して、本体の上辺の枠線を隠す
+       ::after  … タブの右下の外側の、内側にへこんだ青緑のカーブ（12px の四角）
+       .folder__curve … 同じ場所に重ねる白いカーブ（16px の四角）。中心を青緑のカーブとそろえて、枠の太さを一定にする
+   ・影（8px 8px 0）は filter: drop-shadow を .folder に付ける（box-shadow だとタブに影が付かないため）
+   =================================================================== */
+.folder {
+  --folder-line: var(--kw-blue-light);
+  --folder-tab-h: 32px;
+  --folder-border: 4px;
+  position: relative;
+  min-width: 0;
+  list-style: none;
+  filter: drop-shadow(8px 8px 0 var(--folder-line));
+}
+.folder__body {
+  position: relative;
+  padding: var(--space-3);
+  color: var(--kw-text);
+  background: var(--kw-white);
+  border: var(--folder-border) solid var(--folder-line);
+  border-radius: 0 18px 18px 18px;
+}
+.folder__tab {
+  position: absolute;
+  left: 0;
+  bottom: 100%;                        /* 本体の上辺の上に、重ねる */
+  max-width: calc(100% - 28px);
+  height: var(--folder-tab-h);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  background: var(--folder-line);
+  border-radius: 18px 18px 0 0;
+  color: var(--kw-navy);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 1;
+}
+.folder__tab::before {                 /* 白い内側：枠の太さだけ内側。下に4pxはみ出して、本体の上辺の枠線を隠す */
+  content: '';
+  position: absolute;
+  top: var(--folder-border);
+  left: var(--folder-border);
+  right: var(--folder-border);
+  bottom: calc(var(--folder-border) * -1);
+  background: var(--kw-white);
+  border-radius: 14px 14px 0 0;
+}
+.folder__tab::after {                  /* 青緑のカーブ：タブの右下の外側、本体の上辺の上 */
+  content: '';
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(circle at 100% 0, transparent 11.5px, var(--folder-line) 12px);
+}
+.folder__curve {                       /* 白いカーブ：左に4pxずらし、下に4pxはみ出す */
+  position: absolute;
+  left: calc(100% - var(--folder-border));
+  bottom: calc(var(--folder-border) * -1);
+  width: 16px;
+  height: 16px;
+  background: radial-gradient(circle at 100% 0, transparent 15.5px, var(--kw-white) 16px);
+}
+.folder__dot,
+.folder__name {
+  position: relative;                  /* ::before の白い内側より前に出す */
+  z-index: 1;
+}
+.folder__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--kw-beige);
+}
+.folder__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+}
+.folder__name a {
+  color: var(--kw-navy);
+  text-decoration: none;
+}
+/* 近日開催の横長：左に写真、右に文字 */
+.folder--wide .folder__body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.folder--wide .ev-card__media {
+  flex: none;
+  width: 36%;
+}
+.folder--wide .ev-card__img,
+.folder--wide .ev-card__icon {
+  aspect-ratio: 1;
+}
+.folder .tags {
+  margin-top: 0;
+  padding-top: 0;
+}
+.folder .tag {
+  background: var(--kw-blue-pale);
+  border-color: var(--kw-blue-pale);
+  color: var(--kw-text);
+}
+.folder .tag--warn,
+.folder .tag--cancel {
+  background: var(--color-alert-bg);
+  border-color: var(--color-alert-bg);
+}
+.folder .ev-card__main > .cta {
+  margin-top: auto;
 }
 
-/* ご利用セクションの右下のキャラ（飾り） */
-#sec-using {
-  position: relative;
-  overflow: hidden;
+/* ===================================================================
+   ⑤ 横スライドの矢印：カードの下に、中央にそろえて ← 点 →（点は今何枚目か）
+   =================================================================== */
+.slider__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
 }
-.using-chara {
+.slider.is-static .slider__nav {
+  display: none;                       /* 全部が見えているときは出さない */
+}
+.slider__nav .slider__btn {
+  position: relative;
+  inset: auto;
+  transform: none;
   display: block;
-  width: 56px;
-  height: auto;
-  margin: var(--space-3) 0 calc(var(--space-4) * -1) auto;
-  pointer-events: none;
+  flex: none;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border: 2px solid var(--kw-blue-light);
+  border-radius: var(--radius-pill);
+  background: var(--kw-white);
+  cursor: pointer;
+}
+.slider__nav .slider__btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--kw-navy);
+  clip-path: polygon(58% 28%, 58% 72%, 28% 50%);   /* ← */
+}
+.slider__nav .slider__btn--next::after {
+  clip-path: polygon(42% 28%, 42% 72%, 72% 50%);   /* → */
+}
+.slider__nav .slider__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.slider__nav .slider__btn:focus-visible {
+  outline: 3px solid var(--kw-text);
+  outline-offset: 2px;
+}
+.slider__dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.slider__dots li {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--kw-blue-light);
+}
+.slider__dots li.is-on {
+  background: var(--kw-navy);
+}
+
+/* ===================================================================
+   ④ キャラと飾りの動き（動かすのは transform だけ。src/components/motion.js が速さと始まりをずらす）
+   ・キャラ：ゆっくり80%まで縮み → ぱっと110% → すぐ100%に戻る。1回3〜4秒。基準はキャラの下の端
+   ・飾り：中心を基準に ±6度ゆらゆら回転。4〜6秒
+   ・見えていないもの（.is-active が付いていないもの）は止める
+   ・「視差効果を減らす」設定の人には、動きを付けない
+   =================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-chara,
+  .motion-deco {
+    animation-duration: var(--dur, 4s);
+    animation-delay: var(--delay, 0s);
+    animation-iteration-count: infinite;
+    animation-play-state: paused;
+    will-change: transform;
+  }
+  .motion-chara.is-active,
+  .motion-deco.is-active {
+    animation-play-state: running;
+  }
+  .motion-chara {
+    transform-origin: 50% 100%;        /* 基準はキャラの下の端 */
+    animation-name: kw-chara-pop;
+  }
+  .motion-deco {
+    transform-origin: 50% 50%;         /* 中心を基準に */
+    animation-name: kw-deco-sway;
+    animation-timing-function: ease-in-out;
+    animation-direction: alternate;
+  }
+}
+/* 0〜65%：ゆっくり80%まで縮む／65〜73%：ぱっと110%（弾むカーブ）／73〜83%：すぐ100%／83〜100%：少し止まる */
+@keyframes kw-chara-pop {
+  0%   { transform: scale(1);   animation-timing-function: ease-in; }
+  65%  { transform: scale(0.8); animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+  73%  { transform: scale(1.1); animation-timing-function: ease-out; }
+  83%  { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+@keyframes kw-deco-sway {
+  from { transform: rotate(-6deg); }
+  to   { transform: rotate(6deg); }
+}
+
+/* 中央のカラムは狭いので、パソコンでもスライドの左右に矢印の場所をとらない（矢印はカードの下） */
+.app--bleed .slider {
+  padding-inline: 0;
 }
