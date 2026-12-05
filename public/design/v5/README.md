@@ -3,16 +3,15 @@
 元：Google Drive「21_カワイク(川育)/svg_20261205(claue提出)」（アセット50〜99）。
 ファイル名を英語にし、色を fill 属性に直した（.cls- は使っていない）。
 
-## 波（セクションの区切り）
+## 波（セクションの区切り、2026-12-05 作り直し：波の部分だけの細いもの）
 | ファイル | 色 | 使い道 |
 |---|---|---|
-| wave-header.svg | 薄い水色 #B1D2D5 | 上部（ロゴの帯）の下の縁 |
+| wave-light.svg | 薄い水色 #B1D2D5 | 上部の帯の下、近日開催のセクション |
 | wave-beige.svg | ベージュ #F4F1E9 | ベージュのセクションへの区切り |
-| wave-light.svg | 薄い水色 #B1D2D5 | 近日開催のセクションへの区切り |
-| wave-teal.svg | 青緑 #5E92A5 | 応援しているのセクションへの区切り |
-| wave-navy.svg | 紺 #2B5B75 | ご利用にあたって（フッター）への区切り |
-| wave-hero.svg | 薄い水色 | ヒーローの下 |
-※ 実際の波は JavaScript で上下にゆらがせる。形（波の数・高さ）と色はこのSVGに合わせる
+| wave-teal.svg | 青緑 #5E92A5 | 応援していますのセクションへの区切り |
+| wave-navy.svg | 紺 #2B5B75 | 利用にあたって（フッター）への区切り |
+- 形：viewBox 268.24×15.57。波は1周期が約42.6（横幅の約1/6.3）、上下の幅は約7。中央の列（480px）に置くと、1周期 約76px・上下の幅 約12〜13px・全体の高さ 約28px
+- JavaScript でゆらがせるときも、この周期・上下の幅・色に合わせる。wave-header.svg と wave-hero.svg は廃止
 
 ## 見出し（文字はアウトライン済み。img の alt に同じ文を入れる）
 heading-today（今日のイベント TODAY'S EVENT）／heading-recommended（おすすめスポット RECOMMENDED SPOTS）／heading-upcoming（近日開催のイベント UPCOMING EVENTS、白）／heading-notice（支援センターからのお知らせ NOTICE）／heading-newsletter（おたより NEWSLETTER）／heading-centers（支援センター PARENTING SUPPORT）
