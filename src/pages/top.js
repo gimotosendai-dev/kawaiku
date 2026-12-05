@@ -148,7 +148,9 @@ function renderTopNotice(closures, facilityMap, today) {
            .join('')}</ul>
        </section>`
     : '';
-  return demo || band ? `<div class="top-notice">${demo}${band}</div>` : '';
+  if (!demo && !band) return '';
+  // 余白なしで、上部バーとヒーローの間にぴったりはさむ。お知らせがあるときは黄色い地（--alert）
+  return `<div class="top-notice${band ? ' top-notice--alert' : ''}">${demo}${band}</div>`;
 }
 
 // ① ヒーロー：写真（仮。あとで差し替える）に、縦書きのコピー（SVG）を重ねる。周りの飾りはモックと同じ位置
@@ -389,7 +391,7 @@ function renderUsing() {
     BG_USING,
     `${renderSectionHead({ heading: 'usage', alt: 'カワイクのご利用にあたって USING KAWAIQU' })}
      <ul class="using-list">${links}</ul>
-     <p class="using-note">最新の情報については、それぞれの支援センターに確認してください。</p>
+     <img class="using-note" src="/design/v5/text-footer-note.svg" alt="最新の情報については、それぞれの支援センターに確認してください。" />
      <img class="using-chara" src="/design/v5/chara-tri-sleep.svg" alt="" aria-hidden="true" />`,
     'sec--dark',
   );

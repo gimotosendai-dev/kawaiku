@@ -19,20 +19,21 @@ const STATIC_AMP = 6.25;        // 静止した波の山の高さ（px）＝上�
 const STEP = 6;                 // 点を打つ間隔（細かいほど、なめらか）
 const PERIOD_MS = 4500;         // 1往復の時間（ミリ秒）
 
-let width = 480;                // いまの波の横幅（px）
+let defaultWidth = 480;         // 測る前の仮の横幅（px）
 
 /** 波1本のHTML。above：上の色、below：下の色（どちらも CSS の値。省略すると CSS 側で決める） */
 export function renderWave(above = null, below = null, extraClass = '') {
   const vars = [above && `--wave-above:${above}`, below && `--wave-below:${below}`].filter(Boolean).join(';');
   return `
     <div class="wave ${extraClass}" aria-hidden="true"${vars ? ` style="${vars}"` : ''}>
-      <svg viewBox="0 0 ${width} ${WAVE_H}" preserveAspectRatio="none" focusable="false"><path d=""/></svg>
+      <svg viewBox="0 0 ${defaultWidth} ${WAVE_H}" preserveAspectRatio="none" focusable="false"><path d=""/></svg>
     </div>`;
 }
 
-/** 揺れ swing（-1〜1）のときの波の path を作る。swing が null なら、静止した形。
+/** 揺れ swing（-1〜1）のときの、横幅 width の波の path を作る。swing が null なら、静止した形。
+    全部の波で、この同じ関数・同じ数値を使う。
     形：固定の山（sin）に、「cos の山 × 揺れ」を足す。山と谷の位置は動かない（横に流れない） */
-function buildPath(swing) {
+function buildPath(width, swing) {
   const k = (Math.PI * 2) / PERIOD_PX;
   let d = '';
   for (let x = -STEP; x <= width + STEP; x += STEP) {
@@ -55,23 +56,34 @@ export function setupWaves() {
   const waves = [...document.querySelectorAll('.wave')];
   if (waves.length === 0) return;
   const pathOf = (wave) => wave.querySelector('path');
+  const widths = new Map();   // 波ごとの、実際の横幅（1周期をどの波もいつも76pxにするため、1本ずつ測る）
 
-  // 実際の横幅を測って、波の座標をその幅に合わせる（1周期をいつも76pxにするため）
   const measure = () => {
-    width = Math.round(waves[0].clientWidth) || width;
-    waves.forEach((w) => w.querySelector('svg').setAttribute('viewBox', `0 0 ${width} ${WAVE_H}`));
+    waves.forEach((w) => {
+      const width = Math.round(w.clientWidth) || defaultWidth;
+      widths.set(w, width);
+      w.querySelector('svg').setAttribute('viewBox', `0 0 ${width} ${WAVE_H}`);
+    });
+    defaultWidth = widths.get(waves[0]);
+  };
+  /** 全部の波を、揺れ swing で描く（同じ幅の波は、計算を使い回す） */
+  const draw = (list, swing) => {
+    const cache = new Map();
+    list.forEach((w) => {
+      const width = widths.get(w);
+      if (!cache.has(width)) cache.set(width, buildPath(width, swing));
+      pathOf(w).setAttribute('d', cache.get(width));
+    });
   };
   measure();
 
   // 静止した波：1回だけ描く（「視差効果を減らす」設定の人用）
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const drawStatic = () => {
+    draw(waves, null);
+    onResize = () => {
       measure();
-      const d = buildPath(null);
-      waves.forEach((w) => pathOf(w).setAttribute('d', d));
+      draw(waves, null);
     };
-    drawStatic();
-    onResize = drawStatic;
     window.addEventListener('resize', onResize);
     return;
   }
@@ -79,13 +91,11 @@ export function setupWaves() {
   const visible = new Set();   // いま画面に見えている波
   let raf = 0;
   const tick = (now) => {
-    const d = buildPath(Math.sin((now / PERIOD_MS) * Math.PI * 2));   // 計算は1回。見えている波すべてで使い回す
-    visible.forEach((w) => pathOf(w).setAttribute('d', d));
-    raf = visible.size ? requestAnimationFrame(tick) : 0;             // 見えている波がなければ止める
+    draw(visible, Math.sin((now / PERIOD_MS) * Math.PI * 2));
+    raf = visible.size ? requestAnimationFrame(tick) : 0;   // 見えている波がなければ止める
   };
 
-  const first = buildPath(0);
-  waves.forEach((w) => pathOf(w).setAttribute('d', first));
+  draw(waves, 0);
   observer = new IntersectionObserver((entries) => {
     entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
     if (visible.size && !raf) raf = requestAnimationFrame(tick);

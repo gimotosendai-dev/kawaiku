@@ -3,7 +3,8 @@
   見出しは文字ではなく、public/design/v5/heading-◯◯.svg（日本語＋英語の小見出しが入った画像）を中央に置く。
   alt には、見出しの文章を入れる（読み上げ・画像が読めないとき用）。
   キャラ（chara-◯◯.svg）は、つぶやきの文字がSVGにもう入っているので、SVGだけを置く（飾りなので aria-hidden）。
-  キャラの位置は side で決める：'right' なら見出しの右上、'left' なら左上（モックと同じ）。
+  キャラの位置は side で決める：'right' なら見出しの右横、'left' なら左横。見出しと同じ高さの中央に置く
+  （見出しの上に余計な高さを作らないよう、場所はとらず、重ねて置く）。
 */
 import { esc } from '../utils/format.js';
 
@@ -20,7 +21,9 @@ export function renderSectionHead({ heading, alt, chara = null, side = 'right', 
     : '';
   return `
     <header class="sec-head">
-      <h2 class="sec-head__title"><img src="/design/v5/heading-${esc(heading)}.svg" alt="${esc(alt)}" /></h2>
-      ${deco}
+      <div class="sec-head__row">
+        <h2 class="sec-head__title"><img src="/design/v5/heading-${esc(heading)}.svg" alt="${esc(alt)}" /></h2>
+        ${deco}
+      </div>
     </header>`;
 }
