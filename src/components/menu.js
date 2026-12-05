@@ -7,6 +7,11 @@
 */
 import { FOOTER_LINKS } from './footerLinks.js';
 import { renderWave } from './wave.js';
+import { getExternalServices } from '../data/index.js';
+import { esc } from '../utils/format.js';
+
+// 外部サービス（data/external-services.json）。mountMenu で読み込む。空なら、メニューには何も出さない
+let externalServices = [];
 
 // 移動先のセクションが、画面を描き終わるまで覚えておく（別の画面からメニューを押したとき用）
 let pendingTarget = null;
@@ -45,6 +50,28 @@ function renderItem(item) {
     </li>`;
 }
 
+/** 外部サービス1行：▶の代わりに、外部リンクを示す ↗。別タブで開く */
+function renderExternalItem(s) {
+  const label = `${s.name}（外部サイト・新しいタブで開きます）`;
+  return `
+    <li>
+      <a class="menu-item menu-item--small menu-item--external" href="${esc(s.url)}" target="_blank" rel="noopener"
+         aria-label="${esc(label)}" data-track="external-${esc(s.id)}">
+        <img class="menu-item__icon" src="/design/v5/${esc(s.icon ?? 'icon-menu-item.svg')}" alt="" width="28" height="28" />
+        <span class="menu-item__label">${esc(s.name)}</span>
+        <span class="menu-item__ext" aria-hidden="true">↗</span>
+      </a>
+    </li>`;
+}
+
+/** 「プライバシーポリシー」などの下：区切り線 → 小見出し「外部サービス」→ 各サービス */
+const externalGroup = () =>
+  externalServices.length
+    ? `<hr class="menu-divider" />
+       <p class="menu-subhead">外部サービス</p>
+       <ul class="menu-list">${externalServices.map(renderExternalItem).join('')}</ul>`
+    : '';
+
 /** 項目のまとまり（まとまりの間は、太めの区切り線） */
 const group = (items) => `<ul class="menu-list">${items.map(renderItem).join('')}</ul>`;
 
@@ -65,6 +92,7 @@ function renderMenuBody() {
       ${group(SECTION_ITEMS)}
       <hr class="menu-divider" />
       ${group(INFO_ITEMS)}
+      ${externalGroup()}
     </nav>`;
 }
 
@@ -144,7 +172,8 @@ export function scrollToPendingTarget() {
 }
 
 /** メニューを入れて、動きをつける（最初に1回だけ呼ぶ） */
-export function mountMenu() {
+export async function mountMenu() {
+  externalServices = await getExternalServices();
   // 右のカラム
   document.getElementById('side-right').innerHTML = renderMenuBody();
   // 上部バーとモーダル（1023px以下で使う）

@@ -98,7 +98,7 @@ async function router() {
 }
 
 // メニュー（右のカラム・スマホのモーダル）を、最初に1回だけ入れる
-mountMenu();
+mountMenu().catch((err) => console.error('メニューを描けませんでした', err));
 // 左のカラム（インタビューとPR）。データを読み込んでから入れる。失敗しても画面は動かす
 setupDetailCards();
 setupListModal();

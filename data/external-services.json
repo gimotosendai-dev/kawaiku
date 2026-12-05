@@ -1,0 +1,12 @@
+{
+  "_note": "外部サービスへのリンク（カワイクには取り込まず、リンクでつなぐだけ）。名前・説明・URL・アイコンは、このファイルを書きかえるだけで変えられる。url が空のときは、右メニューにも、フッターのカードにも出さない。icon は public/design/v5/ の SVG のファイル名。",
+  "services": [
+    {
+      "id": "hoiku-navi",
+      "name": "保育ナビ",
+      "description": "国・県・市の保育や子育ての情報をまとめて調べられるサイトです。AIに質問することもできます。",
+      "url": "https://reou913.github.io/hoiku-navi/",
+      "icon": "icon-book.svg"
+    }
+  ]
+}

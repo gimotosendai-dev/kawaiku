@@ -5,7 +5,7 @@
   色が変わるセクションの間には、②上下にゆらぐ波（components/wave.js）を置く。
   画面の幅いっぱいにセクションの背景を敷くので、中身は .sec__inner（最大480px）に入れる。
 */
-import { getEvents, getFacilities, getNotices, getClosures, getNewsletters, getSponsors } from '../data/index.js';
+import { getEvents, getFacilities, getNotices, getClosures, getNewsletters, getSponsors, getExternalServices } from '../data/index.js';
 import { getToday, isDemoDate, addDays, formatDate, formatMonth, formatMonthDay, sortEvents } from '../utils/date.js';
 import { esc, telHref } from '../utils/format.js';
 import { formatOpenDays } from '../utils/date.js';
@@ -39,7 +39,7 @@ function sec(id, bg, inner, extraClass = '') {
 
 export async function renderTop() {
   const today = getToday();
-  const [events, facilities, notices, closures, newsletters, prSponsors, supporters] = await Promise.all([
+  const [events, facilities, notices, closures, newsletters, prSponsors, supporters, services] = await Promise.all([
     getEvents(),
     getFacilities(),
     getNotices(),
@@ -47,6 +47,7 @@ export async function renderTop() {
     getNewsletters(),
     getSponsors(today, 'pr_area'),
     getSponsors(today, 'footer'),
+    getExternalServices(),
   ]);
   addDetails(prSponsors.map(sponsorDetail)); // おすすめスポットのカードを押したときの詳細
   const interviews = await renderSideLists({ interviewsOnly: true });
@@ -69,7 +70,7 @@ export async function renderTop() {
     ${renderCenters(facilities)}
     ${renderWave(BG_PAGE, BG_SUPPORTERS)}
     ${renderSupporters(supporters)}
-    ${renderWave(BG_SUPPORTERS, BG_USING)}
+    ${renderRelated(services)}
     ${renderUsing()}
   `;
 }
@@ -367,6 +368,36 @@ function renderSupporters(sponsors) {
      <div class="supporters-board"><ul class="supporters">${items}</ul></div>`,
     'sec--dark',
   );
+}
+
+// 関連サービス（保育ナビなど）：「ご利用にあたって」の上。url が空のサービスは、data/index.js で除かれる
+function renderRelated(services) {
+  if (!services.length) return renderWave(BG_SUPPORTERS, BG_USING);
+  const cards = services
+    .map((s) => {
+      const label = `${s.name}（外部サイト・新しいタブで開きます）`;
+      return `
+        <li class="folder related-card">
+          ${renderFolderTab('外部サービス')}
+          <div class="folder__body">
+            <div class="related-card__head">
+              <img class="related-card__icon" src="/design/v5/${esc(s.icon ?? 'icon-menu-item.svg')}" alt="" width="40" height="40" />
+              <h3 class="related-card__name">${esc(s.name)}</h3>
+            </div>
+            <p class="related-card__desc">${esc(s.description)}</p>
+            <a class="cta cta--external" href="${esc(s.url)}" target="_blank" rel="noopener"
+               aria-label="${esc(label)}" data-track="external-${esc(s.id)}">${esc(s.name)}をひらく <span aria-hidden="true">↗</span></a>
+          </div>
+        </li>`;
+    })
+    .join('');
+  return `${renderWave(BG_SUPPORTERS, BG_PAGE)}${sec(
+    'sec-related',
+    BG_PAGE,
+    `<h2 class="related-title">関連サービス</h2>
+     <ul class="one-col">${cards}</ul>
+     <p class="related-note">外部サイトに移動します。保育ナビの内容は、保育ナビの運営ページをご確認ください。</p>`,
+  )}${renderWave(BG_PAGE, BG_USING)}`;
 }
 
 // ⑩ カワイクのご利用にあたって：背景は #2C5B75。規約などのボタン（白い枠線・アイコン付き）

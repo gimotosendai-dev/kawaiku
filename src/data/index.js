@@ -14,6 +14,7 @@
 import facilitiesJson from '../../data/facilities.json';
 import sponsorsJson from '../../data/sponsors.json';
 import reportsJson from '../../data/reports.json';
+import externalServicesJson from '../../data/external-services.json';
 
 // 月ごとのファイルをまとめて読み込む。
 // data/ に events_2027-01.json や notices_2027-01.json を追加するだけで、
@@ -102,6 +103,11 @@ export async function getSponsors(today, placement = null) {
 }
 
 /** 取材レポートの一覧（あそびの地図で使う） */
+/** 外部サービス（保育ナビなど）。url が空のもの、http(s) 以外のものは出さない */
+export async function getExternalServices() {
+  return (externalServicesJson.services ?? []).filter((s) => /^https?:\/\//i.test(s.url ?? ''));
+}
+
 export async function getReports() {
   return reportsJson.reports;
 }
